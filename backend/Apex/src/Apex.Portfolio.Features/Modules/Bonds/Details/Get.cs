@@ -19,30 +19,28 @@ public class GetHandler(
     IDbContextFactory<EntitiesDbContext> dbFactory,
     IMapperFactory mapperFactory)
 {
-    private readonly BondMapper mapper = mapperFactory.GetMapper<BondMapper>();
-
-    public async Task<BondModel> Handle(int id, string userId, CancellationToken cancellationToken)
+    public async Task<BondModel> Handle(BondQuery query, CancellationToken cancellationToken)
     {
-        Validate(id, userId);
+        Validate(query);
 
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
 
         var entity = await db.Set<BondEntity>().AsNoTracking()
-            .ByQuery(new BondQuery { Id = id, UserId = userId })
+            .ByQuery(query)
             .FirstOrDefaultAsync(cancellationToken)
-            ?? throw new NotFoundException($"Bond was not found {id}");
+            ?? throw new NotFoundException($"Bond was not found {query.Ticker}");
 
-        return mapper.MapToModel(entity);
+        return mapperFactory.GetMapper<BondMapper>().MapToModel(entity);
     }
 
-    private void Validate(int id, string userId)
+    private static void Validate(BondQuery query)
     {
         var errors = new Dictionary<string, string[]>();
 
-        if (id < 1)
-            errors["Id"] = ["'Id' must be greater than '0'."];
+        if (string.IsNullOrWhiteSpace(query.Ticker))
+            errors["Ticker"] = ["'Ticker' must not be empty."];
 
-        if (string.IsNullOrWhiteSpace(userId))
+        if (string.IsNullOrWhiteSpace(query.UserId))
             errors["UserId"] = ["'UserId' must not be empty."];
 
         if (errors.Count > 0)
@@ -53,21 +51,24 @@ public class GetHandler(
 [Authorize]
 public class GetController(GetHandler handler) : SharedController
 {
-    [HttpGet("Bond/Get/{id:int}")]
+    [HttpGet("Bond/Get/{ticker}")]
     [OpenApiOperation(
         operationId: "Bond.Get",
         summary: "Get Bond",
-        description: "Get own Bond by id")]
+        description: "Get own Bond by ticker")]
     [OpenApiTags("Bond")]
-    public async Task<BondModel> Get([FromRoute] int id, CancellationToken cancellationToken = default)
-        => await handler.Handle(id, User.FindFirstValue("sub")!, cancellationToken);
+    public async Task<BondModel> Get([FromRoute] string ticker, CancellationToken cancellationToken = default)
+        => await handler.Handle(new BondQuery { Ticker = ticker, UserId = User.FindFirstValue("sub")! }, cancellationToken);
 }
 
 public class BondQuery : BaseQuery<BondEntity>
 {
-    public int Id { get; set; }
+    public string Ticker { get; set; } = null!;
     public string UserId { get; set; } = null!;
 
     public override Expression<Func<BondEntity, bool>> GetExpression()
-        => bond => bond.Id == Id && bond.UserId == UserId;
+        => bond => bond.Ticker == Ticker && bond.UserId == UserId;
+
+    public override List<Expression<Func<BondEntity, object>>> GetIncludes()
+        => [bond => bond.Issuer!];
 }

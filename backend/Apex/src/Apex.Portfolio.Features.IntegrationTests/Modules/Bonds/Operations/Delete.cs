@@ -1,61 +1,47 @@
 using Apex.Portfolio.Domain.Enums;
-using Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Operations.Services;
 using Apex.Portfolio.Features.Modules.Bonds.Operations;
 using Apex.Shared.Core.Exceptions;
+using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
-using BondsDataService = Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Details.Services.DataService;
 
 namespace Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Operations;
 
-[Collection(nameof(SliceFixture))]
-public class DeleteTests(SliceFixture fixture) : BaseTests(fixture)
+[Collection(nameof(SeedFixture))]
+public class DeleteTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 {
-    private static readonly DateOnly BuyDate = new(2026, 1, 10);
-    private static readonly DateOnly LaterDate = new(2026, 1, 12);
-
-    private readonly DataService _dataService = new(fixture);
-    private readonly BondsDataService _bondsDataService = new(fixture);
-
-    private async Task<BondOperationModel> CreateOperationAsync(
-        int bondId, string userId, OperationType type, DateOnly date, int count)
+    [Fact]
+    public async Task Should_Delete_Buy_Covered_By_Later_Sell()
     {
-        var model = Faker.FakeOperation<CreateRequest>(bondId, userId, type);
-        model.Date = date;
-        model.Count = count;
-        return await _dataService.Create(model);
-    }
+        var bondTicker = (await Fixture.CreateBond()).Ticker;
+        var userId = SliceFixture.FakeUserId();
 
-    private async Task<int> CreateBondAsync()
-    {
-        var bond = await _bondsDataService.Create();
-        return bond.Id;
+        var buy = await Fixture.CreateOperation(bondTicker, userId, OperationType.Buy, 10);
+        await Fixture.CreateOperation(bondTicker, userId, OperationType.Sell, 5);
+
+        await Delete(new BondOperationQuery { Id = buy.Id, UserId = userId });
+
+        await Should.ThrowAsync<NotFoundException>(() =>
+            Fixture.UseServiceAsync<GetHandler, BondOperationModel>(svc =>
+                svc.Handle(new BondOperationQuery { Id = buy.Id, UserId = userId }, CancellationToken.None)));
     }
 
     [Fact]
-    public async Task ShouldDeleteBuyCoveredByLaterSell()
+    public async Task Should_Delete_Operation_To_Fix_Mistake()
     {
-        var bondId = await CreateBondAsync();
-        var userId = Faker.FakeUserId();
+        var bondTicker = (await Fixture.CreateBond()).Ticker;
+        var userId = SliceFixture.FakeUserId();
 
-        var buy = await CreateOperationAsync(bondId, userId, OperationType.Buy, BuyDate, 10);
-        await CreateOperationAsync(bondId, userId, OperationType.Sell, LaterDate, 5);
+        await Fixture.CreateOperation(bondTicker, userId, OperationType.Buy, 10);
+        var sell = await Fixture.CreateOperation(bondTicker, userId, OperationType.Sell, 5);
 
-        await _dataService.Delete(buy.Id, userId);
+        await Delete(new BondOperationQuery { Id = sell.Id, UserId = userId });
 
-        await Should.ThrowAsync<NotFoundException>(() => _dataService.Get(buy.Id, userId));
+        await Should.ThrowAsync<NotFoundException>(() =>
+            Fixture.UseServiceAsync<GetHandler, BondOperationModel>(svc =>
+                svc.Handle(new BondOperationQuery { Id = sell.Id, UserId = userId }, CancellationToken.None)));
     }
+    private Task Delete(BondOperationQuery query) =>
+        Fixture.ExecuteScopeAsync(async sp => await sp.GetRequiredService<DeleteHandler>()
+            .Handle(query, CancellationToken.None));
 
-    [Fact]
-    public async Task ShouldDeleteOperationToFixMistake()
-    {
-        var bondId = await CreateBondAsync();
-        var userId = Faker.FakeUserId();
-
-        await CreateOperationAsync(bondId, userId, OperationType.Buy, BuyDate, 10);
-        var sell = await CreateOperationAsync(bondId, userId, OperationType.Sell, LaterDate, 5);
-
-        await _dataService.Delete(sell.Id, userId);
-
-        await Should.ThrowAsync<NotFoundException>(() => _dataService.Get(sell.Id, userId));
-    }
 }

@@ -1,19 +1,35 @@
 using Apex.Portfolio.Domain.Enums;
 using Apex.Portfolio.Features.Modules.Bonds.Details;
+using Apex.Shared.Models.Pagination;
 using Shouldly;
-using Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Details.Services;
 
 namespace Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Details;
 
-[Collection(nameof(SliceFixture))]
-public class GetListTests(SliceFixture fixture) : BaseTests(fixture)
+[Collection(nameof(SeedFixture))]
+public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 {
-    private readonly DataService _dataService = new(fixture);
+
+    private async Task<BondModel> CreateBond(string userId, int? currencyId = null)
+    {
+        var currency = currencyId ?? await Fixture.CreateAttribute(MetadataType.Currency);
+        var frequency = await Fixture.CreateAttribute(MetadataType.PaymentFrequency);
+        var issuer = await Fixture.CreateIssuer(userId);
+
+        var model = Faker.FakeModel<CreateRequest>(currency, frequency, issuer);
+        model.UserId = userId;
+
+        return await Fixture.UseServiceAsync<CreateHandler, BondModel>(svc =>
+            svc.Handle(model, CancellationToken.None));
+    }
+
+    private Task<PageDataResponse<BondListModel>> GetList(GetListFilter filter) =>
+        Fixture.UseServiceAsync<GetListHandler, PageDataResponse<BondListModel>>(svc =>
+            svc.Handle(filter, CancellationToken.None));
 
     [Fact]
-    public async Task ShouldReturnsEmpty()
+    public async Task Should_Returns_Empty()
     {
-        var result = await _dataService.GetList(new GetListFilter { UserId = Faker.FakeUserId() });
+        var result = await GetList(new GetListFilter { UserId = SliceFixture.FakeUserId() });
 
         result.ShouldNotBeNull();
         result.TotalCount.ShouldBe(0);
@@ -21,11 +37,11 @@ public class GetListTests(SliceFixture fixture) : BaseTests(fixture)
     }
 
     [Fact]
-    public async Task ShouldReturnCreatedBonds()
+    public async Task Should_Return_Created_Bonds()
     {
-        var created = await _dataService.SeedData(3);
+        var created = await Fixture.SeedBonds(3);
 
-        var result = await _dataService.GetList(new GetListFilter { UserId = created[0].UserId, PageSize = 10 });
+        var result = await GetList(new GetListFilter { UserId = created[0].UserId, PageSize = 10 });
 
         result.ShouldNotBeNull();
         result.TotalCount.ShouldBe(3);
@@ -33,106 +49,128 @@ public class GetListTests(SliceFixture fixture) : BaseTests(fixture)
 
         foreach (var expected in created)
         {
-            var item = result.Data.Find(d => d.Id == expected.Id);
+            var item = result.Data.Find(d => d.Ticker == expected.Ticker);
             item.ShouldNotBeNull();
-            item.Ticker.ShouldBe(expected.Ticker);
+            item.Issuer.ShouldNotBeNull();
+            item.Issuer.Name.ShouldBe(expected.Issuer!.Name);
             item.CurrencyId.ShouldBe(expected.CurrencyId);
         }
     }
 
     [Fact]
-    public async Task ShouldListOnlyOwnBonds()
+    public async Task Should_List_Only_Own_Bonds()
     {
-        var owner = Faker.FakeUserId();
-        var stranger = Faker.FakeUserId();
+        var owner = SliceFixture.FakeUserId();
+        var stranger = SliceFixture.FakeUserId();
 
-        var own = await _dataService.Create(userId: owner);
-        await _dataService.Create(userId: stranger);
+        var own = await CreateBond(owner);
+        await CreateBond(stranger);
 
-        var result = await _dataService.GetList(new GetListFilter { UserId = owner, PageSize = 10 });
+        var result = await GetList(new GetListFilter { UserId = owner, PageSize = 10 });
 
         result.TotalCount.ShouldBe(1);
-        result.Data.ShouldContain(d => d.Id == own.Id);
+        result.Data.ShouldContain(d => d.Ticker == own.Ticker);
     }
 
     [Fact]
-    public async Task ShouldReturnTotalCount()
+    public async Task Should_Return_Total_Count()
     {
         const int total = 5;
-        var created = await _dataService.SeedData(total);
+        var created = await Fixture.SeedBonds(total);
 
-        var result = await _dataService.GetList(new GetListFilter { UserId = created[0].UserId, PageSize = 2 });
+        var result = await GetList(new GetListFilter { UserId = created[0].UserId, PageSize = 2 });
 
         result.TotalCount.ShouldBe(total);
         result.Data.Count.ShouldBe(2);
     }
 
     [Fact]
-    public async Task ShouldPaginationFirstPage()
+    public async Task Should_Pagination_First_Page()
     {
-        var created = await _dataService.SeedData(5);
+        var created = await Fixture.SeedBonds(5);
 
-        var result = await _dataService.GetList(new GetListFilter { UserId = created[0].UserId, PageNumber = 0, PageSize = 2 });
+        var result = await GetList(new GetListFilter { UserId = created[0].UserId, PageNumber = 0, PageSize = 2 });
 
         result.TotalCount.ShouldBe(5);
         result.Data.Count.ShouldBe(2);
     }
 
     [Fact]
-    public async Task ShouldPaginationSecondPage()
+    public async Task Should_Pagination_Second_Page()
     {
-        var created = await _dataService.SeedData(5);
+        var created = await Fixture.SeedBonds(5);
 
-        var result = await _dataService.GetList(new GetListFilter { UserId = created[0].UserId, PageNumber = 1, PageSize = 2 });
+        var result = await GetList(new GetListFilter { UserId = created[0].UserId, PageNumber = 1, PageSize = 2 });
 
         result.TotalCount.ShouldBe(5);
         result.Data.Count.ShouldBe(2);
     }
 
     [Fact]
-    public async Task GetListPaginationLastPagePartial()
+    public async Task Get_List_Pagination_Last_Page_Partial()
     {
-        var created = await _dataService.SeedData(5);
+        var created = await Fixture.SeedBonds(5);
 
-        var result = await _dataService.GetList(new GetListFilter { UserId = created[0].UserId, PageNumber = 2, PageSize = 2 });
+        var result = await GetList(new GetListFilter { UserId = created[0].UserId, PageNumber = 2, PageSize = 2 });
 
         result.TotalCount.ShouldBe(5);
         result.Data.Count.ShouldBe(1);
     }
 
     [Fact]
-    public async Task ShouldPageOutOfRangeReturnsEmpty()
+    public async Task Should_Page_Out_Of_Range_Returns_Empty()
     {
-        var created = await _dataService.SeedData(3);
+        var created = await Fixture.SeedBonds(3);
 
-        var result = await _dataService.GetList(new GetListFilter { UserId = created[0].UserId, PageNumber = 10, PageSize = 2 });
+        var result = await GetList(new GetListFilter { UserId = created[0].UserId, PageNumber = 10, PageSize = 2 });
 
         result.TotalCount.ShouldBe(3);
         result.Data.ShouldBeEmpty();
     }
 
     [Fact]
-    public async Task ShouldFilterByCurrencyReturnsOnlySelected()
+    public async Task Should_Filter_By_Currency_Returns_Only_Selected()
     {
-        var currency = await _dataService.CreateAttribute(MetadataType.Currency);
-        var userId = Faker.FakeUserId();
+        var currency = await Fixture.CreateAttribute(MetadataType.Currency);
+        var userId = SliceFixture.FakeUserId();
 
-        await _dataService.Create(currencyId: currency, userId: userId);
-        await _dataService.Create(currencyId: currency, userId: userId);
-        await _dataService.Create(userId: userId);
+        await CreateBond(userId, currency);
+        await CreateBond(userId, currency);
+        await CreateBond(userId);
 
-        var result = await _dataService.GetList(new GetListFilter { UserId = userId, CurrencyId = currency, PageSize = 10 });
+        var result = await GetList(new GetListFilter { UserId = userId, CurrencyId = currency, PageSize = 10 });
 
         result.TotalCount.ShouldBe(2);
         result.Data.ShouldAllBe(d => d.CurrencyId == currency);
     }
 
     [Fact]
-    public async Task ShouldSortByTickerAscending()
+    public async Task Should_Filter_By_Issuer_Name()
     {
-        var created = await _dataService.SeedData(3);
+        var userId = SliceFixture.FakeUserId();
+        var issuer = await Fixture.CreateIssuer(userId);
+        var currency = await Fixture.CreateAttribute(MetadataType.Currency);
+        var frequency = await Fixture.CreateAttribute(MetadataType.PaymentFrequency);
 
-        var result = await _dataService.GetList(new GetListFilter { UserId = created[0].UserId, SortBy = "Ticker", IsAscending = true, PageSize = 10 });
+        var model = Faker.FakeModel<CreateRequest>(currency, frequency, issuer);
+        model.UserId = userId;
+        await Fixture.UseServiceAsync<CreateHandler, BondModel>(svc =>
+            svc.Handle(model, CancellationToken.None));
+
+        await CreateBond(userId);
+
+        var result = await GetList(new GetListFilter { UserId = userId, FreeText = issuer.Name, PageSize = 10 });
+
+        result.TotalCount.ShouldBe(1);
+        result.Data.ShouldAllBe(d => d.Issuer!.Id == issuer.Id);
+    }
+
+    [Fact]
+    public async Task Should_Sort_By_Ticker_Ascending()
+    {
+        var created = await Fixture.SeedBonds(3);
+
+        var result = await GetList(new GetListFilter { UserId = created[0].UserId, SortBy = "Ticker", IsAscending = true, PageSize = 10 });
 
         result.Data.Select(d => d.Ticker).ShouldBeInOrder(SortDirection.Ascending);
     }

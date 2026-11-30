@@ -15,7 +15,7 @@ public abstract class UpdateHandler<TModel, TRequest, TEntity>(
 {
     protected abstract BaseQuery<TEntity> GetQuery(int id);
 
-    protected abstract void MapData(TRequest request, TEntity entity);
+    protected abstract void MapToEntity(TRequest request, TEntity entity);
 
     protected abstract TModel MapToModel(TEntity entity);
 
@@ -31,7 +31,7 @@ public abstract class UpdateHandler<TModel, TRequest, TEntity>(
             .FirstOrDefaultAsync(cancellationToken)
             ?? throw new NotFoundException($"{typeof(TEntity).Name} was not found {id}");
 
-        MapData(request, entity);
+        MapToEntity(request, entity);
 
         await db.CommitTransactionAsync(cancellationToken);
 

@@ -16,13 +16,11 @@ public class GetHandler(
     IMapperFactory mapperFactory)
     : GetHandler<InstrumentMetadataModel, InstrumentMetadataEntity>(dbFactory)
 {
-    private readonly InstrumentMetadataMapper mapper = mapperFactory.GetMapper<InstrumentMetadataMapper>();
-
     protected override BaseQuery<InstrumentMetadataEntity> GetQuery(int id)
         => new InstrumentMetadataQuery { Id = id };
 
     protected override InstrumentMetadataModel MapToModel(InstrumentMetadataEntity entity)
-        => mapper.MapToModel(entity);
+        => mapperFactory.GetMapper<InstrumentMetadataMapper>().MapToModel(entity);
 }
 
 [Authorize]

@@ -14,34 +14,41 @@ using BondOperationEntity = Apex.Portfolio.Domain.Entities.Bond.BondOperation;
 
 namespace Apex.Portfolio.Features.Modules.Bonds.Operations;
 
+public class BondOperationQuery : BaseQuery<BondOperationEntity>
+{
+    public int Id { get; set; }
+    public string UserId { get; set; } = null!;
+
+    public override Expression<Func<BondOperationEntity, bool>> GetExpression()
+        => operation => operation.Id == Id && operation.UserId == UserId;
+}
+
 public class GetHandler(
     IDbContextFactory<EntitiesDbContext> dbFactory,
     IMapperFactory mapperFactory)
 {
-    private readonly BondOperationMapper mapper = mapperFactory.GetMapper<BondOperationMapper>();
-
-    public async Task<BondOperationModel> Handle(int id, string userId, CancellationToken cancellationToken)
+    public async Task<BondOperationModel> Handle(BondOperationQuery query, CancellationToken cancellationToken)
     {
-        Validate(id, userId);
+        Validate(query);
 
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
 
         var entity = await db.Set<BondOperationEntity>().AsNoTracking()
-            .ByQuery(new BondOperationQuery { Id = id, UserId = userId })
+            .ByQuery(query)
             .FirstOrDefaultAsync(cancellationToken)
-            ?? throw new NotFoundException($"BondOperation was not found {id}");
+            ?? throw new NotFoundException($"BondOperation was not found {query.Id}");
 
-        return mapper.MapToModel(entity);
+        return mapperFactory.GetMapper<BondOperationMapper>().MapToModel(entity);
     }
 
-    private void Validate(int id, string userId)
+    private static void Validate(BondOperationQuery query)
     {
         var errors = new Dictionary<string, string[]>();
 
-        if (id < 1)
+        if (query.Id < 1)
             errors["Id"] = ["'Id' must be greater than '0'."];
 
-        if (string.IsNullOrWhiteSpace(userId))
+        if (string.IsNullOrWhiteSpace(query.UserId))
             errors["UserId"] = ["'UserId' must not be empty."];
 
         if (errors.Count > 0)
@@ -59,14 +66,5 @@ public class GetController(GetHandler handler) : SharedController
         description: "Get own BondOperation by id")]
     [OpenApiTags("BondOperation")]
     public async Task<BondOperationModel> Get([FromRoute] int id, CancellationToken cancellationToken = default)
-        => await handler.Handle(id, User.FindFirstValue("sub")!, cancellationToken);
-}
-
-public class BondOperationQuery : BaseQuery<BondOperationEntity>
-{
-    public int Id { get; set; }
-    public string UserId { get; set; } = null!;
-
-    public override Expression<Func<BondOperationEntity, bool>> GetExpression()
-        => operation => operation.Id == Id && operation.UserId == UserId;
+        => await handler.Handle(new BondOperationQuery { Id = id, UserId = User.FindFirstValue("sub")! }, cancellationToken);
 }

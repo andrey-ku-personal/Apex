@@ -32,6 +32,8 @@ public class InstrumentMetadataCreateMapper
         {
             MetadataType.Currency => new Currency { Name = request.Name },
             MetadataType.PaymentFrequency => new PaymentFrequency { Name = request.Name },
+            MetadataType.Sector => new Sector { Name = request.Name },
+            MetadataType.Rating => new Rating { Name = request.Name },
             _ => throw new BadRequestException($"InstrumentMetadata type '{request.Type}' is not supported.")
         };
 }
@@ -42,14 +44,11 @@ public class CreateHandler(
     IValidationRunner validation)
     : CreateHandler<InstrumentMetadataModel, CreateRequest, InstrumentMetadataEntity>(dbFactory, validation)
 {
-    private readonly InstrumentMetadataCreateMapper createMapper = mapperFactory.GetMapper<InstrumentMetadataCreateMapper>();
-    private readonly InstrumentMetadataMapper mapper = mapperFactory.GetMapper<InstrumentMetadataMapper>();
-
     protected override InstrumentMetadataEntity MapToEntity(CreateRequest request)
-        => createMapper.MapToEntity(request);
+        => mapperFactory.GetMapper<InstrumentMetadataCreateMapper>().MapToEntity(request);
 
     protected override InstrumentMetadataModel MapToModel(InstrumentMetadataEntity entity)
-        => mapper.MapToModel(entity);
+        => mapperFactory.GetMapper<InstrumentMetadataMapper>().MapToModel(entity);
 }
 
 [Authorize]

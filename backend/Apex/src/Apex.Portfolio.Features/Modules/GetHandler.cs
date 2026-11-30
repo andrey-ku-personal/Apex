@@ -27,7 +27,7 @@ public abstract class GetHandler<TModel, TEntity>(IDbContextFactory<EntitiesDbCo
         return MapToModel(entity);
     }
 
-    private void Validate(int id)
+    private static void Validate(int id)
     {
         if (id < 1)
             throw new ValidationException(new Dictionary<string, string[]> { ["Id"] = ["'Id' must be greater than '0'."] });

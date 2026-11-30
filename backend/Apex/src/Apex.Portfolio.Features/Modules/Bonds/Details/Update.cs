@@ -1,9 +1,9 @@
 using System.Security.Claims;
 using Apex.Portfolio.Factories;
+using Apex.Portfolio.Features.Modules.Issuers.Details;
 using Apex.Portfolio.Persistance;
 using Apex.Shared.Core.Controllers;
 using Apex.Shared.Core.Exceptions;
-using Apex.Shared.Core.Pagination;
 using Apex.Shared.Core.Pagination.Expressions;
 using Apex.Shared.Core.Services;
 using FluentValidation;
@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NSwag.Annotations;
+using Riok.Mapperly.Abstractions;
 using BondEntity = Apex.Portfolio.Domain.Entities.Bond.Bond;
 using ValidationException = Apex.Shared.Core.Exceptions.ValidationException;
 
@@ -23,33 +24,31 @@ public class UpdateRequestValidator : AbstractValidator<UpdateRequest>
     public UpdateRequestValidator()
     {
         RuleFor(x => x.Ticker).NotNull().NotEmpty().MaximumLength(64);
-        RuleFor(x => x.Issuer).NotNull().NotEmpty().MaximumLength(256);
+        RuleFor(x => x.Issuer).NotNull();
+        RuleFor(x => x.Issuer!.Id).GreaterThan(0).When(x => x.Issuer is not null);
         RuleFor(x => x.CurrencyId).GreaterThan(0);
         RuleFor(x => x.PaymentFrequencyId).GreaterThan(0);
         RuleFor(x => x.PaymentDay).InclusiveBetween(1, 31);
         RuleFor(x => x.Rate).GreaterThanOrEqualTo(0).PrecisionScale(9, 4, ignoreTrailingZeros: false);
         RuleFor(x => x.ParPrice).GreaterThan(0).PrecisionScale(18, 2, ignoreTrailingZeros: false);
-        RuleFor(x => x.MaturityDate).GreaterThan(x => x.IssueDate);
+        RuleFor(x => x.MaturityDate).GreaterThan(x => x.PlacementDate);
     }
 }
 
-public class BondUpdateMapper
+[Mapper(EnumMappingStrategy = EnumMappingStrategy.ByName, EnumMappingIgnoreCase = true)]
+public partial class BondUpdateMapper
 {
-    public BondEntity MapData(UpdateRequest request, BondEntity entity)
-    {
-        entity.Ticker = request.Ticker;
-        entity.Issuer = request.Issuer;
-        entity.CurrencyId = request.CurrencyId;
-        entity.PaymentFrequencyId = request.PaymentFrequencyId;
-        entity.IssueDate = request.IssueDate;
-        entity.MaturityDate = request.MaturityDate;
-        entity.PaymentDay = request.PaymentDay;
-        entity.ParPrice = request.ParPrice;
-        entity.Rate = request.Rate;
-        entity.IsRefinancingLinked = request.IsRefinancingLinked;
+#pragma warning disable RMG020
+#pragma warning disable RMG012
 
-        return entity;
-    }
+    [MapperIgnoreTarget(nameof(BondEntity.Ticker))]
+    [MapperIgnoreTarget(nameof(BondEntity.UserId))]
+    [MapperIgnoreTarget(nameof(BondEntity.Issuer))]
+    [MapProperty([nameof(UpdateRequest.Issuer), nameof(IssuerModel.Id)], [nameof(BondEntity.IssuerId)])]
+    public partial BondEntity MapToEntity(UpdateRequest request, BondEntity entity);
+
+#pragma warning restore RMG020
+#pragma warning restore RMG012
 }
 
 public class UpdateHandler(
@@ -57,36 +56,33 @@ public class UpdateHandler(
     IMapperFactory mapperFactory,
     IValidationRunner validation)
 {
-    private readonly BondUpdateMapper updateMapper = mapperFactory.GetMapper<BondUpdateMapper>();
-    private readonly BondMapper mapper = mapperFactory.GetMapper<BondMapper>();
-
-    public async Task<BondModel> Handle(int id, string userId, UpdateRequest request, CancellationToken cancellationToken)
+    public async Task<BondModel> Handle(BondQuery query, UpdateRequest request, CancellationToken cancellationToken)
     {
-        await Validate(id, userId, request, cancellationToken);
+        await Validate(query, request, cancellationToken);
 
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         await db.BeginTransactionAsync(cancellationToken);
 
         var entity = await db.Set<BondEntity>()
-            .ByQuery(new BondQuery { Id = id, UserId = userId })
+            .ByQuery(query)
             .FirstOrDefaultAsync(cancellationToken)
-            ?? throw new NotFoundException($"Bond was not found {id}");
+            ?? throw new NotFoundException($"Bond was not found {query.Ticker}");
 
-        updateMapper.MapData(request, entity);
+        mapperFactory.GetMapper<BondUpdateMapper>().MapToEntity(request, entity);
 
         await db.CommitTransactionAsync(cancellationToken);
 
-        return mapper.MapToModel(entity);
+        return mapperFactory.GetMapper<BondMapper>().MapToModel(entity);
     }
 
-    private async Task Validate(int id, string userId, UpdateRequest request, CancellationToken cancellationToken)
+    private async Task Validate(BondQuery query, UpdateRequest request, CancellationToken cancellationToken)
     {
         var errors = new Dictionary<string, string[]>();
 
-        if (id < 1)
-            errors["Id"] = ["'Id' must be greater than '0'."];
+        if (string.IsNullOrWhiteSpace(query.Ticker))
+            errors["Ticker"] = ["'Ticker' must not be empty."];
 
-        if (string.IsNullOrWhiteSpace(userId))
+        if (string.IsNullOrWhiteSpace(query.UserId))
             errors["UserId"] = ["'UserId' must not be empty."];
 
         if (errors.Count > 0)
@@ -99,15 +95,12 @@ public class UpdateHandler(
 [Authorize]
 public class UpdateController(UpdateHandler handler) : SharedController
 {
-    [HttpPut("Bond/Update/{id:int}")]
+    [HttpPut("Bond/Update/{ticker}")]
     [OpenApiOperation(
         operationId: "Bond.Update",
         summary: "Update Bond",
-        description: "Update own Bond by id")]
+        description: "Update own Bond by ticker")]
     [OpenApiTags("Bond")]
-    public async Task<BondModel> Update([FromRoute] int id, [FromBody] UpdateRequest request, CancellationToken cancellationToken = default)
-    {
-        var userId = User.FindFirstValue("sub")!;
-        return await handler.Handle(id, userId, request, cancellationToken);
-    }
+    public async Task<BondModel> Update([FromRoute] string ticker, [FromBody] UpdateRequest request, CancellationToken cancellationToken = default)
+        => await handler.Handle(new BondQuery { Ticker = ticker, UserId = User.FindFirstValue("sub")! }, request, cancellationToken);
 }

@@ -16,8 +16,10 @@ public class BondOperationConfiguration : IEntityTypeConfiguration<Domain.Entiti
             .UseIdentityColumn()
             .IsRequired();
 
-        builder.Property(p => p.BondId)
-            .HasColumnName("BondId")
+        builder.Property(p => p.BondTicker)
+            .HasColumnName("BondTicker")
+            .HasColumnType("character varying(64)")
+            .HasMaxLength(64)
             .IsRequired();
 
         builder.Property(p => p.UserId)
@@ -31,7 +33,7 @@ public class BondOperationConfiguration : IEntityTypeConfiguration<Domain.Entiti
 
         builder.Property(p => p.Date)
             .HasColumnName("Date")
-            .HasColumnType("date")
+            .HasColumnType("timestamp with time zone")
             .IsRequired();
 
         builder.Property(p => p.Count)
@@ -50,9 +52,9 @@ public class BondOperationConfiguration : IEntityTypeConfiguration<Domain.Entiti
 
         builder.HasOne(p => p.Bond)
             .WithMany()
-            .HasForeignKey(p => p.BondId)
+            .HasForeignKey(p => p.BondTicker)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasIndex(x => new { x.UserId, x.BondId, x.Date });
+        builder.HasIndex(x => new { x.UserId, x.BondTicker, x.Date });
     }
 }

@@ -32,7 +32,9 @@ public class InstrumentMetadataConfiguration : IEntityTypeConfiguration<Domain.A
 
         builder.HasDiscriminator(p => p.Type)
             .HasValue<Currency>(MetadataType.Currency)
-            .HasValue<PaymentFrequency>(MetadataType.PaymentFrequency);
+            .HasValue<PaymentFrequency>(MetadataType.PaymentFrequency)
+            .HasValue<Sector>(MetadataType.Sector)
+            .HasValue<Rating>(MetadataType.Rating);
 
         builder.HasIndex(p => new { p.Type, p.Name })
             .IsUnique();

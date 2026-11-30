@@ -19,8 +19,8 @@ public class BondConfiguration : IEntityTypeConfiguration<Domain.Entities.Bond.B
             .HasColumnType("int")
             .IsRequired();
 
-        builder.Property(p => p.IssueDate)
-            .HasColumnName("IssueDate")
+        builder.Property(p => p.PlacementDate)
+            .HasColumnName("PlacementDate")
             .HasColumnType("date")
             .IsRequired();
 

@@ -22,7 +22,7 @@ namespace Apex.Portfolio.Features.Modules.Bonds.Operations;
 public class GetListFilter : PageFilter
 {
     public string UserId { get; set; } = null!;
-    public int? BondId { get; set; }
+    public string? BondTicker { get; set; }
     public OperationType? Type { get; set; }
     public DateOnly? DateFrom { get; set; }
     public DateOnly? DateTo { get; set; }
@@ -33,7 +33,7 @@ public class GetListFilterValidator : AbstractValidator<GetListFilter>
     public GetListFilterValidator()
     {
         RuleFor(x => x.UserId).NotNull().NotEmpty().MaximumLength(64);
-        RuleFor(x => x.BondId).GreaterThan(0).When(x => x.BondId.HasValue);
+        RuleFor(x => x.BondTicker).MaximumLength(64).When(x => !string.IsNullOrWhiteSpace(x.BondTicker));
         RuleFor(x => x.Type).IsInEnum().When(x => x.Type.HasValue);
         RuleFor(x => x.DateTo).GreaterThanOrEqualTo(x => x.DateFrom!.Value).When(x => x.DateFrom.HasValue && x.DateTo.HasValue);
         RuleFor(x => x.PageNumber).GreaterThanOrEqualTo(0);
@@ -44,9 +44,9 @@ public class GetListFilterValidator : AbstractValidator<GetListFilter>
 public class BondOperationListModel
 {
     public int Id { get; set; }
-    public int BondId { get; set; }
+    public string BondTicker { get; set; } = null!;
     public OperationType Type { get; set; }
-    public DateOnly Date { get; set; }
+    public System.DateTime Date { get; set; }
     public int Count { get; set; }
     public decimal Price { get; set; }
     public decimal Commission { get; set; }
@@ -55,11 +55,20 @@ public class BondOperationListModel
 [Mapper(EnumMappingStrategy = EnumMappingStrategy.ByName, EnumMappingIgnoreCase = true)]
 public partial class BondOperationListMapper
 {
+    public BondOperationListQuery MapToQuery(GetListFilter filter) => new()
+    {
+        UserId = filter.UserId,
+        Data = filter,
+        SortBy = filter.SortBy,
+        IsAscending = filter.IsAscending
+    };
+
 #pragma warning disable RMG020
 #pragma warning disable RMG012
 
+    public partial BondOperationListModel MapToModel(BondOperationEntity entity);
+
     public partial List<BondOperationListModel> MapToModel(List<BondOperationEntity> entities);
-    public partial BondOperationListQuery MapToQuery(GetListFilter filter);
 
 #pragma warning restore RMG020
 #pragma warning restore RMG012
@@ -71,13 +80,11 @@ public class GetListHandler(
     IValidationRunner validation)
     : GetListHandler<BondOperationListModel, GetListFilter, BondOperationEntity, BondOperationListQuery>(dbFactory, validation)
 {
-    private readonly BondOperationListMapper mapper = mapperFactory.GetMapper<BondOperationListMapper>();
-
     protected override BondOperationListQuery MapToQuery(GetListFilter filter)
-        => mapper.MapToQuery(filter);
+        => mapperFactory.GetMapper<BondOperationListMapper>().MapToQuery(filter);
 
     protected override List<BondOperationListModel> MapToModel(List<BondOperationEntity> entities)
-        => mapper.MapToModel(entities);
+        => mapperFactory.GetMapper<BondOperationListMapper>().MapToModel(entities);
 }
 
 [Authorize]
@@ -99,16 +106,28 @@ public class GetListController(GetListHandler handler) : SharedController
 public class BondOperationListQuery : BaseSortQuery<BondOperationEntity>
 {
     public string UserId { get; set; } = null!;
-    public int? BondId { get; set; }
-    public OperationType? Type { get; set; }
-    public DateOnly? DateFrom { get; set; }
-    public DateOnly? DateTo { get; set; }
+    public GetListFilter Data { get; set; } = null!;
 
     public override Expression<Func<BondOperationEntity, bool>> GetExpression()
-        => operation =>
-            operation.UserId == UserId &&
-            (BondId == null || operation.BondId == BondId) &&
-            (Type == null || operation.Type == Type) &&
-            (DateFrom == null || operation.Date >= DateFrom) &&
-            (DateTo == null || operation.Date <= DateTo);
+    {
+        var filter = base.GetExpression()
+            .And(operation => operation.UserId == UserId);
+
+        if (Data is null)
+            return filter;
+
+        if (Data.BondTicker is not null)
+            filter = filter.And(operation => operation.BondTicker == Data.BondTicker);
+
+        if (Data.Type is not null)
+            filter = filter.And(operation => operation.Type == Data.Type);
+
+        if (Data.DateFrom is not null)
+            filter = filter.And(operation => operation.Date >= Data.DateFrom.Value.ToDateTime(TimeOnly.MinValue));
+
+        if (Data.DateTo is not null)
+            filter = filter.And(operation => operation.Date < Data.DateTo.Value.ToDateTime(TimeOnly.MinValue).AddDays(1));
+
+        return filter;
+    }
 }

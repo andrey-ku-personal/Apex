@@ -1,51 +1,30 @@
 using Apex.Portfolio.Domain.Enums;
-using Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Operations.Services;
 using Apex.Portfolio.Features.Modules.Bonds.Operations;
 using Shouldly;
-using BondsDataService = Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Details.Services.DataService;
 
 namespace Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Operations;
 
-[Collection(nameof(SliceFixture))]
-public class UpdateTests(SliceFixture fixture) : BaseTests(fixture)
+[Collection(nameof(SeedFixture))]
+public class UpdateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 {
-    private static readonly DateOnly BuyDate = new(2026, 1, 10);
-    private static readonly DateOnly LaterDate = new(2026, 1, 12);
-
-    private readonly DataService _dataService = new(fixture);
-    private readonly BondsDataService _bondsDataService = new(fixture);
-
-    private async Task<BondOperationModel> CreateOperationAsync(
-        int bondId, string userId, OperationType type, DateOnly date, int count)
-    {
-        var model = Faker.FakeOperation<CreateRequest>(bondId, userId, type);
-        model.Date = date;
-        model.Count = count;
-        return await _dataService.Create(model);
-    }
-
-    private async Task<int> CreateBondAsync()
-    {
-        var bond = await _bondsDataService.Create();
-        return bond.Id;
-    }
-
     [Fact]
-    public async Task ShouldUpdateOperation()
+    public async Task Should_Update_Operation()
     {
-        var bondId = await CreateBondAsync();
-        var userId = Faker.FakeUserId();
+        var bondTicker = (await Fixture.CreateBond()).Ticker;
+        var userId = SliceFixture.FakeUserId();
 
-        await CreateOperationAsync(bondId, userId, OperationType.Buy, BuyDate, 10);
-        var sell = await CreateOperationAsync(bondId, userId, OperationType.Sell, LaterDate, 5);
+        await Fixture.CreateOperation(bondTicker, userId, OperationType.Buy, 10);
+        var sell = await Fixture.CreateOperation(bondTicker, userId, OperationType.Sell, 5);
 
-        var update = Faker.FakeOperation<UpdateRequest>(bondId, userId, sell.Type);
+        var update = Faker.FakeOperation<UpdateRequest>(bondTicker, userId, sell.Type);
+        update.UserId = userId;
         update.Date = sell.Date;
         update.Price = sell.Price;
         update.Commission = sell.Commission;
         update.Count = 3;
 
-        var updated = await _dataService.Update(sell.Id, userId, update);
+        var updated = await Fixture.UseServiceAsync<UpdateHandler, BondOperationModel>(svc =>
+            svc.Handle(new BondOperationQuery { Id = sell.Id, UserId = userId }, update, CancellationToken.None));
 
         updated.Count.ShouldBe(3);
     }

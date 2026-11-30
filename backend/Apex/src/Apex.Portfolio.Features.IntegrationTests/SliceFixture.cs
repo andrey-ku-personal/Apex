@@ -2,14 +2,10 @@ using Apex.Portfolio.Persistance;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Respawn;
 
 namespace Apex.Portfolio.Features.IntegrationTests;
-
-[CollectionDefinition(nameof(SliceFixture))]
-public class SliceFixtureCollection : ICollectionFixture<SliceFixture> { }
 
 public class SliceFixture : IAsyncLifetime
 {

@@ -1,42 +1,65 @@
 using Apex.Portfolio.Domain.Enums;
-using Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Details.Services;
 using Apex.Portfolio.Features.Modules.Bonds.Details;
+using IssuerModel = Apex.Portfolio.Features.Modules.Issuers.Details.IssuerModel;
 using Microsoft.EntityFrameworkCore;
 using Shouldly;
 
 namespace Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Details;
 
-[Collection(nameof(SliceFixture))]
-public class CreateTests(SliceFixture fixture) : BaseTests(fixture)
+[Collection(nameof(SeedFixture))]
+public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 {
-    private readonly DataService _dataService = new(fixture);
 
     [Fact]
-    public async Task ShouldCreateBond()
+    public async Task Should_Create_Bond()
     {
-        var created = await _dataService.Create();
+        var created = await Fixture.CreateBond();
 
-        created.Id.ShouldBeGreaterThan(0);
-        (await _dataService.Get(created.Id, created.UserId)).Ticker.ShouldBe(created.Ticker);
+        created.Ticker.ShouldNotBeEmpty();
+        created.Issuer.ShouldNotBeNull();
+        (await Fixture.UseServiceAsync<GetHandler, BondModel>(svc =>
+            svc.Handle(new BondQuery { Ticker = created.Ticker, UserId = created.UserId }, CancellationToken.None)))
+            .Ticker.ShouldBe(created.Ticker);
     }
 
     [Fact]
-    public async Task ShouldThrowWhenCurrencyMissing()
+    public async Task Should_Throw_When_Currency_Missing()
     {
-        var frequencyId = await _dataService.CreateAttribute(MetadataType.PaymentFrequency);
+        var frequencyId = await Fixture.CreateAttribute(MetadataType.PaymentFrequency);
+        var userId = SliceFixture.FakeUserId();
+        var issuer = await Fixture.CreateIssuer(userId);
 
-        var model = Faker.FakeModel<CreateRequest>(999_999, frequencyId);
+        var model = Faker.FakeModel<CreateRequest>(int.MaxValue, frequencyId, issuer);
+        model.UserId = userId;
 
-        await Should.ThrowAsync<DbUpdateException>(() => _dataService.Create(model));
+        await Should.ThrowAsync<DbUpdateException>(() =>
+            Fixture.UseServiceAsync<CreateHandler, BondModel>(svc => svc.Handle(model, CancellationToken.None)));
     }
 
     [Fact]
-    public async Task ShouldThrowWhenPaymentFrequencyMissing()
+    public async Task Should_Throw_When_Payment_Frequency_Missing()
     {
-        var currencyId = await _dataService.CreateAttribute(MetadataType.Currency);
+        var currencyId = await Fixture.CreateAttribute(MetadataType.Currency);
+        var userId = SliceFixture.FakeUserId();
+        var issuer = await Fixture.CreateIssuer(userId);
 
-        var model = Faker.FakeModel<CreateRequest>(currencyId, 999_999);
+        var model = Faker.FakeModel<CreateRequest>(currencyId, int.MaxValue, issuer);
+        model.UserId = userId;
 
-        await Should.ThrowAsync<DbUpdateException>(() => _dataService.Create(model));
+        await Should.ThrowAsync<DbUpdateException>(() =>
+            Fixture.UseServiceAsync<CreateHandler, BondModel>(svc => svc.Handle(model, CancellationToken.None)));
+    }
+
+    [Fact]
+    public async Task Should_Throw_When_Issuer_Missing()
+    {
+        var currencyId = await Fixture.CreateAttribute(MetadataType.Currency);
+        var frequencyId = await Fixture.CreateAttribute(MetadataType.PaymentFrequency);
+
+        var model = Faker.FakeModel<CreateRequest>(currencyId, frequencyId, new IssuerModel { Id = int.MaxValue });
+        model.UserId = SliceFixture.FakeUserId();
+
+        await Should.ThrowAsync<DbUpdateException>(() =>
+            Fixture.UseServiceAsync<CreateHandler, BondModel>(svc => svc.Handle(model, CancellationToken.None)));
     }
 }

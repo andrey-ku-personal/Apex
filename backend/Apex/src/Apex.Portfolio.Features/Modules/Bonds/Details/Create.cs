@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Apex.Portfolio.Factories;
+using Apex.Portfolio.Features.Modules.Issuers.Details;
 using Apex.Portfolio.Persistance;
 using Apex.Shared.Core.Controllers;
 using Apex.Shared.Core.Services;
@@ -21,13 +22,14 @@ public class CreateRequestValidator : AbstractValidator<CreateRequest>
     public CreateRequestValidator()
     {
         RuleFor(x => x.Ticker).NotNull().NotEmpty().MaximumLength(64);
-        RuleFor(x => x.Issuer).NotNull().NotEmpty().MaximumLength(256);
+        RuleFor(x => x.Issuer).NotNull();
+        RuleFor(x => x.Issuer!.Id).GreaterThan(0).When(x => x.Issuer is not null);
         RuleFor(x => x.CurrencyId).GreaterThan(0);
         RuleFor(x => x.PaymentFrequencyId).GreaterThan(0);
         RuleFor(x => x.PaymentDay).InclusiveBetween(1, 31);
         RuleFor(x => x.Rate).GreaterThanOrEqualTo(0).PrecisionScale(9, 4, ignoreTrailingZeros: false);
         RuleFor(x => x.ParPrice).GreaterThan(0).PrecisionScale(18, 2, ignoreTrailingZeros: false);
-        RuleFor(x => x.MaturityDate).GreaterThan(x => x.IssueDate);
+        RuleFor(x => x.MaturityDate).GreaterThan(x => x.PlacementDate);
     }
 }
 
@@ -37,7 +39,8 @@ public partial class BondCreateMapper
 #pragma warning disable RMG020
 #pragma warning disable RMG012
 
-    [MapperIgnoreTarget(nameof(BondEntity.Id))]
+    [MapProperty([nameof(CreateRequest.Issuer), nameof(IssuerModel.Id)], [nameof(BondEntity.IssuerId)])]
+    [MapperIgnoreTarget(nameof(BondEntity.Issuer))]
     public partial BondEntity MapToEntity(CreateRequest request);
 
 #pragma warning restore RMG020
@@ -50,14 +53,11 @@ public class CreateHandler(
     IValidationRunner validation)
     : CreateHandler<BondModel, CreateRequest, BondEntity>(dbFactory, validation)
 {
-    private readonly BondCreateMapper createMapper = mapperFactory.GetMapper<BondCreateMapper>();
-    private readonly BondMapper mapper = mapperFactory.GetMapper<BondMapper>();
-
     protected override BondEntity MapToEntity(CreateRequest request)
-        => createMapper.MapToEntity(request);
+        => mapperFactory.GetMapper<BondCreateMapper>().MapToEntity(request);
 
     protected override BondModel MapToModel(BondEntity entity)
-        => mapper.MapToModel(entity);
+        => mapperFactory.GetMapper<BondMapper>().MapToModel(entity);
 
     protected override async Task Validate(CreateRequest request, CancellationToken cancellationToken)
     {

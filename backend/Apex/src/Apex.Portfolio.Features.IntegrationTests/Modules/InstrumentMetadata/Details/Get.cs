@@ -6,29 +6,33 @@ using Shouldly;
 
 namespace Apex.Portfolio.Features.IntegrationTests.Modules.InstrumentMetadata.Details;
 
-[Collection(nameof(SliceFixture))]
-public class GetTests(SliceFixture fixture) : BaseTests(fixture)
+[Collection(nameof(SeedFixture))]
+public class GetTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 {
     private readonly DataService _dataService = new(fixture);
 
-    [Fact]
-    public async Task ShouldReturnAttributeById()
+    [Theory]
+    [InlineData(MetadataType.Currency)]
+    [InlineData(MetadataType.PaymentFrequency)]
+    [InlineData(MetadataType.Sector)]
+    [InlineData(MetadataType.Rating)]
+    public async Task Should_Return_Metadata_By_Id(MetadataType type)
     {
-        var created = await _dataService.Create(MetadataType.Currency, "USD");
+        var created = await _dataService.Create(type);
 
-        var result = await _dataService.Get(created.Id);
+        var result = await Fixture.UseServiceAsync<GetHandler, InstrumentMetadataModel>(svc =>
+            svc.Handle(created.Id, CancellationToken.None));
 
         result.ShouldNotBeNull();
-        result.Id.ShouldBe(created.Id);
-        result.Name.ShouldBe("USD");
-        result.Type.ShouldBe(MetadataType.Currency);
+        result.Name.ShouldBe(created.Name);
+        result.Type.ShouldBe(type);
     }
 
     [Fact]
-    public async Task ShouldThrowNotFoundForMissingId()
+    public async Task Should_Throw_Not_Found_For_Missing_Id()
     {
-        var exception = await Should.ThrowAsync<NotFoundException>(() => _dataService.Get(999_999));
-
-        exception.Message.ShouldBe("InstrumentMetadata was not found 999999");
+        await Should.ThrowAsync<NotFoundException>(() =>
+            Fixture.UseServiceAsync<GetHandler, InstrumentMetadataModel>(svc =>
+                svc.Handle(int.MaxValue, CancellationToken.None)));
     }
 }

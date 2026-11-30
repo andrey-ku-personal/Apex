@@ -26,7 +26,7 @@ public class UpdateRequestValidator : AbstractValidator<UpdateRequest>
 
 public class InstrumentMetadataUpdateMapper
 {
-    public InstrumentMetadataEntity MapData(UpdateRequest request, InstrumentMetadataEntity entity)
+    public InstrumentMetadataEntity MapToEntity(UpdateRequest request, InstrumentMetadataEntity entity)
     {
         if (entity.Type != request.Type)
             throw new BadRequestException($"InstrumentMetadata type cannot be changed from '{entity.Type}' to '{request.Type}'.");
@@ -43,17 +43,14 @@ public class UpdateHandler(
     IValidationRunner validation)
     : UpdateHandler<InstrumentMetadataModel, UpdateRequest, InstrumentMetadataEntity>(dbFactory, validation)
 {
-    private readonly InstrumentMetadataUpdateMapper updateMapper = mapperFactory.GetMapper<InstrumentMetadataUpdateMapper>();
-    private readonly InstrumentMetadataMapper mapper = mapperFactory.GetMapper<InstrumentMetadataMapper>();
-
     protected override BaseQuery<InstrumentMetadataEntity> GetQuery(int id)
         => new InstrumentMetadataQuery { Id = id };
 
-    protected override void MapData(UpdateRequest request, InstrumentMetadataEntity entity)
-        => updateMapper.MapData(request, entity);
+    protected override void MapToEntity(UpdateRequest request, InstrumentMetadataEntity entity)
+        => mapperFactory.GetMapper<InstrumentMetadataUpdateMapper>().MapToEntity(request, entity);
 
     protected override InstrumentMetadataModel MapToModel(InstrumentMetadataEntity entity)
-        => mapper.MapToModel(entity);
+        => mapperFactory.GetMapper<InstrumentMetadataMapper>().MapToModel(entity);
 }
 
 [Authorize]

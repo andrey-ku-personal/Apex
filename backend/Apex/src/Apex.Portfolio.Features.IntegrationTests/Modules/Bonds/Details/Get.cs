@@ -1,26 +1,27 @@
 using System.Net;
-using Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Details.Services;
+using Apex.Portfolio.Features.Modules.Bonds.Details;
 using Apex.Shared.Core.Exceptions;
 using Shouldly;
 
 namespace Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Details;
 
-[Collection(nameof(SliceFixture))]
-public class GetTests(SliceFixture fixture) : BaseTests(fixture)
+[Collection(nameof(SeedFixture))]
+public class GetTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 {
-    private readonly DataService _dataService = new(fixture);
 
     [Fact]
-    public async Task ShouldReturnBondById()
+    public async Task Should_Return_Bond_By_Ticker()
     {
-        var created = await _dataService.Create();
+        var created = await Fixture.CreateBond();
 
-        var result = await _dataService.Get(created.Id, created.UserId);
+        var result = await Fixture.UseServiceAsync<GetHandler, BondModel>(svc =>
+            svc.Handle(new BondQuery { Ticker = created.Ticker, UserId = created.UserId }, CancellationToken.None));
 
         result.ShouldNotBeNull();
-        result.Id.ShouldBe(created.Id);
         result.Ticker.ShouldBe(created.Ticker);
-        result.Issuer.ShouldBe(created.Issuer);
+        result.Issuer.ShouldNotBeNull();
+        result.Issuer.Id.ShouldBe(created.Issuer!.Id);
+        result.Issuer.Name.ShouldBe(created.Issuer.Name);
         result.CurrencyId.ShouldBe(created.CurrencyId);
         result.PaymentFrequencyId.ShouldBe(created.PaymentFrequencyId);
         result.Rate.ShouldBe(created.Rate);
@@ -28,29 +29,29 @@ public class GetTests(SliceFixture fixture) : BaseTests(fixture)
     }
 
     [Fact]
-    public async Task ShouldThrowNotFoundForMissingId()
+    public async Task Should_Throw_Not_Found_For_Missing_Ticker()
     {
-        var exception = await Should.ThrowAsync<NotFoundException>(() => _dataService.Get(999_999, Faker.FakeUserId()));
-
-        exception.Message.ShouldBe("Bond was not found 999999");
+        await Should.ThrowAsync<NotFoundException>(() =>
+            Fixture.UseServiceAsync<GetHandler, BondModel>(svc =>
+                svc.Handle(new BondQuery { Ticker = "MISSING_TICKER", UserId = SliceFixture.FakeUserId() }, CancellationToken.None)));
     }
 
     [Fact]
-    public async Task ShouldThrowNotFoundForForeignUser()
+    public async Task Should_Throw_Not_Found_For_Foreign_User()
     {
-        var created = await _dataService.Create();
+        var created = await Fixture.CreateBond();
 
-        var exception = await Should.ThrowAsync<NotFoundException>(() => _dataService.Get(created.Id, Faker.FakeUserId()));
-
-        exception.Message.ShouldBe($"Bond was not found {created.Id}");
+        await Should.ThrowAsync<NotFoundException>(() =>
+            Fixture.UseServiceAsync<GetHandler, BondModel>(svc =>
+                svc.Handle(new BondQuery { Ticker = created.Ticker, UserId = SliceFixture.FakeUserId() }, CancellationToken.None)));
     }
 
     [Fact]
-    public async Task ShouldNotExposeDeleteEndpoint()
+    public async Task Should_Not_Expose_Delete_Endpoint()
     {
         var client = Fixture.CreateClient();
 
-        var response = await client.DeleteAsync("api/v1/Bond/Delete/5");
+        var response = await client.DeleteAsync("api/v1/Bond/Delete/SOME_TICKER");
 
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }

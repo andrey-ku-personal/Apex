@@ -11,12 +11,12 @@ public class FinanceInstrumentConfiguration : IEntityTypeConfiguration<FinanceIn
     {
         builder.ToTable("FinanceInstrument");
 
-        builder.HasKey(k => k.Id);
+        builder.HasKey(k => k.Ticker);
 
-        builder.Property(p => p.Id)
-            .HasColumnName("Id")
-            .HasColumnType("int")
-            .ValueGeneratedOnAdd()
+        builder.Property(p => p.Ticker)
+            .HasColumnName("Ticker")
+            .HasColumnType("character varying(64)")
+            .HasMaxLength(64)
             .IsRequired();
 
         builder.Property(p => p.UserId)
@@ -26,17 +26,16 @@ public class FinanceInstrumentConfiguration : IEntityTypeConfiguration<FinanceIn
 
         builder.HasIndex(x => x.UserId);
 
-        builder.Property(p => p.Ticker)
-            .HasColumnName("Ticker")
-            .HasColumnType("character varying(64)")
-            .HasMaxLength(64)
-            .IsRequired();
+        builder.Property(p => p.IssuerId)
+           .HasColumnName("IssuerId")
+           .HasColumnType("int")
+           .IsRequired();
 
-        builder.Property(p => p.Issuer)
-            .HasColumnName("Issuer")
-            .HasColumnType("character varying(256)")
-            .HasMaxLength(256)
-            .IsRequired();
+        builder.HasOne(p => p.Issuer)
+            .WithMany(i => i.FinanceInstruments)
+            .HasForeignKey(k => new { k.IssuerId, k.UserId })
+            .HasPrincipalKey(i => new { i.Id, i.UserId })
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.AddAnalyticalEntityColumns();
     }

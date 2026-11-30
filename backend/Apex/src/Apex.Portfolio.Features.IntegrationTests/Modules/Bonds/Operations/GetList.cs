@@ -1,31 +1,107 @@
 using Apex.Portfolio.Domain.Enums;
-using Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Operations.Services;
 using Apex.Portfolio.Features.Modules.Bonds.Operations;
+using Apex.Shared.Models.Pagination;
 using Shouldly;
-using BondsDataService = Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Details.Services.DataService;
 
 namespace Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Operations;
 
-[Collection(nameof(SliceFixture))]
-public class GetListTests(SliceFixture fixture) : BaseTests(fixture)
+[Collection(nameof(SeedFixture))]
+public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 {
-    private readonly DataService _dataService = new(fixture);
-    private readonly BondsDataService _bondsDataService = new(fixture);
-
-    private async Task<(int BondId, int OperationId)> CreateOperationAsync(
-        int bondId, string userId, OperationType type, DateOnly date, int count = 10)
+    [Fact]
+    public async Task Should_List_Only_Own_Operations()
     {
-        var model = Faker.FakeOperation<CreateRequest>(bondId, userId, type);
-        model.Date = date;
-        model.Count = count;
+        var owner = SliceFixture.FakeUserId();
+        var stranger = SliceFixture.FakeUserId();
+        var bondTicker = (await Fixture.CreateBond()).Ticker;
 
-        return (bondId, (await _dataService.Create(model)).Id);
+        var first = await Fixture.CreateOperation(bondTicker, owner, OperationType.Buy);
+        var second = await Fixture.CreateOperation(bondTicker, owner, OperationType.Sell);
+        await Fixture.CreateOperation(bondTicker, stranger, OperationType.Buy);
+
+        var page = await List(Filter(owner));
+
+        page.TotalCount.ShouldBe(2);
+        page.Data.ShouldContain(x => x.Id == first.Id);
+        page.Data.ShouldContain(x => x.Id == second.Id);
     }
 
-    private async Task<int> CreateBondAsync()
+    [Fact]
+    public async Task Should_Filter_By_Type()
     {
-        var bond = await _bondsDataService.Create();
-        return bond.Id;
+        var userId = SliceFixture.FakeUserId();
+        var bondTicker = (await Fixture.CreateBond()).Ticker;
+
+        await Fixture.CreateOperation(bondTicker, userId, OperationType.Buy);
+        await Fixture.CreateOperation(bondTicker, userId, OperationType.Buy);
+        await Fixture.CreateOperation(bondTicker, userId, OperationType.Sell);
+
+        var filter = Filter(userId);
+        filter.Type = OperationType.Buy;
+
+        var buys = await List(filter);
+
+        buys.TotalCount.ShouldBe(2);
+        buys.Data.ShouldAllBe(x => x.Type == OperationType.Buy);
+    }
+
+    [Fact]
+    public async Task Should_Filter_By_Bond_Ticker()
+    {
+        var userId = SliceFixture.FakeUserId();
+        var wanted = (await Fixture.CreateBond()).Ticker;
+        var other = (await Fixture.CreateBond()).Ticker;
+
+        await Fixture.CreateOperation(wanted, userId, OperationType.Buy);
+        await Fixture.CreateOperation(other, userId, OperationType.Buy);
+
+        var filter = Filter(userId);
+        filter.BondTicker = wanted;
+
+        var page = await List(filter);
+
+        page.TotalCount.ShouldBe(1);
+        page.Data.ShouldAllBe(x => x.BondTicker == wanted);
+    }
+
+    [Fact]
+    public async Task Should_Filter_By_Date_Range()
+    {
+        var userId = SliceFixture.FakeUserId();
+        var bondTicker = (await Fixture.CreateBond()).Ticker;
+
+        var middle = DateTime.SpecifyKind(DateTime.UtcNow.Date.AddDays(-Random.Shared.Next(30, 300)), DateTimeKind.Utc);
+
+        await Fixture.CreateOperation(bondTicker, userId, OperationType.Buy, 10, middle.AddDays(-10));
+        await Fixture.CreateOperation(bondTicker, userId, OperationType.Buy, 10, middle.AddHours(1));
+        await Fixture.CreateOperation(bondTicker, userId, OperationType.Buy, 10, middle.AddDays(10));
+
+        var filter = Filter(userId);
+        filter.DateFrom = DateOnly.FromDateTime(middle);
+        filter.DateTo = DateOnly.FromDateTime(middle);
+
+        var page = await List(filter);
+
+        page.TotalCount.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Should_Paginate_Operations()
+    {
+        var userId = SliceFixture.FakeUserId();
+        var bondTicker = (await Fixture.CreateBond()).Ticker;
+
+        await Fixture.CreateOperation(bondTicker, userId, OperationType.Buy);
+        await Fixture.CreateOperation(bondTicker, userId, OperationType.Buy);
+        await Fixture.CreateOperation(bondTicker, userId, OperationType.Buy);
+
+        var filter = Filter(userId);
+        filter.PageSize = 2;
+
+        var page = await List(filter);
+
+        page.TotalCount.ShouldBe(3);
+        page.Data.Count.ShouldBe(2);
     }
 
     private static GetListFilter Filter(string userId) => new()
@@ -37,77 +113,8 @@ public class GetListTests(SliceFixture fixture) : BaseTests(fixture)
         IsAscending = true
     };
 
-    [Fact]
-    public async Task ShouldListOnlyOwnOperations()
-    {
-        var owner = Faker.FakeUserId();
-        var stranger = Faker.FakeUserId();
-        var bondId = await CreateBondAsync();
+    private Task<PageDataResponse<BondOperationListModel>> List(GetListFilter filter) =>
+        Fixture.UseServiceAsync<GetListHandler, PageDataResponse<BondOperationListModel>>(svc =>
+            svc.Handle(filter, CancellationToken.None));
 
-        var first = await CreateOperationAsync(bondId, owner, OperationType.Buy, new DateOnly(2026, 1, 10));
-        var second = await CreateOperationAsync(bondId, owner, OperationType.Sell, new DateOnly(2026, 1, 12));
-        await CreateOperationAsync(bondId, stranger, OperationType.Buy, new DateOnly(2026, 1, 11));
-
-        var page = await _dataService.List(Filter(owner));
-
-        page.TotalCount.ShouldBe(2);
-        page.Data.ShouldContain(x => x.Id == first.OperationId);
-        page.Data.ShouldContain(x => x.Id == second.OperationId);
-    }
-
-    [Fact]
-    public async Task ShouldFilterByType()
-    {
-        var userId = Faker.FakeUserId();
-        var bondId = await CreateBondAsync();
-
-        await CreateOperationAsync(bondId, userId, OperationType.Buy, new DateOnly(2026, 1, 10));
-        await CreateOperationAsync(bondId, userId, OperationType.Buy, new DateOnly(2026, 2, 10));
-        await CreateOperationAsync(bondId, userId, OperationType.Sell, new DateOnly(2026, 3, 10));
-
-        var filter = Filter(userId);
-        filter.Type = OperationType.Buy;
-
-        var buys = await _dataService.List(filter);
-
-        buys.TotalCount.ShouldBe(2);
-        buys.Data.ShouldAllBe(x => x.Type == OperationType.Buy);
-    }
-
-    [Fact]
-    public async Task ShouldFilterByDateRange()
-    {
-        var userId = Faker.FakeUserId();
-        var bondId = await CreateBondAsync();
-
-        await CreateOperationAsync(bondId, userId, OperationType.Buy, new DateOnly(2026, 1, 10));
-        await CreateOperationAsync(bondId, userId, OperationType.Buy, new DateOnly(2026, 2, 10));
-        await CreateOperationAsync(bondId, userId, OperationType.Buy, new DateOnly(2026, 3, 10));
-
-        var filter = Filter(userId);
-        filter.DateFrom = new DateOnly(2026, 1, 15);
-        filter.DateTo = new DateOnly(2026, 2, 15);
-
-        var page = await _dataService.List(filter);
-
-        page.TotalCount.ShouldBe(1);
-    }
-
-    [Fact]
-    public async Task ShouldPaginateOperations()
-    {
-        var userId = Faker.FakeUserId();
-        var bondId = await CreateBondAsync();
-
-        for (var i = 0; i < 3; i++)
-            await CreateOperationAsync(bondId, userId, OperationType.Buy, new DateOnly(2026, 1, 10).AddDays(i));
-
-        var filter = Filter(userId);
-        filter.PageSize = 2;
-
-        var page = await _dataService.List(filter);
-
-        page.TotalCount.ShouldBe(3);
-        page.Data.Count.ShouldBe(2);
-    }
 }

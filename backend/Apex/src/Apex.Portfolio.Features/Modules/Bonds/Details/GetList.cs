@@ -1,9 +1,11 @@
 using System.Linq.Expressions;
 using System.Security.Claims;
 using Apex.Portfolio.Factories;
+using Apex.Portfolio.Features.Modules.Issuers.Details;
 using Apex.Portfolio.Persistance;
 using Apex.Shared.Core.Controllers;
 using Apex.Shared.Core.Pagination;
+using Apex.Shared.Core.Pagination.Expressions;
 using Apex.Shared.Core.Pagination.Models;
 using Apex.Shared.Core.Services;
 using Apex.Shared.Models.Pagination;
@@ -19,6 +21,11 @@ namespace Apex.Portfolio.Features.Modules.Bonds.Details;
 
 public class GetListFilter : PageFilter
 {
+    public GetListFilter()
+    {
+        SortBy = "Ticker";
+    }
+
     public string UserId { get; set; } = null!;
     public int? CurrencyId { get; set; }
     public int? PaymentFrequencyId { get; set; }
@@ -37,9 +44,8 @@ public class GetListFilterValidator : AbstractValidator<GetListFilter>
 
 public class BondListModel
 {
-    public int Id { get; set; }
     public string Ticker { get; set; } = default!;
-    public string Issuer { get; set; } = default!;
+    public IssuerModel? Issuer { get; set; }
     public int CurrencyId { get; set; }
     public int PaymentFrequencyId { get; set; }
     public decimal Rate { get; set; }
@@ -52,8 +58,15 @@ public partial class BondListMapper
 #pragma warning disable RMG020
 #pragma warning disable RMG012
 
+    public BondListQuery MapToQuery(GetListFilter filter) => new()
+    {
+        UserId = filter.UserId,
+        Data = filter,
+        SortBy = filter.SortBy,
+        IsAscending = filter.IsAscending
+    };
+
     public partial List<BondListModel> MapToModel(List<BondEntity> entities);
-    public partial BondListQuery MapToQuery(GetListFilter filter);
 
 #pragma warning restore RMG020
 #pragma warning restore RMG012
@@ -65,13 +78,11 @@ public class GetListHandler(
     IValidationRunner validation)
     : GetListHandler<BondListModel, GetListFilter, BondEntity, BondListQuery>(dbFactory, validation)
 {
-    private readonly BondListMapper mapper = mapperFactory.GetMapper<BondListMapper>();
-
     protected override BondListQuery MapToQuery(GetListFilter filter)
-        => mapper.MapToQuery(filter);
+        => mapperFactory.GetMapper<BondListMapper>().MapToQuery(filter);
 
     protected override List<BondListModel> MapToModel(List<BondEntity> entities)
-        => mapper.MapToModel(entities);
+        => mapperFactory.GetMapper<BondListMapper>().MapToModel(entities);
 }
 
 [Authorize]
@@ -93,16 +104,30 @@ public class GetListController(GetListHandler handler) : SharedController
 public class BondListQuery : BaseSortQuery<BondEntity>
 {
     public string UserId { get; set; } = null!;
-    public int? CurrencyId { get; set; }
-    public int? PaymentFrequencyId { get; set; }
-    public string? FreeText { get; set; }
+    public GetListFilter Data { get; set; } = null!;
 
     public override Expression<Func<BondEntity, bool>> GetExpression()
-        => bond =>
-            bond.UserId == UserId &&
-            (CurrencyId == null || bond.CurrencyId == CurrencyId) &&
-            (PaymentFrequencyId == null || bond.PaymentFrequencyId == PaymentFrequencyId) &&
-            (string.IsNullOrWhiteSpace(FreeText) ||
-             EF.Functions.ILike(bond.Ticker, $"%{FreeText}%") ||
-             EF.Functions.ILike(bond.Issuer, $"%{FreeText}%"));
+    {
+        var filter = base.GetExpression()
+            .And(bond => bond.UserId == UserId);
+
+        if (Data is null)
+            return filter;
+
+        if (Data.CurrencyId is not null)
+            filter = filter.And(bond => bond.CurrencyId == Data.CurrencyId);
+
+        if (Data.PaymentFrequencyId is not null)
+            filter = filter.And(bond => bond.PaymentFrequencyId == Data.PaymentFrequencyId);
+
+        if (!string.IsNullOrWhiteSpace(Data.FreeText))
+            filter = filter.And(bond =>
+                EF.Functions.ILike(bond.Ticker, $"%{Data.FreeText}%") ||
+                EF.Functions.ILike(bond.Issuer!.Name, $"%{Data.FreeText}%"));
+
+        return filter;
+    }
+
+    public override List<Expression<Func<BondEntity, object>>> GetIncludes()
+        => [bond => bond.Issuer!];
 }

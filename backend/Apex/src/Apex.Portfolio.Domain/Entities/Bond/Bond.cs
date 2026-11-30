@@ -1,4 +1,4 @@
-﻿using Apex.Portfolio.Domain.Abstractions;
+using Apex.Portfolio.Domain.Abstractions;
 using Apex.Portfolio.Domain.Entities.InstrumentMetadata;
 
 namespace Apex.Portfolio.Domain.Entities.Bond;
@@ -8,7 +8,7 @@ public class Bond : FinanceInstrument
     public int CurrencyId { get; set; }
     public int PaymentFrequencyId { get; set; }
 
-    public DateOnly IssueDate { get; set; }
+    public DateOnly PlacementDate { get; set; }
     public DateOnly MaturityDate { get; set; }
     public int PaymentDay { get; set; }
 

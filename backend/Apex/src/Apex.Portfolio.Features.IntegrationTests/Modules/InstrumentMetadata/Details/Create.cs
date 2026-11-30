@@ -6,37 +6,42 @@ using Shouldly;
 
 namespace Apex.Portfolio.Features.IntegrationTests.Modules.InstrumentMetadata.Details;
 
-[Collection(nameof(SliceFixture))]
-public class CreateTests(SliceFixture fixture) : BaseTests(fixture)
+[Collection(nameof(SeedFixture))]
+public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 {
     private readonly DataService _dataService = new(fixture);
 
-    [Fact]
-    public async Task ShouldCreateCurrency()
+    [Theory]
+    [InlineData(MetadataType.Currency)]
+    [InlineData(MetadataType.PaymentFrequency)]
+    [InlineData(MetadataType.Sector)]
+    [InlineData(MetadataType.Rating)]
+    public async Task Should_Create_Metadata(MetadataType type)
     {
-        var created = await _dataService.Create(MetadataType.Currency);
+        var created = await _dataService.Create(type);
 
         created.Id.ShouldBeGreaterThan(0);
-        (await _dataService.Get(created.Id)).Type.ShouldBe(MetadataType.Currency);
+
+        var result = await Fixture.UseServiceAsync<GetHandler, InstrumentMetadataModel>(svc =>
+            svc.Handle(created.Id, CancellationToken.None));
+
+        result.Type.ShouldBe(type);
     }
 
-    [Fact]
-    public async Task ShouldCreatePaymentFrequency()
+    [Theory]
+    [InlineData(MetadataType.Currency)]
+    [InlineData(MetadataType.PaymentFrequency)]
+    [InlineData(MetadataType.Sector)]
+    [InlineData(MetadataType.Rating)]
+    public async Task Should_Throw_On_Duplicate_Name(MetadataType type)
     {
-        var created = await _dataService.Create(MetadataType.PaymentFrequency);
+        await _dataService.Create(type, "DUPLICATE");
 
-        created.Id.ShouldBeGreaterThan(0);
-        (await _dataService.Get(created.Id)).Type.ShouldBe(MetadataType.PaymentFrequency);
-    }
-
-    [Fact]
-    public async Task ShouldThrowOnDuplicateName()
-    {
-        await _dataService.Create(MetadataType.Currency, "DUPLICATE");
-
-        var model = Faker.FakeModel<CreateRequest>(MetadataType.Currency);
+        var model = Faker.FakeModel<CreateRequest>(type);
         model.Name = "DUPLICATE";
 
-        await Should.ThrowAsync<ConflictException>(() => _dataService.Create(model));
+        await Should.ThrowAsync<ConflictException>(() =>
+            Fixture.UseServiceAsync<CreateHandler, InstrumentMetadataModel>(svc =>
+                svc.Handle(model, CancellationToken.None)));
     }
 }

@@ -16,18 +16,14 @@ using DateTime = System.DateTime;
 
 namespace Apex.Portfolio.Features.Modules.Bonds.Operations;
 
-public class CreateRequest : BondOperationModel
-{
-}
-
+public class CreateRequest : BondOperationModel;
 public class CreateRequestValidator : AbstractValidator<CreateRequest>
 {
     public CreateRequestValidator()
     {
-        RuleFor(x => x.BondId).GreaterThan(0);
+        RuleFor(x => x.BondTicker).NotNull().NotEmpty().MaximumLength(64);
         RuleFor(x => x.Type).IsInEnum();
-        RuleFor(x => x.Date).NotEmpty()
-            .LessThanOrEqualTo(_ => DateOnly.FromDateTime(DateTime.UtcNow));
+        RuleFor(x => x.Date).NotEmpty().LessThanOrEqualTo(_ => DateTime.UtcNow);
         RuleFor(x => x.Count).GreaterThan(0);
         RuleFor(x => x.Price).GreaterThan(0).PrecisionScale(18, 2, ignoreTrailingZeros: false);
         RuleFor(x => x.Commission).GreaterThanOrEqualTo(0).PrecisionScale(18, 2, ignoreTrailingZeros: false);
@@ -53,14 +49,11 @@ public class CreateHandler(
     IValidationRunner validation)
     : CreateHandler<BondOperationModel, CreateRequest, BondOperationEntity>(dbFactory, validation)
 {
-    private readonly BondOperationCreateMapper createMapper = mapperFactory.GetMapper<BondOperationCreateMapper>();
-    private readonly BondOperationMapper mapper = mapperFactory.GetMapper<BondOperationMapper>();
-
     protected override BondOperationEntity MapToEntity(CreateRequest request)
-        => createMapper.MapToEntity(request);
+        => mapperFactory.GetMapper<BondOperationCreateMapper>().MapToEntity(request);
 
     protected override BondOperationModel MapToModel(BondOperationEntity entity)
-        => mapper.MapToModel(entity);
+        => mapperFactory.GetMapper<BondOperationMapper>().MapToModel(entity);
 
     protected override async Task Validate(CreateRequest request, CancellationToken cancellationToken)
     {

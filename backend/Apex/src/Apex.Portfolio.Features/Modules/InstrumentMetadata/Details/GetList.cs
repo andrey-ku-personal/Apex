@@ -43,14 +43,41 @@ public class InstrumentMetadataListModel
 [Mapper(EnumMappingStrategy = EnumMappingStrategy.ByName, EnumMappingIgnoreCase = true)]
 public partial class InstrumentMetadataListMapper
 {
+    public InstrumentMetadataListQuery MapToQuery(GetListFilter filter) => new()
+    {
+        Data = filter,
+        SortBy = filter.SortBy,
+        IsAscending = filter.IsAscending
+    };
+
 #pragma warning disable RMG020
 #pragma warning disable RMG012
 
     public partial List<InstrumentMetadataListModel> MapToModel(List<InstrumentMetadataEntity> entities);
-    public partial InstrumentMetadataListQuery MapToQuery(GetListFilter filter);
 
 #pragma warning restore RMG020
 #pragma warning restore RMG012
+}
+
+public class InstrumentMetadataListQuery : BaseSortQuery<InstrumentMetadataEntity>
+{
+    public GetListFilter Data { get; set; } = null!;
+
+    public override Expression<Func<InstrumentMetadataEntity, bool>> GetExpression()
+    {
+        var filter = base.GetExpression();
+
+        if (Data is null)
+            return filter;
+
+        if (Data.Type is not null)
+            filter = filter.And(metadata => metadata.Type == Data.Type);
+
+        if (!string.IsNullOrWhiteSpace(Data.FreeText))
+            filter = filter.And(metadata => metadata.Name.Contains(Data.FreeText));
+
+        return filter;
+    }
 }
 
 public class GetListHandler(
@@ -59,13 +86,11 @@ public class GetListHandler(
     IValidationRunner validation)
     : GetListHandler<InstrumentMetadataListModel, GetListFilter, InstrumentMetadataEntity, InstrumentMetadataListQuery>(dbFactory, validation)
 {
-    private readonly InstrumentMetadataListMapper mapper = mapperFactory.GetMapper<InstrumentMetadataListMapper>();
-
     protected override InstrumentMetadataListQuery MapToQuery(GetListFilter filter)
-        => mapper.MapToQuery(filter);
+        => mapperFactory.GetMapper<InstrumentMetadataListMapper>().MapToQuery(filter);
 
     protected override List<InstrumentMetadataListModel> MapToModel(List<InstrumentMetadataEntity> entities)
-        => mapper.MapToModel(entities);
+        => mapperFactory.GetMapper<InstrumentMetadataListMapper>().MapToModel(entities);
 }
 
 [Authorize]
@@ -79,16 +104,4 @@ public class GetListController(GetListHandler handler) : SharedController
     [OpenApiTags("InstrumentMetadata")]
     public async Task<PageDataResponse<InstrumentMetadataListModel>> GetList([FromBody] GetListFilter filter, CancellationToken cancellationToken = default)
         => await handler.Handle(filter, cancellationToken);
-}
-
-public class InstrumentMetadataListQuery : BaseSortQuery<InstrumentMetadataEntity>
-{
-    public MetadataType? Type { get; set; }
-
-    public string? FreeText { get; set; }
-
-    public override Expression<Func<InstrumentMetadataEntity, bool>> GetExpression()
-        => metadata =>
-            (Type == null || metadata.Type == Type) &&
-            (string.IsNullOrWhiteSpace(FreeText) || metadata.Name.Contains(FreeText));
 }

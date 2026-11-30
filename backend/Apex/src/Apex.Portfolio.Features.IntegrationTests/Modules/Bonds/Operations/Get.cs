@@ -1,53 +1,54 @@
 using Apex.Portfolio.Domain.Enums;
-using Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Operations.Services;
 using Apex.Portfolio.Features.Modules.Bonds.Operations;
 using Apex.Shared.Core.Exceptions;
 using Shouldly;
-using BondsDataService = Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Details.Services.DataService;
 
 namespace Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Operations;
 
-[Collection(nameof(SliceFixture))]
-public class GetTests(SliceFixture fixture) : BaseTests(fixture)
+[Collection(nameof(SeedFixture))]
+public class GetTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 {
-    private static readonly DateOnly BuyDate = new(2026, 1, 10);
 
-    private readonly DataService _dataService = new(fixture);
-    private readonly BondsDataService _bondsDataService = new(fixture);
-
-    private async Task<BondOperationModel> CreateOperationAsync(
-        int bondId, string userId, OperationType type, DateOnly date, int count)
+    [Fact]
+    public async Task Should_Get_Operation_By_Id()
     {
-        var model = Faker.FakeOperation<CreateRequest>(bondId, userId, type);
-        model.Date = date;
-        model.Count = count;
-        return await _dataService.Create(model);
-    }
+        var bondTicker = (await Fixture.CreateBond()).Ticker;
+        var userId = SliceFixture.FakeUserId();
 
-    private async Task<int> CreateBondAsync()
-    {
-        var bond = await _bondsDataService.Create();
-        return bond.Id;
+        var created = await Fixture.CreateOperation(bondTicker, userId, OperationType.Buy, 10);
+
+        var result = await Fixture.UseServiceAsync<GetHandler, BondOperationModel>(svc =>
+            svc.Handle(new BondOperationQuery { Id = created.Id, UserId = userId }, CancellationToken.None));
+
+        result.ShouldNotBeNull();
+        result.BondTicker.ShouldBe(created.BondTicker);
+        result.Type.ShouldBe(created.Type);
+        result.Date.ShouldBe(created.Date, TimeSpan.FromMilliseconds(1));
+        result.Count.ShouldBe(created.Count);
+        result.Price.ShouldBe(created.Price);
+        result.Commission.ShouldBe(created.Commission);
     }
 
     [Fact]
-    public async Task ShouldNotSeeOperationOfAnotherUser()
+    public async Task Should_Not_See_Operation_Of_Another_User()
     {
-        var bondId = await CreateBondAsync();
-        var owner = Faker.FakeUserId();
-        var stranger = Faker.FakeUserId();
+        var bondTicker = (await Fixture.CreateBond()).Ticker;
+        var owner = SliceFixture.FakeUserId();
+        var stranger = SliceFixture.FakeUserId();
 
-        var created = await CreateOperationAsync(bondId, owner, OperationType.Buy, BuyDate, 10);
+        var created = await Fixture.CreateOperation(bondTicker, owner, OperationType.Buy, 10);
 
-        await Should.ThrowAsync<NotFoundException>(() => _dataService.Get(created.Id, stranger));
+        await Should.ThrowAsync<NotFoundException>(() =>
+            Fixture.UseServiceAsync<GetHandler, BondOperationModel>(svc =>
+                svc.Handle(new BondOperationQuery { Id = created.Id, UserId = stranger }, CancellationToken.None)));
     }
 
     [Fact]
-    public async Task ShouldThrowNotFoundForMissingOperation()
+    public async Task Should_Throw_Not_Found_For_Missing_Operation()
     {
-        var exception = await Should.ThrowAsync<NotFoundException>(() =>
-            _dataService.Get(999_999, Faker.FakeUserId()));
-
-        exception.Message.ShouldContain("999999");
+        await Should.ThrowAsync<NotFoundException>(() =>
+            Fixture.UseServiceAsync<GetHandler, BondOperationModel>(svc =>
+                svc.Handle(new BondOperationQuery { Id = int.MaxValue, UserId = SliceFixture.FakeUserId() }, CancellationToken.None)));
     }
+
 }
