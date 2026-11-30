@@ -20,7 +20,7 @@ public class DeleteTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     public async Task Should_Throw_Not_Found_When_Delete_Missing_Id()
     {
         await Should.ThrowAsync<NotFoundException>(() =>
-            Delete(new IssuerQuery { Id = int.MaxValue, UserId = SliceFixture.FakeUserId() }));
+            Delete(new IssuerQuery { Id = int.MaxValue, UserId = SeedFixture.FakeUserId() }));
     }
 
     [Fact]
@@ -38,7 +38,7 @@ public class DeleteTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [Fact]
     public async Task Should_Throw_When_Delete_Issuer_Used_By_Bond()
     {
-        var userId = SliceFixture.FakeUserId();
+        var userId = SeedFixture.FakeUserId();
         var issuer = await Fixture.CreateIssuer(userId);
         var currency = await Fixture.CreateAttribute(MetadataType.Currency);
         var frequency = await Fixture.CreateAttribute(MetadataType.PaymentFrequency);
@@ -58,6 +58,6 @@ public class DeleteTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         var created = await Fixture.CreateIssuer();
 
         await Should.ThrowAsync<NotFoundException>(() =>
-            Delete(new IssuerQuery { Id = created.Id, UserId = SliceFixture.FakeUserId() }));
+            Delete(new IssuerQuery { Id = created.Id, UserId = SeedFixture.FakeUserId() }));
     }
 }

@@ -6,6 +6,7 @@ using Apex.Shared.Core.Shared;
 using BondsDetails = Apex.Portfolio.Features.Modules.Bonds.Details;
 using BondsOperations = Apex.Portfolio.Features.Modules.Bonds.Operations;
 using InstrumentMetadataDetails = Apex.Portfolio.Features.Modules.InstrumentMetadata.Details;
+using IssuersDetails = Apex.Portfolio.Features.Modules.Issuers.Details;
 
 namespace Apex.Portfolio.Features;
 
@@ -20,6 +21,7 @@ public static class InjectionExtension
         RegisterMappers(services);
         RegisterBonds(services);
         RegisterInstrumentMetadata(services);
+        RegisterIssuers(services);
     }
 
     private static void RegisterMappers(IServiceCollection services)
@@ -40,6 +42,10 @@ public static class InjectionExtension
             factory.RegisterMapper(() => new InstrumentMetadataDetails.InstrumentMetadataCreateMapper());
             factory.RegisterMapper(() => new InstrumentMetadataDetails.InstrumentMetadataUpdateMapper());
             factory.RegisterMapper(() => new InstrumentMetadataDetails.InstrumentMetadataListMapper());
+            factory.RegisterMapper(() => new IssuersDetails.IssuerMapper());
+            factory.RegisterMapper(() => new IssuersDetails.IssuerCreateMapper());
+            factory.RegisterMapper(() => new IssuersDetails.IssuerUpdateMapper());
+            factory.RegisterMapper(() => new IssuersDetails.IssuerListMapper());
 
             return factory;
         });
@@ -66,5 +72,14 @@ public static class InjectionExtension
         services.AddScoped<InstrumentMetadataDetails.UpdateHandler>();
         services.AddScoped<InstrumentMetadataDetails.DeleteHandler>();
         services.AddScoped<InstrumentMetadataDetails.GetListHandler>();
+    }
+
+    private static void RegisterIssuers(IServiceCollection services)
+    {
+        services.AddScoped<IssuersDetails.GetHandler>();
+        services.AddScoped<IssuersDetails.CreateHandler>();
+        services.AddScoped<IssuersDetails.UpdateHandler>();
+        services.AddScoped<IssuersDetails.DeleteHandler>();
+        services.AddScoped<IssuersDetails.GetListHandler>();
     }
 }

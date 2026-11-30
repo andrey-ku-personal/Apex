@@ -13,7 +13,7 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     public async Task Should_Create_Buy_Operation()
     {
         var bondTicker = (await Fixture.CreateBond()).Ticker;
-        var userId = SliceFixture.FakeUserId();
+        var userId = SeedFixture.FakeUserId();
 
         var created = await Fixture.CreateOperation(bondTicker, userId, OperationType.Buy, 10);
 
@@ -34,7 +34,7 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     public async Task Should_Create_Sell_Within_Position()
     {
         var bondTicker = (await Fixture.CreateBond()).Ticker;
-        var userId = SliceFixture.FakeUserId();
+        var userId = SeedFixture.FakeUserId();
 
         await Fixture.CreateOperation(bondTicker, userId, OperationType.Buy, 10);
         var sell = await Fixture.CreateOperation(bondTicker, userId, OperationType.Sell, 5);
@@ -46,7 +46,7 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     public async Task Should_Sell_Full_Position()
     {
         var bondTicker = (await Fixture.CreateBond()).Ticker;
-        var userId = SliceFixture.FakeUserId();
+        var userId = SeedFixture.FakeUserId();
 
         await Fixture.CreateOperation(bondTicker, userId, OperationType.Buy, 10);
         var sell = await Fixture.CreateOperation(bondTicker, userId, OperationType.Sell, 10);
@@ -57,7 +57,7 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [Fact]
     public async Task Should_Throw_When_Bond_Missing()
     {
-        var userId = SliceFixture.FakeUserId();
+        var userId = SeedFixture.FakeUserId();
 
         var model = Faker.FakeOperation<CreateRequest>("MISSING_TICKER", userId, OperationType.Buy);
 

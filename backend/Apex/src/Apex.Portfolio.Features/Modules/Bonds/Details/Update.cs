@@ -41,11 +41,11 @@ public partial class BondUpdateMapper
 #pragma warning disable RMG020
 #pragma warning disable RMG012
 
+    [MapProperty([nameof(UpdateRequest.Issuer), nameof(IssuerModel.Id)], [nameof(BondEntity.IssuerId)])]
     [MapperIgnoreTarget(nameof(BondEntity.Ticker))]
     [MapperIgnoreTarget(nameof(BondEntity.UserId))]
     [MapperIgnoreTarget(nameof(BondEntity.Issuer))]
-    [MapProperty([nameof(UpdateRequest.Issuer), nameof(IssuerModel.Id)], [nameof(BondEntity.IssuerId)])]
-    public partial BondEntity MapToEntity(UpdateRequest request, BondEntity entity);
+    public partial void MapToEntity(UpdateRequest request, BondEntity entity);
 
 #pragma warning restore RMG020
 #pragma warning restore RMG012
@@ -54,7 +54,8 @@ public partial class BondUpdateMapper
 public class UpdateHandler(
     IDbContextFactory<EntitiesDbContext> dbFactory,
     IMapperFactory mapperFactory,
-    IValidationRunner validation)
+    IValidationRunner validation,
+    GetHandler getHandler)
 {
     public async Task<BondModel> Handle(BondQuery query, UpdateRequest request, CancellationToken cancellationToken)
     {
@@ -72,7 +73,7 @@ public class UpdateHandler(
 
         await db.CommitTransactionAsync(cancellationToken);
 
-        return mapperFactory.GetMapper<BondMapper>().MapToModel(entity);
+        return await getHandler.Handle(query, cancellationToken);
     }
 
     private async Task Validate(BondQuery query, UpdateRequest request, CancellationToken cancellationToken)

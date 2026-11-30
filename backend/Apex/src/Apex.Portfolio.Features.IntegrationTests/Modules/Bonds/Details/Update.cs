@@ -14,7 +14,7 @@ public class UpdateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     {
         var currencyId = await Fixture.CreateAttribute(Domain.Enums.MetadataType.Currency);
         var frequencyId = await Fixture.CreateAttribute(Domain.Enums.MetadataType.PaymentFrequency);
-        var userId = SliceFixture.FakeUserId();
+        var userId = SeedFixture.FakeUserId();
         var issuer = await Fixture.CreateIssuer(userId);
 
         var model = Faker.FakeModel<UpdateRequest>(currencyId, frequencyId, issuer);
@@ -22,7 +22,7 @@ public class UpdateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 
         await Should.ThrowAsync<NotFoundException>(() =>
             Fixture.UseServiceAsync<UpdateHandler, BondModel>(svc =>
-                svc.Handle(new BondQuery { Ticker = "MISSING_TICKER", UserId = SliceFixture.FakeUserId() }, model, CancellationToken.None)));
+                svc.Handle(new BondQuery { Ticker = "MISSING_TICKER", UserId = SeedFixture.FakeUserId() }, model, CancellationToken.None)));
     }
 
     [Fact]

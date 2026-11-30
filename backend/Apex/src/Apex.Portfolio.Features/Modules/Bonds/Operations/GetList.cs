@@ -4,6 +4,7 @@ using Apex.Portfolio.Domain.Enums;
 using Apex.Portfolio.Factories;
 using Apex.Portfolio.Persistance;
 using Apex.Shared.Core.Controllers;
+using Apex.Shared.Core.Extensions;
 using Apex.Shared.Core.Pagination;
 using Apex.Shared.Core.Pagination.Expressions;
 using Apex.Shared.Core.Pagination.Models;
@@ -35,7 +36,7 @@ public class GetListFilterValidator : AbstractValidator<GetListFilter>
         RuleFor(x => x.UserId).NotNull().NotEmpty().MaximumLength(64);
         RuleFor(x => x.BondTicker).MaximumLength(64).When(x => !string.IsNullOrWhiteSpace(x.BondTicker));
         RuleFor(x => x.Type).IsInEnum().When(x => x.Type.HasValue);
-        RuleFor(x => x.DateTo).GreaterThanOrEqualTo(x => x.DateFrom!.Value).When(x => x.DateFrom.HasValue && x.DateTo.HasValue);
+        RuleFor(x => x.DateTo).GreaterThan(x => x.DateFrom!.Value).When(x => x.DateFrom.HasValue && x.DateTo.HasValue);
         RuleFor(x => x.PageNumber).GreaterThanOrEqualTo(0);
         RuleFor(x => x.PageSize).InclusiveBetween(1, 100);
     }
@@ -123,10 +124,16 @@ public class BondOperationListQuery : BaseSortQuery<BondOperationEntity>
             filter = filter.And(operation => operation.Type == Data.Type);
 
         if (Data.DateFrom is not null)
-            filter = filter.And(operation => operation.Date >= Data.DateFrom.Value.ToDateTime(TimeOnly.MinValue));
+        {
+            var from = Data.DateFrom.Value.ToSpecifiedDateTime();
+            filter = filter.And(operation => operation.Date >= from);
+        }
 
         if (Data.DateTo is not null)
-            filter = filter.And(operation => operation.Date < Data.DateTo.Value.ToDateTime(TimeOnly.MinValue).AddDays(1));
+        {
+            var to = Data.DateTo.Value.ToSpecifiedDateTime();
+            filter = filter.And(operation => operation.Date < to);
+        }
 
         return filter;
     }

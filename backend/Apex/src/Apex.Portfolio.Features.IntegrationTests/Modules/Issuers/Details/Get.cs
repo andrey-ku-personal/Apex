@@ -27,7 +27,7 @@ public class GetTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     {
         await Should.ThrowAsync<NotFoundException>(() =>
             Fixture.UseServiceAsync<GetHandler, IssuerModel>(svc =>
-                svc.Handle(new IssuerQuery { Id = int.MaxValue, UserId = SliceFixture.FakeUserId() }, CancellationToken.None)));
+                svc.Handle(new IssuerQuery { Id = int.MaxValue, UserId = SeedFixture.FakeUserId() }, CancellationToken.None)));
     }
 
     [Fact]
@@ -37,6 +37,6 @@ public class GetTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 
         await Should.ThrowAsync<NotFoundException>(() =>
             Fixture.UseServiceAsync<GetHandler, IssuerModel>(svc =>
-                svc.Handle(new IssuerQuery { Id = created.Id, UserId = SliceFixture.FakeUserId() }, CancellationToken.None)));
+                svc.Handle(new IssuerQuery { Id = created.Id, UserId = SeedFixture.FakeUserId() }, CancellationToken.None)));
     }
 }

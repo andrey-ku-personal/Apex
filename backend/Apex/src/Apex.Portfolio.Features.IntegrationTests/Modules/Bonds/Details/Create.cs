@@ -26,7 +26,7 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     public async Task Should_Throw_When_Currency_Missing()
     {
         var frequencyId = await Fixture.CreateAttribute(MetadataType.PaymentFrequency);
-        var userId = SliceFixture.FakeUserId();
+        var userId = SeedFixture.FakeUserId();
         var issuer = await Fixture.CreateIssuer(userId);
 
         var model = Faker.FakeModel<CreateRequest>(int.MaxValue, frequencyId, issuer);
@@ -40,7 +40,7 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     public async Task Should_Throw_When_Payment_Frequency_Missing()
     {
         var currencyId = await Fixture.CreateAttribute(MetadataType.Currency);
-        var userId = SliceFixture.FakeUserId();
+        var userId = SeedFixture.FakeUserId();
         var issuer = await Fixture.CreateIssuer(userId);
 
         var model = Faker.FakeModel<CreateRequest>(currencyId, int.MaxValue, issuer);
@@ -57,7 +57,7 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         var frequencyId = await Fixture.CreateAttribute(MetadataType.PaymentFrequency);
 
         var model = Faker.FakeModel<CreateRequest>(currencyId, frequencyId, new IssuerModel { Id = int.MaxValue });
-        model.UserId = SliceFixture.FakeUserId();
+        model.UserId = SeedFixture.FakeUserId();
 
         await Should.ThrowAsync<DbUpdateException>(() =>
             Fixture.UseServiceAsync<CreateHandler, BondModel>(svc => svc.Handle(model, CancellationToken.None)));

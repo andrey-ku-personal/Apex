@@ -5,9 +5,9 @@ using Apex.Portfolio.Persistance;
 using Apex.Shared.Core.Controllers;
 using Apex.Shared.Core.Services;
 using FluentValidation;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using NSwag.Annotations;
 using Riok.Mapperly.Abstractions;
 using BondEntity = Apex.Portfolio.Domain.Entities.Bond.Bond;
@@ -50,7 +50,8 @@ public partial class BondCreateMapper
 public class CreateHandler(
     IDbContextFactory<EntitiesDbContext> dbFactory,
     IMapperFactory mapperFactory,
-    IValidationRunner validation)
+    IValidationRunner validation,
+    GetHandler getHandler)
     : CreateHandler<BondModel, CreateRequest, BondEntity>(dbFactory, validation)
 {
     protected override BondEntity MapToEntity(CreateRequest request)
@@ -58,6 +59,13 @@ public class CreateHandler(
 
     protected override BondModel MapToModel(BondEntity entity)
         => mapperFactory.GetMapper<BondMapper>().MapToModel(entity);
+
+    public override async Task<BondModel> Handle(CreateRequest request, CancellationToken cancellationToken)
+    {
+        await base.Handle(request, cancellationToken);
+
+        return await getHandler.Handle(new BondQuery { Ticker = request.Ticker, UserId = request.UserId }, cancellationToken);
+    }
 
     protected override async Task Validate(CreateRequest request, CancellationToken cancellationToken)
     {

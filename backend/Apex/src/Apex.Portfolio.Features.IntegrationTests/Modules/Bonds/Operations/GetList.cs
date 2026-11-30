@@ -11,8 +11,8 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [Fact]
     public async Task Should_List_Only_Own_Operations()
     {
-        var owner = SliceFixture.FakeUserId();
-        var stranger = SliceFixture.FakeUserId();
+        var owner = SeedFixture.FakeUserId();
+        var stranger = SeedFixture.FakeUserId();
         var bondTicker = (await Fixture.CreateBond()).Ticker;
 
         var first = await Fixture.CreateOperation(bondTicker, owner, OperationType.Buy);
@@ -29,7 +29,7 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [Fact]
     public async Task Should_Filter_By_Type()
     {
-        var userId = SliceFixture.FakeUserId();
+        var userId = SeedFixture.FakeUserId();
         var bondTicker = (await Fixture.CreateBond()).Ticker;
 
         await Fixture.CreateOperation(bondTicker, userId, OperationType.Buy);
@@ -48,7 +48,7 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [Fact]
     public async Task Should_Filter_By_Bond_Ticker()
     {
-        var userId = SliceFixture.FakeUserId();
+        var userId = SeedFixture.FakeUserId();
         var wanted = (await Fixture.CreateBond()).Ticker;
         var other = (await Fixture.CreateBond()).Ticker;
 
@@ -67,7 +67,7 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [Fact]
     public async Task Should_Filter_By_Date_Range()
     {
-        var userId = SliceFixture.FakeUserId();
+        var userId = SeedFixture.FakeUserId();
         var bondTicker = (await Fixture.CreateBond()).Ticker;
 
         var middle = DateTime.SpecifyKind(DateTime.UtcNow.Date.AddDays(-Random.Shared.Next(30, 300)), DateTimeKind.Utc);
@@ -78,7 +78,7 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 
         var filter = Filter(userId);
         filter.DateFrom = DateOnly.FromDateTime(middle);
-        filter.DateTo = DateOnly.FromDateTime(middle);
+        filter.DateTo = DateOnly.FromDateTime(middle).AddDays(1);
 
         var page = await List(filter);
 
@@ -88,7 +88,7 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [Fact]
     public async Task Should_Paginate_Operations()
     {
-        var userId = SliceFixture.FakeUserId();
+        var userId = SeedFixture.FakeUserId();
         var bondTicker = (await Fixture.CreateBond()).Ticker;
 
         await Fixture.CreateOperation(bondTicker, userId, OperationType.Buy);

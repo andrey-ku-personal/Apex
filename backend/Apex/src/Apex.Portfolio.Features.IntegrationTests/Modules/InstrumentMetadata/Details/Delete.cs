@@ -43,7 +43,7 @@ public class DeleteTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     {
         var currency = await _dataService.Create(MetadataType.Currency);
 
-        var user = SliceFixture.FakeUserId();
+        var user = SeedFixture.FakeUserId();
         var issuer = await Fixture.CreateIssuer(user);
         var frequency = await Fixture.CreateAttribute(MetadataType.PaymentFrequency);
 
@@ -61,7 +61,7 @@ public class DeleteTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         var sectorId = await Fixture.CreateAttribute(MetadataType.Sector);
 
         var model = IssuersFaker.FakeModel<IssuersFeatures.CreateRequest>(null, new InstrumentMetadataModel { Id = sectorId });
-        model.UserId = SliceFixture.FakeUserId();
+        model.UserId = SeedFixture.FakeUserId();
         await Fixture.UseServiceAsync<IssuersFeatures.CreateHandler, IssuersFeatures.IssuerModel>(svc =>
             svc.Handle(model, CancellationToken.None));
 
@@ -74,7 +74,7 @@ public class DeleteTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         var ratingId = await Fixture.CreateAttribute(MetadataType.Rating);
 
         var model = IssuersFaker.FakeModel<IssuersFeatures.CreateRequest>(new InstrumentMetadataModel { Id = ratingId });
-        model.UserId = SliceFixture.FakeUserId();
+        model.UserId = SeedFixture.FakeUserId();
         await Fixture.UseServiceAsync<IssuersFeatures.CreateHandler, IssuersFeatures.IssuerModel>(svc =>
             svc.Handle(model, CancellationToken.None));
 

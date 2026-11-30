@@ -29,7 +29,7 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [Fact]
     public async Task Should_Returns_Empty()
     {
-        var result = await GetList(new GetListFilter { UserId = SliceFixture.FakeUserId() });
+        var result = await GetList(new GetListFilter { UserId = SeedFixture.FakeUserId() });
 
         result.ShouldNotBeNull();
         result.TotalCount.ShouldBe(0);
@@ -60,8 +60,8 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [Fact]
     public async Task Should_List_Only_Own_Bonds()
     {
-        var owner = SliceFixture.FakeUserId();
-        var stranger = SliceFixture.FakeUserId();
+        var owner = SeedFixture.FakeUserId();
+        var stranger = SeedFixture.FakeUserId();
 
         var own = await CreateBond(owner);
         await CreateBond(stranger);
@@ -132,7 +132,7 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     public async Task Should_Filter_By_Currency_Returns_Only_Selected()
     {
         var currency = await Fixture.CreateAttribute(MetadataType.Currency);
-        var userId = SliceFixture.FakeUserId();
+        var userId = SeedFixture.FakeUserId();
 
         await CreateBond(userId, currency);
         await CreateBond(userId, currency);
@@ -147,7 +147,7 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [Fact]
     public async Task Should_Filter_By_Issuer_Name()
     {
-        var userId = SliceFixture.FakeUserId();
+        var userId = SeedFixture.FakeUserId();
         var issuer = await Fixture.CreateIssuer(userId);
         var currency = await Fixture.CreateAttribute(MetadataType.Currency);
         var frequency = await Fixture.CreateAttribute(MetadataType.PaymentFrequency);

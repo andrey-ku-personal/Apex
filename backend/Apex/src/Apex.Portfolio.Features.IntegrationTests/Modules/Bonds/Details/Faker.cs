@@ -8,7 +8,7 @@ public static class Faker
     public static T FakeModel<T>(int currencyId, int paymentFrequencyId, IssuerModel issuer) where T : BondModel, new() 
         => new Bogus.Faker<T>()
         .RuleFor(m => m.Ticker, f => $"BND_{f.Random.String2(8, "ABCDEFGHIJKLMNOPQRSTUVWXYZ")}")
-        .RuleFor(m => m.UserId, _ => SliceFixture.FakeUserId())
+        .RuleFor(m => m.UserId, _ => SeedFixture.FakeUserId())
         .RuleFor(m => m.Issuer, _ => issuer)
         .RuleFor(m => m.CurrencyId, _ => currencyId)
         .RuleFor(m => m.PaymentFrequencyId, _ => paymentFrequencyId)

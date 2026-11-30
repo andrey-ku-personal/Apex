@@ -5,9 +5,9 @@ using Apex.Portfolio.Persistance;
 using Apex.Shared.Core.Controllers;
 using Apex.Shared.Core.Services;
 using FluentValidation;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using NSwag.Annotations;
 using Riok.Mapperly.Abstractions;
 using IssuerEntity = Apex.Portfolio.Domain.Entities.Issuer.Issuer;
@@ -47,7 +47,8 @@ public partial class IssuerCreateMapper
 public class CreateHandler(
     IDbContextFactory<EntitiesDbContext> dbFactory,
     IMapperFactory mapperFactory,
-    IValidationRunner validation)
+    IValidationRunner validation,
+    GetHandler getHandler)
     : CreateHandler<IssuerModel, CreateRequest, IssuerEntity>(dbFactory, validation)
 {
     protected override IssuerEntity MapToEntity(CreateRequest request)
@@ -55,6 +56,13 @@ public class CreateHandler(
 
     protected override IssuerModel MapToModel(IssuerEntity entity)
         => mapperFactory.GetMapper<IssuerMapper>().MapToModel(entity);
+
+    public override async Task<IssuerModel> Handle(CreateRequest request, CancellationToken cancellationToken)
+    {
+        var created = await base.Handle(request, cancellationToken);
+
+        return await getHandler.Handle(new IssuerQuery { Id = created.Id, UserId = request.UserId }, cancellationToken);
+    }
 
     protected override async Task Validate(CreateRequest request, CancellationToken cancellationToken)
     {

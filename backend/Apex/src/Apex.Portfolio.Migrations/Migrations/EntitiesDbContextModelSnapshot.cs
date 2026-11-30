@@ -24,28 +24,18 @@ namespace Apex.Portfolio.Migrations.Migrations
 
             modelBuilder.Entity("Apex.Portfolio.Domain.Abstractions.FinanceInstrument", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("Id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    b.Property<string>("Ticker")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("Ticker");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("CreatedAt");
 
-                    b.Property<string>("Issuer")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)")
-                        .HasColumnName("Issuer");
-
-                    b.Property<string>("Ticker")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("Ticker");
+                    b.Property<int>("IssuerId")
+                        .HasColumnType("int")
+                        .HasColumnName("IssuerId");
 
                     b.Property<string>("UserId")
                         .IsRequired()
@@ -53,9 +43,11 @@ namespace Apex.Portfolio.Migrations.Migrations
                         .HasColumnType("character varying(64)")
                         .HasColumnName("UserId");
 
-                    b.HasKey("Id");
+                    b.HasKey("Ticker");
 
                     b.HasIndex("UserId");
+
+                    b.HasIndex("IssuerId", "UserId");
 
                     b.ToTable("FinanceInstrument", (string)null);
 
@@ -102,9 +94,11 @@ namespace Apex.Portfolio.Migrations.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("BondId")
-                        .HasColumnType("int")
-                        .HasColumnName("BondId");
+                    b.Property<string>("BondTicker")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("BondTicker");
 
                     b.Property<decimal>("Commission")
                         .HasPrecision(18, 2)
@@ -118,8 +112,8 @@ namespace Apex.Portfolio.Migrations.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date")
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("timestamp with time zone")
                         .HasColumnName("Date");
 
                     b.Property<decimal>("Price")
@@ -139,9 +133,9 @@ namespace Apex.Portfolio.Migrations.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("BondId");
+                    b.HasIndex("BondTicker");
 
-                    b.HasIndex("UserId", "BondId", "Date");
+                    b.HasIndex("UserId", "BondTicker", "Date");
 
                     b.ToTable("BondOperations", (string)null);
                 });
@@ -174,6 +168,47 @@ namespace Apex.Portfolio.Migrations.Migrations
                     b.ToTable("FinancialMarket", (string)null);
                 });
 
+            modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Issuer.Issuer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("Id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("Name");
+
+                    b.Property<int?>("RatingId")
+                        .HasColumnType("int")
+                        .HasColumnName("RatingId");
+
+                    b.Property<int?>("SectorId")
+                        .HasColumnType("int")
+                        .HasColumnName("SectorId");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("UserId");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RatingId");
+
+                    b.HasIndex("SectorId");
+
+                    b.HasIndex("UserId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("Issuer", (string)null);
+                });
+
             modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Bond.Bond", b =>
                 {
                     b.HasBaseType("Apex.Portfolio.Domain.Abstractions.FinanceInstrument");
@@ -185,10 +220,6 @@ namespace Apex.Portfolio.Migrations.Migrations
                     b.Property<bool>("IsRefinancingLinked")
                         .HasColumnType("boolean")
                         .HasColumnName("IsRefinancingLinked");
-
-                    b.Property<DateOnly>("IssueDate")
-                        .HasColumnType("date")
-                        .HasColumnName("IssueDate");
 
                     b.Property<DateOnly>("MaturityDate")
                         .HasColumnType("date")
@@ -206,6 +237,10 @@ namespace Apex.Portfolio.Migrations.Migrations
                     b.Property<int>("PaymentFrequencyId")
                         .HasColumnType("int")
                         .HasColumnName("PaymentFrequencyId");
+
+                    b.Property<DateOnly>("PlacementDate")
+                        .HasColumnType("date")
+                        .HasColumnName("PlacementDate");
 
                     b.Property<decimal>("Rate")
                         .HasPrecision(9, 4)
@@ -233,15 +268,58 @@ namespace Apex.Portfolio.Migrations.Migrations
                     b.HasDiscriminator().HasValue((byte)2);
                 });
 
+            modelBuilder.Entity("Apex.Portfolio.Domain.Entities.InstrumentMetadata.Rating", b =>
+                {
+                    b.HasBaseType("Apex.Portfolio.Domain.Abstractions.InstrumentMetadata");
+
+                    b.HasDiscriminator().HasValue((byte)4);
+                });
+
+            modelBuilder.Entity("Apex.Portfolio.Domain.Entities.InstrumentMetadata.Sector", b =>
+                {
+                    b.HasBaseType("Apex.Portfolio.Domain.Abstractions.InstrumentMetadata");
+
+                    b.HasDiscriminator().HasValue((byte)3);
+                });
+
+            modelBuilder.Entity("Apex.Portfolio.Domain.Abstractions.FinanceInstrument", b =>
+                {
+                    b.HasOne("Apex.Portfolio.Domain.Entities.Issuer.Issuer", "Issuer")
+                        .WithMany("FinanceInstruments")
+                        .HasForeignKey("IssuerId", "UserId")
+                        .HasPrincipalKey("Id", "UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Issuer");
+                });
+
             modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Bond.BondOperation", b =>
                 {
                     b.HasOne("Apex.Portfolio.Domain.Entities.Bond.Bond", "Bond")
                         .WithMany()
-                        .HasForeignKey("BondId")
+                        .HasForeignKey("BondTicker")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Bond");
+                });
+
+            modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Issuer.Issuer", b =>
+                {
+                    b.HasOne("Apex.Portfolio.Domain.Entities.InstrumentMetadata.Rating", "Rating")
+                        .WithMany()
+                        .HasForeignKey("RatingId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Apex.Portfolio.Domain.Entities.InstrumentMetadata.Sector", "Sector")
+                        .WithMany()
+                        .HasForeignKey("SectorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Rating");
+
+                    b.Navigation("Sector");
                 });
 
             modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Bond.Bond", b =>
@@ -252,21 +330,26 @@ namespace Apex.Portfolio.Migrations.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Apex.Portfolio.Domain.Abstractions.FinanceInstrument", null)
-                        .WithOne()
-                        .HasForeignKey("Apex.Portfolio.Domain.Entities.Bond.Bond", "Id")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("Apex.Portfolio.Domain.Entities.InstrumentMetadata.PaymentFrequency", "PaymentFrequency")
                         .WithMany()
                         .HasForeignKey("PaymentFrequencyId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Apex.Portfolio.Domain.Abstractions.FinanceInstrument", null)
+                        .WithOne()
+                        .HasForeignKey("Apex.Portfolio.Domain.Entities.Bond.Bond", "Ticker")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Currency");
 
                     b.Navigation("PaymentFrequency");
+                });
+
+            modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Issuer.Issuer", b =>
+                {
+                    b.Navigation("FinanceInstruments");
                 });
 #pragma warning restore 612, 618
         }

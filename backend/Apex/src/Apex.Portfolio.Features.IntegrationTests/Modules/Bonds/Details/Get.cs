@@ -33,7 +33,7 @@ public class GetTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     {
         await Should.ThrowAsync<NotFoundException>(() =>
             Fixture.UseServiceAsync<GetHandler, BondModel>(svc =>
-                svc.Handle(new BondQuery { Ticker = "MISSING_TICKER", UserId = SliceFixture.FakeUserId() }, CancellationToken.None)));
+                svc.Handle(new BondQuery { Ticker = "MISSING_TICKER", UserId = SeedFixture.FakeUserId() }, CancellationToken.None)));
     }
 
     [Fact]
@@ -43,7 +43,7 @@ public class GetTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 
         await Should.ThrowAsync<NotFoundException>(() =>
             Fixture.UseServiceAsync<GetHandler, BondModel>(svc =>
-                svc.Handle(new BondQuery { Ticker = created.Ticker, UserId = SliceFixture.FakeUserId() }, CancellationToken.None)));
+                svc.Handle(new BondQuery { Ticker = created.Ticker, UserId = SeedFixture.FakeUserId() }, CancellationToken.None)));
     }
 
     [Fact]

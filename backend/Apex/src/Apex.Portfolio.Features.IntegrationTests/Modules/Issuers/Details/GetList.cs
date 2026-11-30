@@ -26,7 +26,7 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [Fact]
     public async Task Should_Returns_Empty()
     {
-        var result = await GetList(new GetListFilter { UserId = SliceFixture.FakeUserId() });
+        var result = await GetList(new GetListFilter { UserId = SeedFixture.FakeUserId() });
 
         result.ShouldNotBeNull();
         result.TotalCount.ShouldBe(0);
@@ -36,8 +36,8 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [Fact]
     public async Task Should_List_Only_Own_Issuers()
     {
-        var owner = SliceFixture.FakeUserId();
-        var stranger = SliceFixture.FakeUserId();
+        var owner = SeedFixture.FakeUserId();
+        var stranger = SeedFixture.FakeUserId();
 
         var own = await CreateIssuer(owner);
         await CreateIssuer(stranger);
@@ -53,7 +53,7 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     {
         var ratingId = await Fixture.CreateAttribute(Domain.Enums.MetadataType.Rating);
         var sectorId = await Fixture.CreateAttribute(Domain.Enums.MetadataType.Sector);
-        var userId = SliceFixture.FakeUserId();
+        var userId = SeedFixture.FakeUserId();
 
         var model = Faker.FakeModel<CreateRequest>(
             new InstrumentMetadataFeatures.InstrumentMetadataModel { Id = sectorId },
@@ -74,7 +74,7 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [Fact]
     public async Task Should_Filter_By_Sector()
     {
-        var userId = SliceFixture.FakeUserId();
+        var userId = SeedFixture.FakeUserId();
         var wanted = await Fixture.CreateAttribute(Domain.Enums.MetadataType.Sector);
         var other = await Fixture.CreateAttribute(Domain.Enums.MetadataType.Sector);
 
@@ -97,7 +97,7 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [Fact]
     public async Task Should_Filter_By_Free_Text()
     {
-        var userId = SliceFixture.FakeUserId();
+        var userId = SeedFixture.FakeUserId();
         var name = $"FREETEXT_{Guid.NewGuid():N}";
 
         var sectorId = await Fixture.CreateAttribute(Domain.Enums.MetadataType.Sector);
@@ -117,7 +117,7 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [Fact]
     public async Task Should_Sort_By_Name_Ascending()
     {
-        var userId = SliceFixture.FakeUserId();
+        var userId = SeedFixture.FakeUserId();
 
         await CreateIssuer(userId);
         await CreateIssuer(userId);

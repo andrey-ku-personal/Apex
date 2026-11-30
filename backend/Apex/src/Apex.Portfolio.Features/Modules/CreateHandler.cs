@@ -18,7 +18,7 @@ public abstract class CreateHandler<TModel, TRequest, TEntity>(
     protected abstract TModel MapToModel(TEntity entity);
 
 
-    public async Task<TModel> Handle(TRequest request, CancellationToken cancellationToken)
+    public virtual async Task<TModel> Handle(TRequest request, CancellationToken cancellationToken)
     {
         await Validate(request, cancellationToken);
 

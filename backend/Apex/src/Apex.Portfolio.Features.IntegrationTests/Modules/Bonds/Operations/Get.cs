@@ -13,7 +13,7 @@ public class GetTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     public async Task Should_Get_Operation_By_Id()
     {
         var bondTicker = (await Fixture.CreateBond()).Ticker;
-        var userId = SliceFixture.FakeUserId();
+        var userId = SeedFixture.FakeUserId();
 
         var created = await Fixture.CreateOperation(bondTicker, userId, OperationType.Buy, 10);
 
@@ -33,8 +33,8 @@ public class GetTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     public async Task Should_Not_See_Operation_Of_Another_User()
     {
         var bondTicker = (await Fixture.CreateBond()).Ticker;
-        var owner = SliceFixture.FakeUserId();
-        var stranger = SliceFixture.FakeUserId();
+        var owner = SeedFixture.FakeUserId();
+        var stranger = SeedFixture.FakeUserId();
 
         var created = await Fixture.CreateOperation(bondTicker, owner, OperationType.Buy, 10);
 
@@ -48,7 +48,7 @@ public class GetTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     {
         await Should.ThrowAsync<NotFoundException>(() =>
             Fixture.UseServiceAsync<GetHandler, BondOperationModel>(svc =>
-                svc.Handle(new BondOperationQuery { Id = int.MaxValue, UserId = SliceFixture.FakeUserId() }, CancellationToken.None)));
+                svc.Handle(new BondOperationQuery { Id = int.MaxValue, UserId = SeedFixture.FakeUserId() }, CancellationToken.None)));
     }
 
 }

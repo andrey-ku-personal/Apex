@@ -40,7 +40,7 @@ public partial class BondOperationUpdateMapper
 
     [MapperIgnoreTarget(nameof(BondOperationEntity.Id))]
     [MapperIgnoreTarget(nameof(BondOperationEntity.Bond))]
-    public partial BondOperationEntity MapToEntity(UpdateRequest request, BondOperationEntity entity);
+    public partial void MapToEntity(UpdateRequest request, BondOperationEntity entity);
 
 #pragma warning restore RMG020
 #pragma warning restore RMG012

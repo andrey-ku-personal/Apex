@@ -35,11 +35,13 @@ public partial class IssuerUpdateMapper
 #pragma warning disable RMG020
 #pragma warning disable RMG012
 
+    [MapperIgnoreTarget(nameof(IssuerEntity.Id))]
+    [MapperIgnoreTarget(nameof(IssuerEntity.UserId))]
     [MapperIgnoreTarget(nameof(IssuerEntity.Sector))]
     [MapperIgnoreTarget(nameof(IssuerEntity.Rating))]
     [MapProperty([nameof(UpdateRequest.Sector), nameof(InstrumentMetadataModel.Id)], [nameof(IssuerEntity.SectorId)])]
     [MapProperty([nameof(UpdateRequest.Rating), nameof(InstrumentMetadataModel.Id)], [nameof(IssuerEntity.RatingId)])]
-    public partial IssuerEntity MapToEntity(UpdateRequest request, IssuerEntity entity);
+    public partial void MapToEntity(UpdateRequest request, IssuerEntity entity);
 
 #pragma warning restore RMG020
 #pragma warning restore RMG012
@@ -48,7 +50,8 @@ public partial class IssuerUpdateMapper
 public class UpdateHandler(
     IDbContextFactory<EntitiesDbContext> dbFactory,
     IMapperFactory mapperFactory,
-    IValidationRunner validation)
+    IValidationRunner validation,
+    GetHandler getHandler)
 {
     public async Task<IssuerModel> Handle(IssuerQuery query, UpdateRequest request, CancellationToken cancellationToken)
     {
@@ -66,7 +69,7 @@ public class UpdateHandler(
 
         await db.CommitTransactionAsync(cancellationToken);
 
-        return mapperFactory.GetMapper<IssuerMapper>().MapToModel(entity);
+        return await getHandler.Handle(query, cancellationToken);
     }
 
     private async Task Validate(IssuerQuery query, UpdateRequest request, CancellationToken cancellationToken)

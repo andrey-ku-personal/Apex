@@ -44,7 +44,7 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     public async Task Should_Create_Issuer_Without_Sector()
     {
         var model = Faker.FakeModel<CreateRequest>();
-        model.UserId = SliceFixture.FakeUserId();
+        model.UserId = SeedFixture.FakeUserId();
 
         var created = await Fixture.UseServiceAsync<CreateHandler, IssuerModel>(svc =>
             svc.Handle(model, CancellationToken.None));
@@ -57,7 +57,7 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [Fact]
     public async Task Should_Throw_On_Duplicate_Name_For_Same_User()
     {
-        var userId = SliceFixture.FakeUserId();
+        var userId = SeedFixture.FakeUserId();
         var sectorId = await Fixture.CreateAttribute(MetadataType.Sector);
 
         var model = Faker.FakeModel<CreateRequest>(new InstrumentMetadataFeatures.InstrumentMetadataModel { Id = sectorId });

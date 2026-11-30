@@ -11,7 +11,7 @@ public class UpdateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     public async Task Should_Update_Operation()
     {
         var bondTicker = (await Fixture.CreateBond()).Ticker;
-        var userId = SliceFixture.FakeUserId();
+        var userId = SeedFixture.FakeUserId();
 
         await Fixture.CreateOperation(bondTicker, userId, OperationType.Buy, 10);
         var sell = await Fixture.CreateOperation(bondTicker, userId, OperationType.Sell, 5);

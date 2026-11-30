@@ -15,11 +15,11 @@ public class UpdateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         var sectorId = await Fixture.CreateAttribute(Domain.Enums.MetadataType.Sector);
 
         var model = Faker.FakeModel<UpdateRequest>(new InstrumentMetadataFeatures.InstrumentMetadataModel { Id = sectorId });
-        model.UserId = SliceFixture.FakeUserId();
+        model.UserId = SeedFixture.FakeUserId();
 
         await Should.ThrowAsync<NotFoundException>(() =>
             Fixture.UseServiceAsync<UpdateHandler, IssuerModel>(svc =>
-                svc.Handle(new IssuerQuery { Id = int.MaxValue, UserId = SliceFixture.FakeUserId() }, model, CancellationToken.None)));
+                svc.Handle(new IssuerQuery { Id = int.MaxValue, UserId = SeedFixture.FakeUserId() }, model, CancellationToken.None)));
     }
 
     [Fact]
@@ -60,10 +60,10 @@ public class UpdateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         var created = await Fixture.CreateIssuer();
 
         var update = Faker.FakeModel<UpdateRequest>(created.Sector!);
-        update.UserId = SliceFixture.FakeUserId();
+        update.UserId = SeedFixture.FakeUserId();
 
         await Should.ThrowAsync<NotFoundException>(() =>
             Fixture.UseServiceAsync<UpdateHandler, IssuerModel>(svc =>
-                svc.Handle(new IssuerQuery { Id = created.Id, UserId = SliceFixture.FakeUserId() }, update, CancellationToken.None)));
+                svc.Handle(new IssuerQuery { Id = created.Id, UserId = SeedFixture.FakeUserId() }, update, CancellationToken.None)));
     }
 }
