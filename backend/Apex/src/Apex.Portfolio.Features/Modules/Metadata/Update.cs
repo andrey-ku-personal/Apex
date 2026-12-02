@@ -21,6 +21,7 @@ public class UpdateRequestValidator : AbstractValidator<UpdateRequest>
     {
         RuleFor(x => x.Name).NotNull().NotEmpty().MaximumLength(128);
         RuleFor(x => x.Type).IsInEnum();
+        RuleFor(x => x.Priority).GreaterThan(0);
     }
 }
 

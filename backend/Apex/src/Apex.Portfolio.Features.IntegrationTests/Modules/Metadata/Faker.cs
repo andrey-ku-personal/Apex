@@ -9,5 +9,6 @@ public static class Faker
         .RuleFor(m => m.Id, _ => id)
         .RuleFor(m => m.Type, f => type ?? f.PickRandom<MetadataType>())
         .RuleFor(m => m.Name, f => $"ATTR_{f.Random.String2(10, "ABCDEFGHIJKLMNOPQRSTUVWXYZ")}")
+        .RuleFor(m => m.Priority, f => f.Random.Int(1, 100))
         .Generate();
 }

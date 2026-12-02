@@ -25,6 +25,10 @@ public class MetadataConfiguration : IEntityTypeConfiguration<Domain.Abstraction
             .HasColumnType("smallint")
             .IsRequired();
 
+        builder.Property(p => p.Priority)
+            .HasColumnType("int")
+            .IsRequired();
+
         builder.HasDiscriminator(p => p.Type)
             .HasValue<Currency>(MetadataType.Currency)
             .HasValue<PaymentFrequency>(MetadataType.PaymentFrequency)

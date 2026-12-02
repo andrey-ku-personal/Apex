@@ -34,7 +34,7 @@ public class GetListFilterValidator : AbstractValidator<GetListFilter>
         RuleFor(x => x.SectorId).GreaterThan(0).When(x => x.SectorId.HasValue);
         RuleFor(x => x.RatingId).GreaterThan(0).When(x => x.RatingId.HasValue);
         RuleFor(x => x.PageNumber).GreaterThanOrEqualTo(0);
-        RuleFor(x => x.PageSize).InclusiveBetween(1, 100);
+        RuleFor(x => x.PageSize);
         RuleFor(x => x.FreeText).MaximumLength(128);
     }
 }

@@ -72,6 +72,10 @@ namespace Apex.Portfolio.Migrations.Migrations
                         .HasColumnType("character varying(128)")
                         .HasColumnName("name");
 
+                    b.Property<int>("Priority")
+                        .HasColumnType("int")
+                        .HasColumnName("priority");
+
                     b.Property<byte>("Type")
                         .HasColumnType("smallint")
                         .HasColumnName("type");

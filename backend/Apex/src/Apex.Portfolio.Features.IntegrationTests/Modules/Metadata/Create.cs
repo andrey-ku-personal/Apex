@@ -46,4 +46,44 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
             Fixture.UseServiceAsync<CreateHandler, MetadataModel>(svc =>
                 svc.Handle(model, CancellationToken.None)));
     }
+
+    [Theory]
+    [InlineData(MetadataType.Currency)]
+    [InlineData(MetadataType.PaymentFrequency)]
+    [InlineData(MetadataType.Sector)]
+    [InlineData(MetadataType.Rating)]
+    [InlineData(MetadataType.Market)]
+    public async Task Should_Assign_Last_Priority(MetadataType type)
+    {
+        var seeded = await _dataService.SeedData(3, type);
+
+        var created = await _dataService.Create(type);
+
+        created.Priority.ShouldBe(seeded.Max(metadata => metadata.Priority) + 1);
+    }
+
+    [Fact]
+    public async Task Should_Assign_Priority_Within_Type()
+    {
+        var sector = await _dataService.Create(MetadataType.Sector);
+        await _dataService.SeedData(3, MetadataType.Currency);
+
+        var created = await _dataService.Create(MetadataType.Sector);
+
+        created.Priority.ShouldBe(sector.Priority + 1);
+    }
+
+    [Fact]
+    public async Task Should_Ignore_Request_Priority()
+    {
+        var seeded = await _dataService.Create(MetadataType.Currency);
+
+        var model = Faker.FakeModel<CreateRequest>(MetadataType.Currency);
+        model.Priority = int.MaxValue;
+
+        var created = await Fixture.UseServiceAsync<CreateHandler, MetadataModel>(svc =>
+            svc.Handle(model, CancellationToken.None));
+
+        created.Priority.ShouldBe(seeded.Priority + 1);
+    }
 }

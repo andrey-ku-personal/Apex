@@ -12,6 +12,7 @@ public abstract class CreateHandler<TModel, TRequest, TEntity>(
     where TEntity : class
 {
     protected IValidationRunner Validation { get; } = validation;
+    protected IDbContextFactory<EntitiesDbContext> DbFactory { get; } = dbFactory;
 
     protected abstract TEntity MapToEntity(TRequest request);
 
@@ -22,7 +23,7 @@ public abstract class CreateHandler<TModel, TRequest, TEntity>(
     {
         await Validate(request, cancellationToken);
 
-        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        await using var db = await DbFactory.CreateDbContextAsync(cancellationToken);
         await db.BeginTransactionAsync(cancellationToken);
 
         var entity = MapToEntity(request);

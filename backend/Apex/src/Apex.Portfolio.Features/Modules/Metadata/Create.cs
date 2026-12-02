@@ -1,6 +1,7 @@
 using Apex.Portfolio.Domain.Entities.Metadata;
 using Apex.Portfolio.Domain.Enums;
 using Apex.Portfolio.Factories;
+using Apex.Portfolio.Features.Shared;
 using Apex.Portfolio.Persistance;
 using Apex.Shared.Core.Controllers;
 using Apex.Shared.Core.Exceptions;
@@ -45,6 +46,26 @@ public class CreateHandler(
     IValidationRunner validation)
     : CreateHandler<MetadataModel, CreateRequest, MetadataEntity>(dbFactory, validation)
 {
+    public override async Task<MetadataModel> Handle(CreateRequest request, CancellationToken cancellationToken)
+    {
+        await Validate(request, cancellationToken);
+
+        await using var db = await DbFactory.CreateDbContextAsync(cancellationToken);
+        await db.BeginTransactionAsync(cancellationToken);
+
+        var entity = MapToEntity(request);
+
+        entity.Priority = (await db.Set<MetadataEntity>()
+            .Where(metadata => metadata.Type == request.Type)
+            .MaxAsync(metadata => (int?)metadata.Priority, cancellationToken) ?? 0) + 1;
+
+        await db.Set<MetadataEntity>().AddAsync(entity, cancellationToken);
+
+        await db.CommitOrConflictAsync(typeof(MetadataEntity).Name, cancellationToken);
+
+        return MapToModel(entity);
+    }
+
     protected override MetadataEntity MapToEntity(CreateRequest request)
         => mapperFactory.GetMapper<MetadataCreateMapper>().MapToEntity(request);
 

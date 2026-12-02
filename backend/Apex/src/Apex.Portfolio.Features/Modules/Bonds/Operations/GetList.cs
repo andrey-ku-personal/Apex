@@ -38,7 +38,7 @@ public class GetListFilterValidator : AbstractValidator<GetListFilter>
         RuleFor(x => x.Type).IsInEnum().When(x => x.Type.HasValue);
         RuleFor(x => x.DateTo).GreaterThan(x => x.DateFrom!.Value).When(x => x.DateFrom.HasValue && x.DateTo.HasValue);
         RuleFor(x => x.PageNumber).GreaterThanOrEqualTo(0);
-        RuleFor(x => x.PageSize).InclusiveBetween(1, 100);
+        RuleFor(x => x.PageSize);
     }
 }
 

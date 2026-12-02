@@ -28,7 +28,7 @@ public class GetListFilterValidator : AbstractValidator<GetListFilter>
     public GetListFilterValidator()
     {
         RuleFor(x => x.PageNumber).GreaterThanOrEqualTo(0);
-        RuleFor(x => x.PageSize).InclusiveBetween(1, 100);
+        RuleFor(x => x.PageSize);
         RuleFor(x => x.FreeText).MaximumLength(128);
     }
 }
