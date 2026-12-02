@@ -22,7 +22,8 @@ public class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<EntitiesDb
         var optionsBuilder = new DbContextOptionsBuilder<EntitiesDbContext>();
 
         optionsBuilder
-            .UseNpgsql(connectionString, x => x.MigrationsAssembly(typeof(DesignTimeDbContextFactory).Assembly.GetName().Name));
+            .UseNpgsql(connectionString, x => x.MigrationsAssembly(typeof(DesignTimeDbContextFactory).Assembly.GetName().Name))
+            .UseSnakeCaseNamingConvention();
 
         return new EntitiesDbContext(optionsBuilder.Options);
     }

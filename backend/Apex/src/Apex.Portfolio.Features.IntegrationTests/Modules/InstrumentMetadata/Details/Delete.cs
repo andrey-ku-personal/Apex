@@ -16,10 +16,6 @@ public class DeleteTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 {
     private readonly DataService _dataService = new(fixture);
 
-    private Task Delete(int id) =>
-        Fixture.ExecuteScopeAsync(async sp => await sp.GetRequiredService<DeleteHandler>()
-            .Handle(id, CancellationToken.None));
-
     [Fact]
     public async Task Should_Throw_Not_Found_When_Delete_Missing_Id()
     {
@@ -80,4 +76,8 @@ public class DeleteTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 
         await Should.ThrowAsync<ConflictException>(() => Delete(ratingId));
     }
+
+    private Task Delete(int id) =>
+        Fixture.ExecuteScopeAsync(async sp => await sp.GetRequiredService<DeleteHandler>()
+            .Handle(id, CancellationToken.None));
 }

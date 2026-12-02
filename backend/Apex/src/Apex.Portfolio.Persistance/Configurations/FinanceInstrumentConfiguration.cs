@@ -1,4 +1,4 @@
-﻿using Apex.Portfolio.Domain.Abstractions;
+using Apex.Portfolio.Domain.Abstractions;
 using Apex.Portfolio.Persistance.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -9,27 +9,24 @@ public class FinanceInstrumentConfiguration : IEntityTypeConfiguration<FinanceIn
 {
     public void Configure(EntityTypeBuilder<FinanceInstrument> builder)
     {
-        builder.ToTable("FinanceInstrument");
+        builder.UseTptMappingStrategy();
 
         builder.HasKey(k => k.Ticker);
 
         builder.Property(p => p.Ticker)
-            .HasColumnName("Ticker")
             .HasColumnType("character varying(64)")
             .HasMaxLength(64)
             .IsRequired();
 
         builder.Property(p => p.UserId)
-            .HasColumnName("UserId")
             .HasMaxLength(64)
             .IsRequired();
 
         builder.HasIndex(x => x.UserId);
 
         builder.Property(p => p.IssuerId)
-           .HasColumnName("IssuerId")
-           .HasColumnType("int")
-           .IsRequired();
+            .HasColumnType("int")
+            .IsRequired();
 
         builder.HasOne(p => p.Issuer)
             .WithMany(i => i.FinanceInstruments)

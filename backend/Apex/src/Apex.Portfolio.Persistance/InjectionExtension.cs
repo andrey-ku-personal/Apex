@@ -16,7 +16,8 @@ public static class InjectionExtension
                     {
                         x.MigrationsAssembly("Apex.Portfolio.Migrations");
                         x.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
-                    });
+                    })
+                    .UseSnakeCaseNamingConvention();
 
 #if DEBUG
                 options.EnableSensitiveDataLogging();

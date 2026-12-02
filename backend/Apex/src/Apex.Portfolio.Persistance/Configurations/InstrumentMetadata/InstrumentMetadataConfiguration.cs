@@ -9,24 +9,19 @@ public class InstrumentMetadataConfiguration : IEntityTypeConfiguration<Domain.A
 {
     public void Configure(EntityTypeBuilder<Domain.Abstractions.InstrumentMetadata> builder)
     {
-        builder.ToTable("InstrumentMetadata");
-
         builder.HasKey(k => k.Id);
 
         builder.Property(p => p.Id)
-            .HasColumnName("Id")
             .HasColumnType("int")
             .ValueGeneratedOnAdd()
             .IsRequired();
 
         builder.Property(p => p.Name)
-            .HasColumnName("Name")
             .HasColumnType("character varying(128)")
             .HasMaxLength(128)
             .IsRequired();
 
         builder.Property(p => p.Type)
-            .HasColumnName("Type")
             .HasColumnType("smallint")
             .IsRequired();
 

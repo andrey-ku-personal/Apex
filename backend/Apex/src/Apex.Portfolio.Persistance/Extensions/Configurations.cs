@@ -1,4 +1,4 @@
-﻿using Apex.Portfolio.Domain.Abstractions;
+using Apex.Portfolio.Domain.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -10,7 +10,6 @@ public static class Configurations
         where TEntity : AnalyticalEntity
     {
         builder.Property(x => x.CreatedAt)
-            .HasColumnName(@"CreatedAt")
             .HasColumnType("timestamp with time zone")
             .IsRequired();
     }

@@ -7,46 +7,38 @@ public class BondOperationConfiguration : IEntityTypeConfiguration<Domain.Entiti
 {
     public void Configure(EntityTypeBuilder<Domain.Entities.Bond.BondOperation> builder)
     {
-        builder.ToTable("BondOperations");
+        builder.ToTable("bond_operations");
 
         builder.HasKey(p => p.Id);
 
         builder.Property(p => p.Id)
-            .HasColumnName("Id")
             .UseIdentityColumn()
             .IsRequired();
 
         builder.Property(p => p.BondTicker)
-            .HasColumnName("BondTicker")
             .HasColumnType("character varying(64)")
             .HasMaxLength(64)
             .IsRequired();
 
         builder.Property(p => p.UserId)
-            .HasColumnName("UserId")
             .HasMaxLength(64)
             .IsRequired();
 
         builder.Property(p => p.Type)
-            .HasColumnName("Type")
             .IsRequired();
 
         builder.Property(p => p.Date)
-            .HasColumnName("Date")
             .HasColumnType("timestamp with time zone")
             .IsRequired();
 
         builder.Property(p => p.Count)
-            .HasColumnName("Count")
             .IsRequired();
 
         builder.Property(p => p.Price)
-            .HasColumnName("Price")
             .HasPrecision(18, 2)
             .IsRequired();
 
         builder.Property(p => p.Commission)
-            .HasColumnName("Commission")
             .HasPrecision(18, 2)
             .IsRequired();
 

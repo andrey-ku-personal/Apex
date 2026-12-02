@@ -33,7 +33,7 @@ public static class InjectionExtension
             factory.RegisterMapper(() => new BondsDetails.BondMapper());
             factory.RegisterMapper(() => new BondsDetails.BondCreateMapper());
             factory.RegisterMapper(() => new BondsDetails.BondUpdateMapper());
-            factory.RegisterMapper(() => new BondsDetails.BondListMapper());
+            factory.RegisterMapper(() => new BondsDetails.BondListViewMapper());
             factory.RegisterMapper(() => new BondsOperations.BondOperationMapper());
             factory.RegisterMapper(() => new BondsOperations.BondOperationCreateMapper());
             factory.RegisterMapper(() => new BondsOperations.BondOperationUpdateMapper());

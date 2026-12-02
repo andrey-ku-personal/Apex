@@ -17,6 +17,7 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 
         created.Ticker.ShouldNotBeEmpty();
         created.Issuer.ShouldNotBeNull();
+
         (await Fixture.UseServiceAsync<GetHandler, BondModel>(svc =>
             svc.Handle(new BondQuery { Ticker = created.Ticker, UserId = created.UserId }, CancellationToken.None)))
             .Ticker.ShouldBe(created.Ticker);

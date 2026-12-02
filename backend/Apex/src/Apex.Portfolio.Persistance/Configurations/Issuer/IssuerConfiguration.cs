@@ -7,33 +7,26 @@ public class IssuerConfiguration : IEntityTypeConfiguration<Domain.Entities.Issu
 {
     public void Configure(EntityTypeBuilder<Domain.Entities.Issuer.Issuer> builder)
     {
-        builder.ToTable("Issuer");
-
         builder.HasKey(k => k.Id);
 
         builder.Property(p => p.Id)
-            .HasColumnName("Id")
             .HasColumnType("int")
             .ValueGeneratedOnAdd()
             .IsRequired();
 
         builder.Property(p => p.UserId)
-            .HasColumnName("UserId")
             .HasMaxLength(64)
             .IsRequired();
 
         builder.Property(p => p.Name)
-            .HasColumnName("Name")
             .HasColumnType("character varying(128)")
             .HasMaxLength(128)
             .IsRequired();
 
         builder.Property(p => p.SectorId)
-            .HasColumnName("SectorId")
             .HasColumnType("int");
 
         builder.Property(p => p.RatingId)
-            .HasColumnName("RatingId")
             .HasColumnType("int");
 
         builder.HasIndex(p => new { p.UserId, p.Name })

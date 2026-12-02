@@ -9,22 +9,17 @@ namespace Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Details;
 public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 {
 
-    private async Task<BondModel> CreateBond(string userId, int? currencyId = null)
+    private async Task<BondModel> CreateBond(string userId, int? currencyId = null, Features.Modules.Issuers.Details.IssuerModel? issuer = null)
     {
-        var currency = currencyId ?? await Fixture.CreateAttribute(MetadataType.Currency);
-        var frequency = await Fixture.CreateAttribute(MetadataType.PaymentFrequency);
-        var issuer = await Fixture.CreateIssuer(userId);
-
-        var model = Faker.FakeModel<CreateRequest>(currency, frequency, issuer);
+        var model = Faker.FakeModel<CreateRequest>(
+            currencyId ?? await Fixture.CreateAttribute(MetadataType.Currency),
+            await Fixture.CreateAttribute(MetadataType.PaymentFrequency),
+            issuer ?? await Fixture.CreateIssuer(userId));
         model.UserId = userId;
 
         return await Fixture.UseServiceAsync<CreateHandler, BondModel>(svc =>
             svc.Handle(model, CancellationToken.None));
     }
-
-    private Task<PageDataResponse<BondListModel>> GetList(GetListFilter filter) =>
-        Fixture.UseServiceAsync<GetListHandler, PageDataResponse<BondListModel>>(svc =>
-            svc.Handle(filter, CancellationToken.None));
 
     [Fact]
     public async Task Should_Returns_Empty()
@@ -51,9 +46,8 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         {
             var item = result.Data.Find(d => d.Ticker == expected.Ticker);
             item.ShouldNotBeNull();
-            item.Issuer.ShouldNotBeNull();
             item.Issuer.Name.ShouldBe(expected.Issuer!.Name);
-            item.CurrencyId.ShouldBe(expected.CurrencyId);
+            item.Currency.Id.ShouldBe(expected.CurrencyId);
         }
     }
 
@@ -141,7 +135,58 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         var result = await GetList(new GetListFilter { UserId = userId, CurrencyId = currency, PageSize = 10 });
 
         result.TotalCount.ShouldBe(2);
-        result.Data.ShouldAllBe(d => d.CurrencyId == currency);
+        result.Data.ShouldAllBe(d => d.Currency.Id == currency);
+    }
+
+    [Fact]
+    public async Task Should_Filter_By_Sector()
+    {
+        var userId = SeedFixture.FakeUserId();
+        var searched = await Fixture.CreateAttribute(MetadataType.Sector);
+
+        await CreateBond(userId, issuer: await Fixture.CreateIssuer(userId, sectorId: searched));
+        await CreateBond(userId, issuer: await Fixture.CreateIssuer(userId, sectorId: await Fixture.CreateAttribute(MetadataType.Sector)));
+
+        var result = await GetList(new GetListFilter { UserId = userId, SectorId = searched, PageSize = 10 });
+
+        result.TotalCount.ShouldBe(1);
+        result.Data.ShouldAllBe(d => d.Sector!.Id == searched);
+    }
+
+    [Fact]
+    public async Task Should_Filter_By_Rating()
+    {
+        var userId = SeedFixture.FakeUserId();
+        var searched = await Fixture.CreateAttribute(MetadataType.Rating);
+
+        await CreateBond(userId, issuer: await Fixture.CreateIssuer(userId, ratingId: searched));
+        await CreateBond(userId, issuer: await Fixture.CreateIssuer(userId, ratingId: await Fixture.CreateAttribute(MetadataType.Rating)));
+
+        var result = await GetList(new GetListFilter { UserId = userId, RatingId = searched, PageSize = 10 });
+
+        result.TotalCount.ShouldBe(1);
+        result.Data.ShouldAllBe(d => d.Rating!.Id == searched);
+    }
+
+    [Fact]
+    public async Task Should_Return_Metadata_Objects_In_List()
+    {
+        var userId = SeedFixture.FakeUserId();
+        var sector = await Fixture.CreateAttribute(MetadataType.Sector);
+        var rating = await Fixture.CreateAttribute(MetadataType.Rating);
+
+        await CreateBond(userId, issuer: await Fixture.CreateIssuer(userId, sectorId: sector, ratingId: rating));
+
+        var result = await GetList(new GetListFilter { UserId = userId, PageSize = 10 });
+
+        var item = result.Data.Single();
+        item.Sector.ShouldNotBeNull();
+        item.Sector.Id.ShouldBe(sector);
+        item.Sector.Type.ShouldBe(MetadataType.Sector);
+        item.Rating.ShouldNotBeNull();
+        item.Rating.Id.ShouldBe(rating);
+        item.Currency.ShouldNotBeNull();
+        item.PaymentFrequency.ShouldNotBeNull();
     }
 
     [Fact]
@@ -162,7 +207,7 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         var result = await GetList(new GetListFilter { UserId = userId, FreeText = issuer.Name, PageSize = 10 });
 
         result.TotalCount.ShouldBe(1);
-        result.Data.ShouldAllBe(d => d.Issuer!.Id == issuer.Id);
+        result.Data.ShouldAllBe(d => d.Issuer.Id == issuer.Id);
     }
 
     [Fact]
@@ -174,4 +219,7 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 
         result.Data.Select(d => d.Ticker).ShouldBeInOrder(SortDirection.Ascending);
     }
+
+    private Task<PageDataResponse<BondListViewModel>> GetList(GetListFilter filter) =>
+        Fixture.UseServiceAsync<GetListHandler, PageDataResponse<BondListViewModel>>(svc => svc.Handle(filter, CancellationToken.None));
 }
