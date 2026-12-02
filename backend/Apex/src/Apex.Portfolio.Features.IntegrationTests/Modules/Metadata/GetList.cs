@@ -115,6 +115,7 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [InlineData(MetadataType.PaymentFrequency)]
     [InlineData(MetadataType.Sector)]
     [InlineData(MetadataType.Rating)]
+    [InlineData(MetadataType.Market)]
     public async Task Should_Filter_By_Name(MetadataType type)
     {
         var created = await _dataService.Create(type);

@@ -224,36 +224,6 @@ namespace Apex.Portfolio.Migrations.Migrations
                     b.ToView("bond_view", (string)null);
                 });
 
-            modelBuilder.Entity("Apex.Portfolio.Domain.Entities.FinancialMarket", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)")
-                        .HasColumnName("name");
-
-                    b.Property<decimal>("RefinancingRate")
-                        .HasPrecision(9, 4)
-                        .HasColumnType("numeric(9,4)")
-                        .HasColumnName("refinancing_rate");
-
-                    b.HasKey("Id")
-                        .HasName("pk_financial_market");
-
-                    b.HasIndex("Name")
-                        .IsUnique()
-                        .HasDatabaseName("ix_financial_market_name");
-
-                    b.ToTable("financial_market", (string)null);
-                });
-
             modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Issuer.Issuer", b =>
                 {
                     b.Property<int>("Id")
@@ -356,6 +326,15 @@ namespace Apex.Portfolio.Migrations.Migrations
                     b.ToTable("metadata", (string)null);
 
                     b.HasDiscriminator().HasValue((byte)1);
+                });
+
+            modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Metadata.Market", b =>
+                {
+                    b.HasBaseType("Apex.Portfolio.Domain.Abstractions.Metadata");
+
+                    b.ToTable("metadata", (string)null);
+
+                    b.HasDiscriminator().HasValue((byte)5);
                 });
 
             modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Metadata.PaymentFrequency", b =>

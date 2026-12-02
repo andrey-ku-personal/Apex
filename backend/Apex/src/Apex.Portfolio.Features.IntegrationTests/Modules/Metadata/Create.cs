@@ -16,6 +16,7 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [InlineData(MetadataType.PaymentFrequency)]
     [InlineData(MetadataType.Sector)]
     [InlineData(MetadataType.Rating)]
+    [InlineData(MetadataType.Market)]
     public async Task Should_Create_Metadata(MetadataType type)
     {
         var created = await _dataService.Create(type);
@@ -33,6 +34,7 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [InlineData(MetadataType.PaymentFrequency)]
     [InlineData(MetadataType.Sector)]
     [InlineData(MetadataType.Rating)]
+    [InlineData(MetadataType.Market)]
     public async Task Should_Throw_On_Duplicate_Name(MetadataType type)
     {
         await _dataService.Create(type, "DUPLICATE");

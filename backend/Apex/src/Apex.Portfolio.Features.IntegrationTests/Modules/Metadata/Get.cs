@@ -16,6 +16,7 @@ public class GetTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [InlineData(MetadataType.PaymentFrequency)]
     [InlineData(MetadataType.Sector)]
     [InlineData(MetadataType.Rating)]
+    [InlineData(MetadataType.Market)]
     public async Task Should_Return_Metadata_By_Id(MetadataType type)
     {
         var created = await _dataService.Create(type);

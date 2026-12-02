@@ -21,10 +21,12 @@ public class DeleteTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         await Should.ThrowAsync<NotFoundException>(() => Delete(int.MaxValue));
     }
 
-    [Fact]
-    public async Task Should_Delete_Metadata()
+    [Theory]
+    [InlineData(MetadataType.PaymentFrequency)]
+    [InlineData(MetadataType.Market)]
+    public async Task Should_Delete_Metadata(MetadataType type)
     {
-        var created = await _dataService.Create(MetadataType.PaymentFrequency);
+        var created = await _dataService.Create(type);
 
         await Delete(created.Id);
 

@@ -29,7 +29,8 @@ public class MetadataConfiguration : IEntityTypeConfiguration<Domain.Abstraction
             .HasValue<Currency>(MetadataType.Currency)
             .HasValue<PaymentFrequency>(MetadataType.PaymentFrequency)
             .HasValue<Sector>(MetadataType.Sector)
-            .HasValue<Rating>(MetadataType.Rating);
+            .HasValue<Rating>(MetadataType.Rating)
+            .HasValue<Market>(MetadataType.Market);
 
         builder.HasIndex(p => new { p.Type, p.Name })
             .IsUnique();

@@ -21,10 +21,15 @@ public class UpdateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
                 svc.Handle(int.MaxValue, model, CancellationToken.None)));
     }
 
-    [Fact]
-    public async Task Should_Rename_Metadata()
+    [Theory]
+    [InlineData(MetadataType.Currency)]
+    [InlineData(MetadataType.PaymentFrequency)]
+    [InlineData(MetadataType.Sector)]
+    [InlineData(MetadataType.Rating)]
+    [InlineData(MetadataType.Market)]
+    public async Task Should_Rename_Metadata(MetadataType type)
     {
-        var created = await _dataService.Create(MetadataType.Currency);
+        var created = await _dataService.Create(type);
 
         var update = Faker.FakeModel<UpdateRequest>(created.Type, created.Id);
         update.Name = $"RENAMED_{Guid.NewGuid():N}";
@@ -35,13 +40,18 @@ public class UpdateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         updated.Id.ShouldBe(created.Id);
     }
 
-    [Fact]
-    public async Task Should_Throw_When_Type_Changed()
+    [Theory]
+    [InlineData(MetadataType.Currency)]
+    [InlineData(MetadataType.PaymentFrequency)]
+    [InlineData(MetadataType.Sector)]
+    [InlineData(MetadataType.Rating)]
+    [InlineData(MetadataType.Market)]
+    public async Task Should_Throw_When_Type_Changed(MetadataType type)
     {
-        var created = await _dataService.Create(MetadataType.Currency);
+        var created = await _dataService.Create(type);
 
         var update = Faker.FakeModel<UpdateRequest>(created.Type, created.Id);
-        update.Type = MetadataType.PaymentFrequency;
+        update.Type = new Bogus.Faker().PickRandomWithout(type);
 
         await Should.ThrowAsync<BadRequestException>(() =>
             Fixture.UseServiceAsync<UpdateHandler, MetadataModel>(svc =>
