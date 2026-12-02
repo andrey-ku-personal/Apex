@@ -1,0 +1,22 @@
+using Apex.Portfolio.Features.Modules.Bonds.Issuance;
+using Apex.Portfolio.Features.Modules.Issuers;
+
+namespace Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Issuance;
+
+public static class Faker
+{
+    public static T FakeModel<T>(int currencyId, int paymentFrequencyId, IssuerModel issuer) where T : BondModel, new() 
+        => new Bogus.Faker<T>()
+        .RuleFor(m => m.Ticker, f => $"BND_{f.Random.String2(8, "ABCDEFGHIJKLMNOPQRSTUVWXYZ")}")
+        .RuleFor(m => m.UserId, _ => SeedFixture.FakeUserId())
+        .RuleFor(m => m.Issuer, _ => issuer)
+        .RuleFor(m => m.CurrencyId, _ => currencyId)
+        .RuleFor(m => m.PaymentFrequencyId, _ => paymentFrequencyId)
+        .RuleFor(m => m.PlacementDate, f => DateOnly.FromDateTime(f.Date.Past(3)))
+        .RuleFor(m => m.MaturityDate, f => DateOnly.FromDateTime(f.Date.Future(3)))
+        .RuleFor(m => m.PaymentDay, f => f.Random.Int(1, 28))
+        .RuleFor(m => m.ParPrice, f => Math.Round(f.Random.Decimal(100, 10_000), 2))
+        .RuleFor(m => m.Rate, f => Math.Round(f.Random.Decimal(0, 20), 4))
+        .RuleFor(m => m.IsRefinancingLinked, f => f.Random.Bool())
+        .Generate();
+}

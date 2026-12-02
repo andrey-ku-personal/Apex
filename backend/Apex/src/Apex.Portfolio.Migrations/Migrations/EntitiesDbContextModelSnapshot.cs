@@ -57,7 +57,7 @@ namespace Apex.Portfolio.Migrations.Migrations
                     b.UseTptMappingStrategy();
                 });
 
-            modelBuilder.Entity("Apex.Portfolio.Domain.Abstractions.InstrumentMetadata", b =>
+            modelBuilder.Entity("Apex.Portfolio.Domain.Abstractions.Metadata", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -77,13 +77,13 @@ namespace Apex.Portfolio.Migrations.Migrations
                         .HasColumnName("type");
 
                     b.HasKey("Id")
-                        .HasName("pk_instrument_metadata");
+                        .HasName("pk_metadata");
 
                     b.HasIndex("Type", "Name")
                         .IsUnique()
-                        .HasDatabaseName("ix_instrument_metadata_type_name");
+                        .HasDatabaseName("ix_metadata_type_name");
 
-                    b.ToTable("instrument_metadata", (string)null);
+                    b.ToTable("metadata", (string)null);
 
                     b.HasDiscriminator<byte>("Type");
 
@@ -349,38 +349,38 @@ namespace Apex.Portfolio.Migrations.Migrations
                     b.ToTable("bond", (string)null);
                 });
 
-            modelBuilder.Entity("Apex.Portfolio.Domain.Entities.InstrumentMetadata.Currency", b =>
+            modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Metadata.Currency", b =>
                 {
-                    b.HasBaseType("Apex.Portfolio.Domain.Abstractions.InstrumentMetadata");
+                    b.HasBaseType("Apex.Portfolio.Domain.Abstractions.Metadata");
 
-                    b.ToTable("instrument_metadata", (string)null);
+                    b.ToTable("metadata", (string)null);
 
                     b.HasDiscriminator().HasValue((byte)1);
                 });
 
-            modelBuilder.Entity("Apex.Portfolio.Domain.Entities.InstrumentMetadata.PaymentFrequency", b =>
+            modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Metadata.PaymentFrequency", b =>
                 {
-                    b.HasBaseType("Apex.Portfolio.Domain.Abstractions.InstrumentMetadata");
+                    b.HasBaseType("Apex.Portfolio.Domain.Abstractions.Metadata");
 
-                    b.ToTable("instrument_metadata", (string)null);
+                    b.ToTable("metadata", (string)null);
 
                     b.HasDiscriminator().HasValue((byte)2);
                 });
 
-            modelBuilder.Entity("Apex.Portfolio.Domain.Entities.InstrumentMetadata.Rating", b =>
+            modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Metadata.Rating", b =>
                 {
-                    b.HasBaseType("Apex.Portfolio.Domain.Abstractions.InstrumentMetadata");
+                    b.HasBaseType("Apex.Portfolio.Domain.Abstractions.Metadata");
 
-                    b.ToTable("instrument_metadata", (string)null);
+                    b.ToTable("metadata", (string)null);
 
                     b.HasDiscriminator().HasValue((byte)4);
                 });
 
-            modelBuilder.Entity("Apex.Portfolio.Domain.Entities.InstrumentMetadata.Sector", b =>
+            modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Metadata.Sector", b =>
                 {
-                    b.HasBaseType("Apex.Portfolio.Domain.Abstractions.InstrumentMetadata");
+                    b.HasBaseType("Apex.Portfolio.Domain.Abstractions.Metadata");
 
-                    b.ToTable("instrument_metadata", (string)null);
+                    b.ToTable("metadata", (string)null);
 
                     b.HasDiscriminator().HasValue((byte)3);
                 });
@@ -412,23 +412,23 @@ namespace Apex.Portfolio.Migrations.Migrations
 
             modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Bond.BondView", b =>
                 {
-                    b.HasOne("Apex.Portfolio.Domain.Entities.InstrumentMetadata.Currency", "Currency")
+                    b.HasOne("Apex.Portfolio.Domain.Entities.Metadata.Currency", "Currency")
                         .WithMany()
                         .HasForeignKey("CurrencyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Apex.Portfolio.Domain.Entities.InstrumentMetadata.PaymentFrequency", "PaymentFrequency")
+                    b.HasOne("Apex.Portfolio.Domain.Entities.Metadata.PaymentFrequency", "PaymentFrequency")
                         .WithMany()
                         .HasForeignKey("PaymentFrequencyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Apex.Portfolio.Domain.Entities.InstrumentMetadata.Rating", "Rating")
+                    b.HasOne("Apex.Portfolio.Domain.Entities.Metadata.Rating", "Rating")
                         .WithMany()
                         .HasForeignKey("RatingId");
 
-                    b.HasOne("Apex.Portfolio.Domain.Entities.InstrumentMetadata.Sector", "Sector")
+                    b.HasOne("Apex.Portfolio.Domain.Entities.Metadata.Sector", "Sector")
                         .WithMany()
                         .HasForeignKey("SectorId");
 
@@ -453,17 +453,17 @@ namespace Apex.Portfolio.Migrations.Migrations
 
             modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Issuer.Issuer", b =>
                 {
-                    b.HasOne("Apex.Portfolio.Domain.Entities.InstrumentMetadata.Rating", "Rating")
+                    b.HasOne("Apex.Portfolio.Domain.Entities.Metadata.Rating", "Rating")
                         .WithMany()
                         .HasForeignKey("RatingId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_issuer_instrument_metadata_rating_id");
+                        .HasConstraintName("fk_issuer_metadata_rating_id");
 
-                    b.HasOne("Apex.Portfolio.Domain.Entities.InstrumentMetadata.Sector", "Sector")
+                    b.HasOne("Apex.Portfolio.Domain.Entities.Metadata.Sector", "Sector")
                         .WithMany()
                         .HasForeignKey("SectorId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_issuer_instrument_metadata_sector_id");
+                        .HasConstraintName("fk_issuer_metadata_sector_id");
 
                     b.Navigation("Rating");
 
@@ -472,19 +472,19 @@ namespace Apex.Portfolio.Migrations.Migrations
 
             modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Bond.Bond", b =>
                 {
-                    b.HasOne("Apex.Portfolio.Domain.Entities.InstrumentMetadata.Currency", "Currency")
+                    b.HasOne("Apex.Portfolio.Domain.Entities.Metadata.Currency", "Currency")
                         .WithMany()
                         .HasForeignKey("CurrencyId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_bond_instrument_metadata_currency_id");
+                        .HasConstraintName("fk_bond_metadata_currency_id");
 
-                    b.HasOne("Apex.Portfolio.Domain.Entities.InstrumentMetadata.PaymentFrequency", "PaymentFrequency")
+                    b.HasOne("Apex.Portfolio.Domain.Entities.Metadata.PaymentFrequency", "PaymentFrequency")
                         .WithMany()
                         .HasForeignKey("PaymentFrequencyId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_bond_instrument_metadata_payment_frequency_id");
+                        .HasConstraintName("fk_bond_metadata_payment_frequency_id");
 
                     b.HasOne("Apex.Portfolio.Domain.Abstractions.FinanceInstrument", null)
                         .WithOne()

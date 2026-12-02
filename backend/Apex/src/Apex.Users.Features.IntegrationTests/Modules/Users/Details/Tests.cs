@@ -3,7 +3,7 @@ using Apex.Users.Domain.Entities;
 using Apex.Users.Features.IntegrationTests.Modules.Users.Services;
 using Shouldly;
 
-namespace Apex.Users.Features.IntegrationTests.Modules.Users.Details;
+namespace Apex.Users.Features.IntegrationTests.Modules.Users;
 
 [Collection(nameof(SliceFixture))]
 public class Tests(SliceFixture fixture) : BaseTests(fixture)

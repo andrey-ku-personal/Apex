@@ -1,4 +1,4 @@
-namespace Apex.Users.Features.Modules.Users.Details.Models;
+namespace Apex.Users.Features.Modules.Users.Models;
 
 public record UserModel(
     string UserId,

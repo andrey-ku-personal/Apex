@@ -1,7 +1,7 @@
 using Apex.Shared.Models.Pagination;
-using Apex.Users.Features.IntegrationTests.Modules.Users.Details;
-using Apex.Users.Features.Modules.Users.Details.Models;
-using Apex.Users.Features.Modules.Users.Details.Services;
+using Apex.Users.Features.IntegrationTests.Modules.Users;
+using Apex.Users.Features.Modules.Users.Models;
+using Apex.Users.Features.Modules.Users.Services;
 using Apex.Users.Features.Modules.Users.List.Models;
 using Apex.Users.Features.Modules.Users.List.Services;
 using Microsoft.Extensions.DependencyInjection;

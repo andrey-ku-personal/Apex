@@ -1,10 +1,10 @@
 using Apex.Portfolio.Domain.Enums;
-using InstrumentMetadataFeatures = Apex.Portfolio.Features.Modules.InstrumentMetadata.Details;
-using IssuerFeatures = Apex.Portfolio.Features.Modules.Issuers.Details;
-using BondsFeatures = Apex.Portfolio.Features.Modules.Bonds.Details;
-using BondsFaker = Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Details.Faker;
+using IssuerFeatures = Apex.Portfolio.Features.Modules.Issuers;
+using BondsIssuance = Apex.Portfolio.Features.Modules.Bonds.Issuance;
+using BondsFaker = Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Issuance.Faker;
 using OperationsFeatures = Apex.Portfolio.Features.Modules.Bonds.Operations;
 using OperationsFaker = Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Operations.Faker;
+using Apex.Portfolio.Features.Modules.Metadata;
 
 namespace Apex.Portfolio.Features.IntegrationTests;
 
@@ -17,9 +17,9 @@ public class SeedFixture : SliceFixture
 
     public async Task<int> CreateAttribute(MetadataType type)
     {
-        var model = new InstrumentMetadataFeatures.CreateRequest { Type = type, Name = $"ATTR_{Guid.NewGuid():N}" };
+        var model = new CreateRequest { Type = type, Name = $"ATTR_{Guid.NewGuid():N}" };
 
-        var created = await UseServiceAsync<InstrumentMetadataFeatures.CreateHandler, InstrumentMetadataFeatures.InstrumentMetadataModel>(
+        var created = await UseServiceAsync<CreateHandler, MetadataModel>(
             svc => svc.Handle(model, CancellationToken.None));
 
         return created.Id;
@@ -32,8 +32,8 @@ public class SeedFixture : SliceFixture
         var model = new IssuerFeatures.CreateRequest
         {
             Name = $"ISSUER_{Guid.NewGuid():N}",
-            Sector = new InstrumentMetadataFeatures.InstrumentMetadataModel { Id = sectorId ?? await CreateAttribute(MetadataType.Sector) },
-            Rating = ratingId is null ? null : new InstrumentMetadataFeatures.InstrumentMetadataModel { Id = ratingId.Value },
+            Sector = new MetadataModel { Id = sectorId ?? await CreateAttribute(MetadataType.Sector) },
+            Rating = ratingId is null ? null : new MetadataModel { Id = ratingId.Value },
             UserId = user
         };
 
@@ -41,25 +41,25 @@ public class SeedFixture : SliceFixture
             svc => svc.Handle(model, CancellationToken.None));
     }
 
-    public async Task<BondsFeatures.BondModel> CreateBond(string? userId = null)
+    public async Task<BondsIssuance.BondModel> CreateBond(string? userId = null)
     {
         var user = userId ?? FakeUserId();
         var currency = await CreateAttribute(MetadataType.Currency);
         var frequency = await CreateAttribute(MetadataType.PaymentFrequency);
         var issuer = await CreateIssuer(user);
 
-        var model = BondsFaker.FakeModel<BondsFeatures.CreateRequest>(currency, frequency, issuer);
+        var model = BondsFaker.FakeModel<BondsIssuance.CreateRequest>(currency, frequency, issuer);
         model.UserId = user;
 
-        return await UseServiceAsync<BondsFeatures.CreateHandler, BondsFeatures.BondModel>(svc =>
+        return await UseServiceAsync<BondsIssuance.CreateHandler, BondsIssuance.BondModel>(svc =>
             svc.Handle(model, CancellationToken.None));
     }
 
-    public async Task<List<BondsFeatures.BondModel>> SeedBonds(int count)
+    public async Task<List<BondsIssuance.BondModel>> SeedBonds(int count)
     {
         var user = FakeUserId();
 
-        var created = new List<BondsFeatures.BondModel>();
+        var created = new List<BondsIssuance.BondModel>();
 
         for (var i = 0; i < count; i++)
             created.Add(await CreateBond(user));

@@ -1,0 +1,8 @@
+:root {
+  --apex-water: #2F7FA3;
+  --apex-fire:  #DC5E2A;
+  --apex-earth: #6B7F3E;
+}
+.theme-water { --tui-accent: var(--apex-water); }
+.theme-fire  { --tui-accent: var(--apex-fire); }
+.theme-earth { --tui-accent: var(--apex-earth); }

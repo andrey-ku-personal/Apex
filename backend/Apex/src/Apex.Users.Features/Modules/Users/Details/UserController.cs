@@ -1,10 +1,10 @@
 using Apex.Users.Domain.Entities;
-using Apex.Users.Features.Modules.Users.Details.Models;
-using Apex.Users.Features.Modules.Users.Details.Services;
+using Apex.Users.Features.Modules.Users.Models;
+using Apex.Users.Features.Modules.Users.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Apex.Users.Features.Modules.Users.Details;
+namespace Apex.Users.Features.Modules.Users;
 
 [ApiController]
 [Route("Users")]

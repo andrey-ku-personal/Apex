@@ -1,11 +1,11 @@
 using Apex.Shared.Core.Exceptions;
 using Apex.Users.Domain.Entities;
-using Apex.Users.Features.Modules.Users.Details.Models;
+using Apex.Users.Features.Modules.Users.Models;
 using Apex.Users.Persistance;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
-namespace Apex.Users.Features.Modules.Users.Details.Services;
+namespace Apex.Users.Features.Modules.Users.Services;
 
 public sealed class UserService(
     UserManager<User> userManager,

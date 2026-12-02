@@ -1,12 +1,16 @@
 using Apex.Portfolio.Factories;
+using Apex.Portfolio.Features.Modules.Bonds.Issuance;
+using Apex.Portfolio.Features.Modules.Bonds.Operations;
+using Apex.Portfolio.Features.Modules.Issuers;
+using Apex.Portfolio.Features.Modules.Metadata;
 using Apex.Shared.Core.Services;
+using Apex.Shared.Core.Shared;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Apex.Shared.Core.Shared;
-using BondsDetails = Apex.Portfolio.Features.Modules.Bonds.Details;
+using BondsIssuance = Apex.Portfolio.Features.Modules.Bonds.Issuance;
 using BondsOperations = Apex.Portfolio.Features.Modules.Bonds.Operations;
-using InstrumentMetadataDetails = Apex.Portfolio.Features.Modules.InstrumentMetadata.Details;
-using IssuersDetails = Apex.Portfolio.Features.Modules.Issuers.Details;
+using IssuersDetails = Apex.Portfolio.Features.Modules.Issuers;
+using MetadataDetails = Apex.Portfolio.Features.Modules.Metadata;
 
 namespace Apex.Portfolio.Features;
 
@@ -20,7 +24,7 @@ public static class InjectionExtension
 
         RegisterMappers(services);
         RegisterBonds(services);
-        RegisterInstrumentMetadata(services);
+        RegisterMetadata(services);
         RegisterIssuers(services);
     }
 
@@ -30,22 +34,22 @@ public static class InjectionExtension
         {
             var factory = new MapperFactory();
 
-            factory.RegisterMapper(() => new BondsDetails.BondMapper());
-            factory.RegisterMapper(() => new BondsDetails.BondCreateMapper());
-            factory.RegisterMapper(() => new BondsDetails.BondUpdateMapper());
-            factory.RegisterMapper(() => new BondsDetails.BondListViewMapper());
-            factory.RegisterMapper(() => new BondsOperations.BondOperationMapper());
-            factory.RegisterMapper(() => new BondsOperations.BondOperationCreateMapper());
-            factory.RegisterMapper(() => new BondsOperations.BondOperationUpdateMapper());
-            factory.RegisterMapper(() => new BondsOperations.BondOperationListMapper());
-            factory.RegisterMapper(() => new InstrumentMetadataDetails.InstrumentMetadataMapper());
-            factory.RegisterMapper(() => new InstrumentMetadataDetails.InstrumentMetadataCreateMapper());
-            factory.RegisterMapper(() => new InstrumentMetadataDetails.InstrumentMetadataUpdateMapper());
-            factory.RegisterMapper(() => new InstrumentMetadataDetails.InstrumentMetadataListMapper());
-            factory.RegisterMapper(() => new IssuersDetails.IssuerMapper());
-            factory.RegisterMapper(() => new IssuersDetails.IssuerCreateMapper());
-            factory.RegisterMapper(() => new IssuersDetails.IssuerUpdateMapper());
-            factory.RegisterMapper(() => new IssuersDetails.IssuerListMapper());
+            factory.RegisterMapper(() => new BondMapper());
+            factory.RegisterMapper(() => new BondCreateMapper());
+            factory.RegisterMapper(() => new BondUpdateMapper());
+            factory.RegisterMapper(() => new BondListViewMapper());
+            factory.RegisterMapper(() => new BondOperationMapper());
+            factory.RegisterMapper(() => new BondOperationCreateMapper());
+            factory.RegisterMapper(() => new BondOperationUpdateMapper());
+            factory.RegisterMapper(() => new BondOperationListMapper());
+            factory.RegisterMapper(() => new MetadataMapper());
+            factory.RegisterMapper(() => new MetadataCreateMapper());
+            factory.RegisterMapper(() => new MetadataUpdateMapper());
+            factory.RegisterMapper(() => new MetadataListMapper());
+            factory.RegisterMapper(() => new IssuerMapper());
+            factory.RegisterMapper(() => new IssuerCreateMapper());
+            factory.RegisterMapper(() => new IssuerUpdateMapper());
+            factory.RegisterMapper(() => new IssuerListMapper());
 
             return factory;
         });
@@ -53,10 +57,10 @@ public static class InjectionExtension
 
     private static void RegisterBonds(IServiceCollection services)
     {
-        services.AddScoped<BondsDetails.GetHandler>();
-        services.AddScoped<BondsDetails.CreateHandler>();
-        services.AddScoped<BondsDetails.UpdateHandler>();
-        services.AddScoped<BondsDetails.GetListHandler>();
+        services.AddScoped<BondsIssuance.GetHandler>();
+        services.AddScoped<BondsIssuance.CreateHandler>();
+        services.AddScoped<BondsIssuance.UpdateHandler>();
+        services.AddScoped<BondsIssuance.GetListHandler>();
 
         services.AddScoped<BondsOperations.GetHandler>();
         services.AddScoped<BondsOperations.CreateHandler>();
@@ -65,13 +69,13 @@ public static class InjectionExtension
         services.AddScoped<BondsOperations.GetListHandler>();
     }
 
-    private static void RegisterInstrumentMetadata(IServiceCollection services)
+    private static void RegisterMetadata(IServiceCollection services)
     {
-        services.AddScoped<InstrumentMetadataDetails.GetHandler>();
-        services.AddScoped<InstrumentMetadataDetails.CreateHandler>();
-        services.AddScoped<InstrumentMetadataDetails.UpdateHandler>();
-        services.AddScoped<InstrumentMetadataDetails.DeleteHandler>();
-        services.AddScoped<InstrumentMetadataDetails.GetListHandler>();
+        services.AddScoped<MetadataDetails.GetHandler>();
+        services.AddScoped<MetadataDetails.CreateHandler>();
+        services.AddScoped<MetadataDetails.UpdateHandler>();
+        services.AddScoped<MetadataDetails.DeleteHandler>();
+        services.AddScoped<MetadataDetails.GetListHandler>();
     }
 
     private static void RegisterIssuers(IServiceCollection services)

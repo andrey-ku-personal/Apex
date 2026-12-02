@@ -1,5 +1,5 @@
 using Apex.Portfolio.Domain.Abstractions;
-using Apex.Portfolio.Domain.Entities.InstrumentMetadata;
+using Apex.Portfolio.Domain.Entities.Metadata;
 
 namespace Apex.Portfolio.Domain.Entities.Bond;
 

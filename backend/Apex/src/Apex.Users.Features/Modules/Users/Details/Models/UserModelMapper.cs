@@ -1,7 +1,7 @@
 using Apex.Users.Domain.Entities;
 using Riok.Mapperly.Abstractions;
 
-namespace Apex.Users.Features.Modules.Users.Details.Models;
+namespace Apex.Users.Features.Modules.Users.Models;
 
 [Mapper]
 public partial class UserModelMapper

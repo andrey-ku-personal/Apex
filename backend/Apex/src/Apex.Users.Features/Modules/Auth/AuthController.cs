@@ -2,8 +2,8 @@ using System.Security.Claims;
 using Apex.Shared.Core.Exceptions;
 using Apex.Users.Features.Modules.Auth.Models;
 using Apex.Users.Features.Modules.Auth.Services;
-using Apex.Users.Features.Modules.Users.Details.Models;
-using Apex.Users.Features.Modules.Users.Details.Services;
+using Apex.Users.Features.Modules.Users.Models;
+using Apex.Users.Features.Modules.Users.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

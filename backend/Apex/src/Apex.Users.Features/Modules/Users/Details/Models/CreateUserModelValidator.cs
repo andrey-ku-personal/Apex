@@ -1,7 +1,7 @@
 using Apex.Users.Domain.Entities;
 using FluentValidation;
 
-namespace Apex.Users.Features.Modules.Users.Details.Models;
+namespace Apex.Users.Features.Modules.Users.Models;
 
 public class CreateUserModelValidator : AbstractValidator<CreateUserModel>
 {

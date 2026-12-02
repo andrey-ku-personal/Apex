@@ -1,7 +1,7 @@
 using Apex.Users.Domain.Entities;
-using Apex.Users.Features.Modules.Users.Details.Models;
+using Apex.Users.Features.Modules.Users.Models;
 
-namespace Apex.Users.Features.IntegrationTests.Modules.Users.Details;
+namespace Apex.Users.Features.IntegrationTests.Modules.Users;
 
 public static class Faker
 {

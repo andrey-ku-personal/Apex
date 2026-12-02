@@ -1,7 +1,7 @@
 using Apex.Users.Domain.Entities;
 using Apex.Users.Features.Modules.Auth.Models;
-using Apex.Users.Features.Modules.Users.Details.Models;
-using Apex.Users.Features.Modules.Users.Details.Services;
+using Apex.Users.Features.Modules.Users.Models;
+using Apex.Users.Features.Modules.Users.Services;
 using Apex.Users.Features.Modules.Users.List.Models;
 using Apex.Users.Features.Modules.Users.List.Services;
 using Apex.Shared.Core.Services;

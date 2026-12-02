@@ -1,6 +1,6 @@
-using Apex.Users.Features.Modules.Users.Details.Models;
+using Apex.Users.Features.Modules.Users.Models;
 
-namespace Apex.Users.Features.Modules.Users.Details.Services;
+namespace Apex.Users.Features.Modules.Users.Services;
 
 public interface IUserService
 {
