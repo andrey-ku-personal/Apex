@@ -2,7 +2,6 @@ using Apex.Portfolio.Factories;
 using Apex.Portfolio.Persistance;
 using Apex.Shared.Core.Controllers;
 using Apex.Shared.Core.Exceptions;
-using Apex.Shared.Core.Pagination;
 using Apex.Shared.Core.Services;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
@@ -10,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NSwag.Annotations;
 using MetadataEntity = Apex.Portfolio.Domain.Abstractions.Metadata;
+using ValidationException = Apex.Shared.Core.Exceptions.ValidationException;
 
 namespace Apex.Portfolio.Features.Modules.Metadata;
 
@@ -41,26 +41,31 @@ public class MetadataUpdateMapper
 public class UpdateHandler(
     IDbContextFactory<EntitiesDbContext> dbFactory,
     IMapperFactory mapperFactory,
-    IValidationRunner validation)
-    : UpdateHandler<MetadataModel, UpdateRequest, MetadataEntity>(dbFactory, validation)
+    IValidationRunner validation,
+    GetHandler getHandler
+) : UpdateHandler<MetadataModel, UpdateRequest, MetadataEntity, MetadataQuery>(dbFactory, validation)
 {
-    protected override BaseQuery<MetadataEntity> GetQuery(int id) => new MetadataQuery { Id = id };
-
     protected override void MapToEntity(UpdateRequest request, MetadataEntity entity)
         => mapperFactory.GetMapper<MetadataUpdateMapper>().MapToEntity(request, entity);
 
     protected override MetadataModel MapToModel(MetadataEntity entity)
         => mapperFactory.GetMapper<MetadataMapper>().MapToModel(entity);
 
-    protected override async Task Validate(int id, UpdateRequest request, CancellationToken cancellationToken)
+    protected override async Task Validate(MetadataQuery query, UpdateRequest request, CancellationToken cancellationToken)
     {
-        await base.Validate(id, request, cancellationToken);
+        if (query.Id < 1)
+            throw new ValidationException(new Dictionary<string, string[]> { ["Id"] = ["'Id' must be greater than '0'."] });
+
+        await base.Validate(query, request, cancellationToken);
 
         await using var db = await DbFactory.CreateDbContextAsync(cancellationToken);
 
-        if (await db.Set<MetadataEntity>().AnyAsync(x => x.Name == request.Name && x.Type == request.Type && x.Id != id, cancellationToken))
+        if (await db.Set<MetadataEntity>().AnyAsync(x => x.Name == request.Name && x.Type == request.Type && x.Id != query.Id, cancellationToken))
             throw new BadRequestException($"'{request.Name}' metadata already exists");
     }
+
+    protected override Task<MetadataModel> GetResult(MetadataQuery query, CancellationToken cancellationToken)
+        => getHandler.Handle(query.Id, cancellationToken);
 }
 
 [Authorize]
@@ -73,5 +78,5 @@ public class UpdateController(UpdateHandler handler) : SharedController
         description: "Update Metadata name by id (Type is immutable)")]
     [OpenApiTags("Metadata")]
     public async Task<MetadataModel> Update([FromRoute] int id, [FromBody] UpdateRequest request, CancellationToken cancellationToken = default)
-        => await handler.Handle(id, request, cancellationToken);
+        => await handler.Handle(new MetadataQuery { Id = id }, request, cancellationToken);
 }

@@ -18,7 +18,7 @@ public class UpdateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 
         await Should.ThrowAsync<NotFoundException>(() =>
             Fixture.UseServiceAsync<UpdateHandler, MetadataModel>(svc =>
-                svc.Handle(int.MaxValue, model, CancellationToken.None)));
+                svc.Handle(new MetadataQuery { Id = int.MaxValue }, model, CancellationToken.None)));
     }
 
     [Theory]
@@ -35,7 +35,7 @@ public class UpdateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         update.Name = $"RENAMED_{Guid.NewGuid():N}";
 
         var updated = await Fixture.UseServiceAsync<UpdateHandler, MetadataModel>(svc =>
-            svc.Handle(created.Id, update, CancellationToken.None));
+            svc.Handle(new MetadataQuery { Id = created.Id }, update, CancellationToken.None));
 
         updated.Id.ShouldBe(created.Id);
     }
@@ -55,7 +55,7 @@ public class UpdateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 
         await Should.ThrowAsync<BadRequestException>(() =>
             Fixture.UseServiceAsync<UpdateHandler, MetadataModel>(svc =>
-                svc.Handle(created.Id, update, CancellationToken.None)));
+                svc.Handle(new MetadataQuery { Id = created.Id }, update, CancellationToken.None)));
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public class UpdateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 
         await Should.ThrowAsync<BadRequestException>(() =>
             Fixture.UseServiceAsync<UpdateHandler, MetadataModel>(svc =>
-                svc.Handle(second.Id, update, CancellationToken.None)));
+                svc.Handle(new MetadataQuery { Id = second.Id }, update, CancellationToken.None)));
     }
 
     [Fact]
@@ -81,7 +81,7 @@ public class UpdateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         update.Name = created.Name;
 
         var updated = await Fixture.UseServiceAsync<UpdateHandler, MetadataModel>(svc =>
-            svc.Handle(created.Id, update, CancellationToken.None));
+            svc.Handle(new MetadataQuery { Id = created.Id }, update, CancellationToken.None));
 
         updated.Id.ShouldBe(created.Id);
     }
@@ -96,7 +96,7 @@ public class UpdateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         update.Name = currency.Name;
 
         var updated = await Fixture.UseServiceAsync<UpdateHandler, MetadataModel>(svc =>
-            svc.Handle(sector.Id, update, CancellationToken.None));
+            svc.Handle(new MetadataQuery { Id = sector.Id }, update, CancellationToken.None));
 
         updated.Id.ShouldBe(sector.Id);
     }

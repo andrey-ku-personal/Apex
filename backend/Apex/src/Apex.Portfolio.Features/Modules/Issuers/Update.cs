@@ -1,11 +1,9 @@
 using System.Security.Claims;
 using Apex.Portfolio.Factories;
 using Apex.Portfolio.Features.Modules.Metadata;
-using Apex.Portfolio.Features.Shared;
 using Apex.Portfolio.Persistance;
 using Apex.Shared.Core.Controllers;
 using Apex.Shared.Core.Exceptions;
-using Apex.Shared.Core.Pagination.Expressions;
 using Apex.Shared.Core.Services;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
@@ -52,28 +50,16 @@ public class UpdateHandler(
     IDbContextFactory<EntitiesDbContext> dbFactory,
     IMapperFactory mapperFactory,
     IValidationRunner validation,
-    GetHandler getHandler)
+    GetHandler getHandler
+) : UpdateHandler<IssuerModel, UpdateRequest, IssuerEntity, IssuerQuery>(dbFactory, validation)
 {
-    public async Task<IssuerModel> Handle(IssuerQuery query, UpdateRequest request, CancellationToken cancellationToken)
-    {
-        await Validate(query, request, cancellationToken);
+    protected override void MapToEntity(UpdateRequest request, IssuerEntity entity)
+        => mapperFactory.GetMapper<IssuerUpdateMapper>().MapToEntity(request, entity);
 
-        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        await db.BeginTransactionAsync(cancellationToken);
+    protected override IssuerModel MapToModel(IssuerEntity entity)
+        => mapperFactory.GetMapper<IssuerMapper>().MapToModel(entity);
 
-        var entity = await db.Set<IssuerEntity>()
-            .ByQuery(query)
-            .FirstOrDefaultAsync(cancellationToken)
-            ?? throw new NotFoundException($"Issuer was not found {query.Id}");
-
-        mapperFactory.GetMapper<IssuerUpdateMapper>().MapToEntity(request, entity);
-
-        await db.CommitOrConflictAsync(typeof(IssuerEntity).Name, cancellationToken);
-
-        return await getHandler.Handle(query, cancellationToken);
-    }
-
-    private async Task Validate(IssuerQuery query, UpdateRequest request, CancellationToken cancellationToken)
+    protected override async Task Validate(IssuerQuery query, UpdateRequest request, CancellationToken cancellationToken)
     {
         var errors = new Dictionary<string, string[]>();
 
@@ -86,13 +72,16 @@ public class UpdateHandler(
         if (errors.Count > 0)
             throw new ValidationException(errors);
 
-        await validation.ValidateAsync(request, cancellationToken);
+        await Validation.ValidateAsync(request, cancellationToken);
 
-        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        await using var db = await DbFactory.CreateDbContextAsync(cancellationToken);
 
         if (await db.Set<IssuerEntity>().AnyAsync(x => x.UserId == query.UserId && x.Name == request.Name && x.Id != query.Id, cancellationToken))
             throw new BadRequestException($"'{request.Name}' issuer already exists");
     }
+
+    protected override Task<IssuerModel> GetResult(IssuerQuery query, CancellationToken cancellationToken)
+        => getHandler.Handle(query, cancellationToken);
 }
 
 [Authorize]

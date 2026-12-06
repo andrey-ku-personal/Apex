@@ -1,11 +1,8 @@
 using System.Security.Claims;
 using Apex.Portfolio.Factories;
 using Apex.Portfolio.Features.Modules.Issuers;
-using Apex.Portfolio.Features.Shared;
 using Apex.Portfolio.Persistance;
 using Apex.Shared.Core.Controllers;
-using Apex.Shared.Core.Exceptions;
-using Apex.Shared.Core.Pagination.Expressions;
 using Apex.Shared.Core.Services;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
@@ -56,28 +53,16 @@ public class UpdateHandler(
     IDbContextFactory<EntitiesDbContext> dbFactory,
     IMapperFactory mapperFactory,
     IValidationRunner validation,
-    GetHandler getHandler)
+    GetHandler getHandler
+) : UpdateHandler<BondModel, UpdateRequest, BondEntity, BondQuery>(dbFactory, validation)
 {
-    public async Task<BondModel> Handle(BondQuery query, UpdateRequest request, CancellationToken cancellationToken)
-    {
-        await Validate(query, request, cancellationToken);
+    protected override void MapToEntity(UpdateRequest request, BondEntity entity)
+        => mapperFactory.GetMapper<BondUpdateMapper>().MapToEntity(request, entity);
 
-        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        await db.BeginTransactionAsync(cancellationToken);
+    protected override BondModel MapToModel(BondEntity entity)
+        => mapperFactory.GetMapper<BondMapper>().MapToModel(entity);
 
-        var entity = await db.Set<BondEntity>()
-            .ByQuery(query)
-            .FirstOrDefaultAsync(cancellationToken)
-            ?? throw new NotFoundException($"Bond was not found {query.Ticker}");
-
-        mapperFactory.GetMapper<BondUpdateMapper>().MapToEntity(request, entity);
-
-        await db.CommitOrConflictAsync(typeof(BondEntity).Name, cancellationToken);
-
-        return await getHandler.Handle(query, cancellationToken);
-    }
-
-    private async Task Validate(BondQuery query, UpdateRequest request, CancellationToken cancellationToken)
+    protected override async Task Validate(BondQuery query, UpdateRequest request, CancellationToken cancellationToken)
     {
         var errors = new Dictionary<string, string[]>();
 
@@ -90,8 +75,11 @@ public class UpdateHandler(
         if (errors.Count > 0)
             throw new ValidationException(errors);
 
-        await validation.ValidateAsync(request, cancellationToken);
+        await Validation.ValidateAsync(request, cancellationToken);
     }
+
+    protected override Task<BondModel> GetResult(BondQuery query, CancellationToken cancellationToken)
+        => getHandler.Handle(query, cancellationToken);
 }
 
 [Authorize]
