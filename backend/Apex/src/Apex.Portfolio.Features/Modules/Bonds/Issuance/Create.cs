@@ -57,16 +57,6 @@ public class CreateHandler(
     protected override BondEntity MapToEntity(CreateRequest request)
         => mapperFactory.GetMapper<BondCreateMapper>().MapToEntity(request);
 
-    protected override BondModel MapToModel(BondEntity entity)
-        => mapperFactory.GetMapper<BondMapper>().MapToModel(entity);
-
-    public override async Task<BondModel> Handle(CreateRequest request, CancellationToken cancellationToken)
-    {
-        await base.Handle(request, cancellationToken);
-
-        return await getHandler.Handle(new BondQuery { Ticker = request.Ticker, UserId = request.UserId }, cancellationToken);
-    }
-
     protected override async Task Validate(CreateRequest request, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(request.UserId))
@@ -75,6 +65,9 @@ public class CreateHandler(
 
         await Validation.ValidateAsync(request, cancellationToken);
     }
+
+    protected override Task<BondModel> GetResult(CreateRequest request, BondEntity entity, CancellationToken cancellationToken)
+        => getHandler.Handle(new BondQuery { Ticker = entity.Ticker, UserId = entity.UserId }, cancellationToken);
 }
 
 [Authorize]

@@ -52,11 +52,11 @@ public class MetadataCreateMapper
 public class CreateHandler(
     IDbContextFactory<EntitiesDbContext> dbFactory,
     IMapperFactory mapperFactory,
-    IValidationRunner validation
+    IValidationRunner validation,
+    GetHandler getHandler
 ) : CreateHandler<MetadataModel, CreateRequest, MetadataEntity>(dbFactory, validation)
 {
     protected override MetadataEntity MapToEntity(CreateRequest request) => mapperFactory.GetMapper<MetadataCreateMapper>().MapToEntity(request);
-    protected override MetadataModel MapToModel(MetadataEntity entity) => mapperFactory.GetMapper<MetadataMapper>().MapToModel(entity);
 
     protected override async Task BeforeMap(EntitiesDbContext db, CreateRequest request, CancellationToken cancellationToken)
     {
@@ -74,6 +74,9 @@ public class CreateHandler(
         if (await db.Set<MetadataEntity>().AnyAsync(x => x.Name == request.Name && x.Type == request.Type, cancellationToken))
             throw new BadRequestException($"'{request.Name}' metadata already exists");
     }
+
+    protected override Task<MetadataModel> GetResult(CreateRequest request, MetadataEntity entity, CancellationToken cancellationToken)
+        => getHandler.Handle(entity.Id, cancellationToken);
 }
 
 [Authorize]

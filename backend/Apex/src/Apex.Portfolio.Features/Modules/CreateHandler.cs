@@ -29,12 +29,12 @@ public abstract class CreateHandler<TModel, TRequest, TEntity>(
 
         await db.CommitOrConflictAsync(typeof(TEntity).Name, cancellationToken);
 
-        return MapToModel(entity);
+        return await GetResult(request, entity, cancellationToken);
     }
 
     protected abstract TEntity MapToEntity(TRequest request);
 
-    protected abstract TModel MapToModel(TEntity entity);
+    protected abstract Task<TModel> GetResult(TRequest request, TEntity entity, CancellationToken cancellationToken);
 
     protected virtual Task Validate(TRequest request, CancellationToken cancellationToken)
         => Validation.ValidateAsync(request, cancellationToken);

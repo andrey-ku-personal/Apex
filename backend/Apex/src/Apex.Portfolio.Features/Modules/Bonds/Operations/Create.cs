@@ -46,14 +46,12 @@ public partial class BondOperationCreateMapper
 public class CreateHandler(
     IDbContextFactory<EntitiesDbContext> dbFactory,
     IMapperFactory mapperFactory,
-    IValidationRunner validation)
+    IValidationRunner validation,
+    GetHandler getHandler)
     : CreateHandler<BondOperationModel, CreateRequest, BondOperationEntity>(dbFactory, validation)
 {
     protected override BondOperationEntity MapToEntity(CreateRequest request)
         => mapperFactory.GetMapper<BondOperationCreateMapper>().MapToEntity(request);
-
-    protected override BondOperationModel MapToModel(BondOperationEntity entity)
-        => mapperFactory.GetMapper<BondOperationMapper>().MapToModel(entity);
 
     protected override async Task Validate(CreateRequest request, CancellationToken cancellationToken)
     {
@@ -63,6 +61,9 @@ public class CreateHandler(
 
         await Validation.ValidateAsync(request, cancellationToken);
     }
+
+    protected override Task<BondOperationModel> GetResult(CreateRequest request, BondOperationEntity entity, CancellationToken cancellationToken)
+        => getHandler.Handle(new BondOperationQuery { Id = entity.Id, UserId = entity.UserId }, cancellationToken);
 }
 
 [Authorize]

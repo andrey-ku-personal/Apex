@@ -55,16 +55,6 @@ public class CreateHandler(
     protected override IssuerEntity MapToEntity(CreateRequest request)
         => mapperFactory.GetMapper<IssuerCreateMapper>().MapToEntity(request);
 
-    protected override IssuerModel MapToModel(IssuerEntity entity)
-        => mapperFactory.GetMapper<IssuerMapper>().MapToModel(entity);
-
-    public override async Task<IssuerModel> Handle(CreateRequest request, CancellationToken cancellationToken)
-    {
-        var created = await base.Handle(request, cancellationToken);
-
-        return await getHandler.Handle(new IssuerQuery { Id = created.Id, UserId = request.UserId }, cancellationToken);
-    }
-
     protected override async Task Validate(CreateRequest request, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(request.UserId))
@@ -77,6 +67,9 @@ public class CreateHandler(
         if (await db.Set<IssuerEntity>().AnyAsync(x => x.UserId == request.UserId && x.Name == request.Name, cancellationToken))
             throw new BadRequestException($"'{request.Name}' issuer already exists");
     }
+
+    protected override Task<IssuerModel> GetResult(CreateRequest request, IssuerEntity entity, CancellationToken cancellationToken)
+        => getHandler.Handle(new IssuerQuery { Id = entity.Id, UserId = entity.UserId }, cancellationToken);
 }
 
 [Authorize]
