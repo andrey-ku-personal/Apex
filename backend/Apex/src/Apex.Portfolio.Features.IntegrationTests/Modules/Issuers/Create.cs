@@ -69,7 +69,7 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         duplicate.UserId = userId;
         duplicate.Name = model.Name;
 
-        await Should.ThrowAsync<ConflictException>(() =>
+        await Should.ThrowAsync<BadRequestException>(() =>
             Fixture.UseServiceAsync<CreateHandler, IssuerModel>(svc =>
                 svc.Handle(duplicate, CancellationToken.None)));
     }

@@ -84,17 +84,16 @@ static void AuthServiceSetup(WebApplicationBuilder builder)
 static void ConfigureApplication(WebApplication app)
 {
     app.UseMiddleware<ExceptionHandlingMiddleware>();
+    app.UseMiddleware<CorrelationIdMiddleware>();
+    app.UseMiddleware<RequestLoggingMiddleware>();
 
     app.UseHttpsRedirection();
+    app.UseSharedCors();
     app.UseAuthentication();
     app.UseAuthorization();
     app.MapControllers();
 
-    app.UseMiddleware<CorrelationIdMiddleware>();
-    app.UseMiddleware<RequestLoggingMiddleware>();
-
     app.MapHealthChecks("/health");
 
-    app.UseSharedCors();
     app.UseSharedSwagger();
 }

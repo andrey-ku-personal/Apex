@@ -86,11 +86,8 @@ public class GetListHandler(
     IValidationRunner validation)
     : GetListHandler<MetadataListModel, GetListFilter, MetadataEntity, MetadataListQuery>(dbFactory, validation)
 {
-    protected override MetadataListQuery MapToQuery(GetListFilter filter)
-        => mapperFactory.GetMapper<MetadataListMapper>().MapToQuery(filter);
-
-    protected override List<MetadataListModel> MapToModel(List<MetadataEntity> entities)
-        => mapperFactory.GetMapper<MetadataListMapper>().MapToModel(entities);
+    protected override MetadataListQuery MapToQuery(GetListFilter filter) => mapperFactory.GetMapper<MetadataListMapper>().MapToQuery(filter);
+    protected override List<MetadataListModel> MapToModel(List<MetadataEntity> entities) => mapperFactory.GetMapper<MetadataListMapper>().MapToModel(entities);
 }
 
 [Authorize]

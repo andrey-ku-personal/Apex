@@ -8,7 +8,7 @@ public class RequestLoggingMiddleware(RequestDelegate _next, ILogger<RequestLogg
 {
     public async Task InvokeAsync(HttpContext context)
     {
-        await using var ls = new LoggerStopwatch(t => _logger.LogInformation($"{context.Request.Method}/{context.Request.Path} - spend {t}"));
+        await using var ls = new LoggerStopwatch(t => _logger.LogInformation("{Method}/{Path} - spend {Elapsed}", context.Request.Method, context.Request.Path, t));
         await _next(context);
     }
 }

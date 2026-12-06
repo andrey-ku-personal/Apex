@@ -1,6 +1,5 @@
 using System.Linq.Expressions;
 using Apex.Portfolio.Factories;
-using Apex.Portfolio.Features.Modules.Metadata;
 using Apex.Portfolio.Persistance;
 using Apex.Shared.Core.Controllers;
 using Apex.Shared.Core.Pagination;
@@ -17,11 +16,8 @@ public class GetHandler(
     IMapperFactory mapperFactory)
     : GetHandler<MetadataModel, MetadataEntity>(dbFactory)
 {
-    protected override BaseQuery<MetadataEntity> GetQuery(int id)
-        => new MetadataQuery { Id = id };
-
-    protected override MetadataModel MapToModel(MetadataEntity entity)
-        => mapperFactory.GetMapper<MetadataMapper>().MapToModel(entity);
+    protected override BaseQuery<MetadataEntity> GetQuery(int id) => new MetadataQuery { Id = id };
+    protected override MetadataModel MapToModel(MetadataEntity entity) => mapperFactory.GetMapper<MetadataMapper>().MapToModel(entity);
 }
 
 [Authorize]
@@ -41,6 +37,5 @@ public class MetadataQuery : BaseQuery<MetadataEntity>
 {
     public int Id { get; set; }
 
-    public override Expression<Func<MetadataEntity, bool>> GetExpression()
-        => metadata => metadata.Id == Id;
+    public override Expression<Func<MetadataEntity, bool>> GetExpression() => metadata => metadata.Id == Id;
 }

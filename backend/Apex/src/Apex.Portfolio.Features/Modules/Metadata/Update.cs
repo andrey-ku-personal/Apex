@@ -44,14 +44,23 @@ public class UpdateHandler(
     IValidationRunner validation)
     : UpdateHandler<MetadataModel, UpdateRequest, MetadataEntity>(dbFactory, validation)
 {
-    protected override BaseQuery<MetadataEntity> GetQuery(int id)
-        => new MetadataQuery { Id = id };
+    protected override BaseQuery<MetadataEntity> GetQuery(int id) => new MetadataQuery { Id = id };
 
     protected override void MapToEntity(UpdateRequest request, MetadataEntity entity)
         => mapperFactory.GetMapper<MetadataUpdateMapper>().MapToEntity(request, entity);
 
     protected override MetadataModel MapToModel(MetadataEntity entity)
         => mapperFactory.GetMapper<MetadataMapper>().MapToModel(entity);
+
+    protected override async Task Validate(int id, UpdateRequest request, CancellationToken cancellationToken)
+    {
+        await base.Validate(id, request, cancellationToken);
+
+        await using var db = await DbFactory.CreateDbContextAsync(cancellationToken);
+
+        if (await db.Set<MetadataEntity>().AnyAsync(x => x.Name == request.Name && x.Type == request.Type && x.Id != id, cancellationToken))
+            throw new BadRequestException($"'{request.Name}' metadata already exists");
+    }
 }
 
 [Authorize]

@@ -14,10 +14,6 @@ public abstract class CreateHandler<TModel, TRequest, TEntity>(
     protected IValidationRunner Validation { get; } = validation;
     protected IDbContextFactory<EntitiesDbContext> DbFactory { get; } = dbFactory;
 
-    protected abstract TEntity MapToEntity(TRequest request);
-
-    protected abstract TModel MapToModel(TEntity entity);
-
 
     public virtual async Task<TModel> Handle(TRequest request, CancellationToken cancellationToken)
     {
@@ -26,14 +22,24 @@ public abstract class CreateHandler<TModel, TRequest, TEntity>(
         await using var db = await DbFactory.CreateDbContextAsync(cancellationToken);
         await db.BeginTransactionAsync(cancellationToken);
 
+        await BeforeMap(db, request, cancellationToken);
+
         var entity = MapToEntity(request);
         await db.Set<TEntity>().AddAsync(entity, cancellationToken);
+
 
         await db.CommitOrConflictAsync(typeof(TEntity).Name, cancellationToken);
 
         return MapToModel(entity);
     }
 
+    protected abstract TEntity MapToEntity(TRequest request);
+
+    protected abstract TModel MapToModel(TEntity entity);
+
     protected virtual Task Validate(TRequest request, CancellationToken cancellationToken)
         => Validation.ValidateAsync(request, cancellationToken);
+
+
+    protected virtual Task BeforeMap(EntitiesDbContext db, TRequest request, CancellationToken cancellationToken) => Task.CompletedTask;
 }

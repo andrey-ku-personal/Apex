@@ -42,9 +42,19 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         var model = Faker.FakeModel<CreateRequest>(type);
         model.Name = "DUPLICATE";
 
-        await Should.ThrowAsync<ConflictException>(() =>
+        await Should.ThrowAsync<BadRequestException>(() =>
             Fixture.UseServiceAsync<CreateHandler, MetadataModel>(svc =>
                 svc.Handle(model, CancellationToken.None)));
+    }
+
+    [Fact]
+    public async Task Should_Create_Same_Name_In_Different_Type()
+    {
+        await _dataService.Create(MetadataType.Currency, "SHARED_NAME");
+
+        var created = await _dataService.Create(MetadataType.Sector, "SHARED_NAME");
+
+        created.Id.ShouldBeGreaterThan(0);
     }
 
     [Theory]

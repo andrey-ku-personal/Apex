@@ -1,7 +1,6 @@
 using Apex.Portfolio.Domain.Entities.Metadata;
 using Apex.Portfolio.Domain.Enums;
 using Apex.Portfolio.Factories;
-using Apex.Portfolio.Features.Shared;
 using Apex.Portfolio.Persistance;
 using Apex.Shared.Core.Controllers;
 using Apex.Shared.Core.Exceptions;
@@ -12,10 +11,15 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NSwag.Annotations;
 using MetadataEntity = Apex.Portfolio.Domain.Abstractions.Metadata;
+using Newtonsoft.Json;
 
 namespace Apex.Portfolio.Features.Modules.Metadata;
 
-public class CreateRequest : MetadataModel;
+public class CreateRequest : MetadataModel
+{
+    [JsonIgnore]
+    public new int Priority { get; set; }
+}
 
 public class CreateRequestValidator : AbstractValidator<CreateRequest>
 {
@@ -29,7 +33,8 @@ public class CreateRequestValidator : AbstractValidator<CreateRequest>
 public class MetadataCreateMapper
 {
     public MetadataEntity MapToEntity(CreateRequest request)
-        => request.Type switch
+    {
+        MetadataEntity entity = request.Type switch
         {
             MetadataType.Currency => new Currency { Name = request.Name },
             MetadataType.PaymentFrequency => new PaymentFrequency { Name = request.Name },
@@ -38,39 +43,37 @@ public class MetadataCreateMapper
             MetadataType.Market => new Market { Name = request.Name },
             _ => throw new BadRequestException($"Metadata type '{request.Type}' is not supported.")
         };
+
+        entity.Priority = request.Priority;
+        return entity;
+    }
 }
 
 public class CreateHandler(
     IDbContextFactory<EntitiesDbContext> dbFactory,
     IMapperFactory mapperFactory,
-    IValidationRunner validation)
-    : CreateHandler<MetadataModel, CreateRequest, MetadataEntity>(dbFactory, validation)
+    IValidationRunner validation
+) : CreateHandler<MetadataModel, CreateRequest, MetadataEntity>(dbFactory, validation)
 {
-    public override async Task<MetadataModel> Handle(CreateRequest request, CancellationToken cancellationToken)
+    protected override MetadataEntity MapToEntity(CreateRequest request) => mapperFactory.GetMapper<MetadataCreateMapper>().MapToEntity(request);
+    protected override MetadataModel MapToModel(MetadataEntity entity) => mapperFactory.GetMapper<MetadataMapper>().MapToModel(entity);
+
+    protected override async Task BeforeMap(EntitiesDbContext db, CreateRequest request, CancellationToken cancellationToken)
     {
-        await Validate(request, cancellationToken);
-
-        await using var db = await DbFactory.CreateDbContextAsync(cancellationToken);
-        await db.BeginTransactionAsync(cancellationToken);
-
-        var entity = MapToEntity(request);
-
-        entity.Priority = (await db.Set<MetadataEntity>()
+        request.Priority = (await db.Set<MetadataEntity>()
             .Where(metadata => metadata.Type == request.Type)
             .MaxAsync(metadata => (int?)metadata.Priority, cancellationToken) ?? 0) + 1;
-
-        await db.Set<MetadataEntity>().AddAsync(entity, cancellationToken);
-
-        await db.CommitOrConflictAsync(typeof(MetadataEntity).Name, cancellationToken);
-
-        return MapToModel(entity);
     }
 
-    protected override MetadataEntity MapToEntity(CreateRequest request)
-        => mapperFactory.GetMapper<MetadataCreateMapper>().MapToEntity(request);
+    protected override async Task Validate(CreateRequest request, CancellationToken cancellationToken)
+    {
+        await base.Validate(request, cancellationToken);
 
-    protected override MetadataModel MapToModel(MetadataEntity entity)
-        => mapperFactory.GetMapper<MetadataMapper>().MapToModel(entity);
+        await using var db = await DbFactory.CreateDbContextAsync(cancellationToken);
+
+        if (await db.Set<MetadataEntity>().AnyAsync(x => x.Name == request.Name && x.Type == request.Type, cancellationToken))
+            throw new BadRequestException($"'{request.Name}' metadata already exists");
+    }
 }
 
 [Authorize]

@@ -57,4 +57,47 @@ public class UpdateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
             Fixture.UseServiceAsync<UpdateHandler, MetadataModel>(svc =>
                 svc.Handle(created.Id, update, CancellationToken.None)));
     }
+
+    [Fact]
+    public async Task Should_Throw_When_Rename_Duplicates_Other()
+    {
+        var first = await _dataService.Create(MetadataType.Currency);
+        var second = await _dataService.Create(MetadataType.Currency);
+
+        var update = Faker.FakeModel<UpdateRequest>(second.Type, second.Id);
+        update.Name = first.Name;
+
+        await Should.ThrowAsync<BadRequestException>(() =>
+            Fixture.UseServiceAsync<UpdateHandler, MetadataModel>(svc =>
+                svc.Handle(second.Id, update, CancellationToken.None)));
+    }
+
+    [Fact]
+    public async Task Should_Allow_Rename_To_Same_Name()
+    {
+        var created = await _dataService.Create(MetadataType.Currency);
+
+        var update = Faker.FakeModel<UpdateRequest>(created.Type, created.Id);
+        update.Name = created.Name;
+
+        var updated = await Fixture.UseServiceAsync<UpdateHandler, MetadataModel>(svc =>
+            svc.Handle(created.Id, update, CancellationToken.None));
+
+        updated.Id.ShouldBe(created.Id);
+    }
+
+    [Fact]
+    public async Task Should_Allow_Rename_To_Name_Of_Different_Type()
+    {
+        var currency = await _dataService.Create(MetadataType.Currency);
+        var sector = await _dataService.Create(MetadataType.Sector);
+
+        var update = Faker.FakeModel<UpdateRequest>(sector.Type, sector.Id);
+        update.Name = currency.Name;
+
+        var updated = await Fixture.UseServiceAsync<UpdateHandler, MetadataModel>(svc =>
+            svc.Handle(sector.Id, update, CancellationToken.None));
+
+        updated.Id.ShouldBe(sector.Id);
+    }
 }

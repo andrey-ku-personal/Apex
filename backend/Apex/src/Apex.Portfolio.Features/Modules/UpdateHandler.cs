@@ -13,6 +13,8 @@ public abstract class UpdateHandler<TModel, TRequest, TEntity>(
     where TRequest : TModel
     where TEntity : class
 {
+    protected IDbContextFactory<EntitiesDbContext> DbFactory { get; } = dbFactory;
+
     protected abstract BaseQuery<TEntity> GetQuery(int id);
 
     protected abstract void MapToEntity(TRequest request, TEntity entity);
@@ -23,7 +25,7 @@ public abstract class UpdateHandler<TModel, TRequest, TEntity>(
     {
         await Validate(id, request, cancellationToken);
 
-        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        await using var db = await DbFactory.CreateDbContextAsync(cancellationToken);
         await db.BeginTransactionAsync(cancellationToken);
 
         var entity = await db.Set<TEntity>()
@@ -38,7 +40,7 @@ public abstract class UpdateHandler<TModel, TRequest, TEntity>(
         return MapToModel(entity);
     }
 
-    private async Task Validate(int id, TRequest request, CancellationToken cancellationToken)
+    protected virtual async Task Validate(int id, TRequest request, CancellationToken cancellationToken)
     {
         if (id < 1)
             throw new ValidationException(new Dictionary<string, string[]> { ["Id"] = ["'Id' must be greater than '0'."] });

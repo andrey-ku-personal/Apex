@@ -9,7 +9,6 @@ using NSwag.Annotations;
 using BondEntity = Apex.Portfolio.Domain.Entities.Bond.Bond;
 using MetadataEntity = Apex.Portfolio.Domain.Abstractions.Metadata;
 using IssuerEntity = Apex.Portfolio.Domain.Entities.Issuer.Issuer;
-using Apex.Portfolio.Features.Modules.Metadata;
 
 namespace Apex.Portfolio.Features.Modules.Metadata;
 
