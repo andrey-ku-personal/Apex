@@ -1,0 +1,112 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.side-menu {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1rem .75rem;
+  background: linear-gradient(180deg, #122c3e 0%, #0b1e2d 100%);
+  border-right: 1px solid rgba(127, 212, 224, 0.16);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 0.75rem 1.25rem;
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, #7fd4e0 0%, #1d6a80 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    box-shadow: 0 0 16px rgba(127, 212, 224, 0.45);
+  }
+
+  .logo-title {
+    font-weight: 800;
+    font-size: 1rem;
+    color: #f6f1e5;
+  }
+
+  .logo-accent {
+    color: #7fd4e0;
+  }
+
+  .logo-sub {
+    font-size: 0.625rem;
+    margin-top: -2px;
+    color: rgba(246, 241, 229, 0.45);
+  }
+}
+
+.nav {
+  flex: 1;
+  overflow-y: auto;
+
+  .nav-label {
+    margin: 0;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: rgba(246, 241, 229, 0.42);
+    padding: 1rem 0.75rem 0.375rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+
+    border: 0;
+    border-radius: var(--radius);
+    
+    background: transparent;
+
+    color: #afc2cd;
+    font-family: inherit;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+    letter-spacing: 0.05em;
+
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: 2px;
+  }
+
+  .nav-link:hover {
+    background: rgba(127, 212, 224, 0.1);
+    color: #eaf4f6;
+  }
+
+  .nav-link.active {
+    background: #1d6a80;
+    color: #f6f1e5;
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px rgba(127, 212, 224, 0.35), 0 6px 16px rgba(0, 0, 0, 0.35);
+  }
+
+  .nav-link.active .nav-icon {
+    color: #7fd4e0;
+  }
+
+  .nav-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.nav::-webkit-scrollbar-thumb { background: rgba(127, 212, 224, 0.22); }
+.nav::-webkit-scrollbar-thumb:hover { background: rgba(127, 212, 224, 0.4); }

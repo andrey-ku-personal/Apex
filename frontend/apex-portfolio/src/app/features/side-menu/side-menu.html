@@ -1,0 +1,21 @@
+<aside class="side-menu">
+  <div class="logo">
+    <div class="logo-icon"><span class="material-symbols-outlined">hexagon</span></div>
+    <div>
+      <div class="logo-title">Apex<span class="logo-accent">.Portfolio</span></div>
+      <div class="logo-sub">Intelligence Hub</div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    @for (section of sections; track section[0]) {
+      <p class="nav-label">{{ section[0] }}</p>
+      @for (item of section[1]; track item.route) {
+        <a class="nav-link" [routerLink]="item.route" routerLinkActive="active">
+          <span class="material-symbols-outlined nav-icon">{{ item.icon }}</span>
+          {{ item.label }}
+        </a>
+      }
+    }
+  </nav>
+</aside>

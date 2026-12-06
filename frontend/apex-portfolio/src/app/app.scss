@@ -1,8 +1,20 @@
-:root {
-  --apex-water: #2F7FA3;
-  --apex-fire:  #DC5E2A;
-  --apex-earth: #6B7F3E;
+:host {
+  display: block;
+  height: 100%;
 }
-.theme-water { --tui-accent: var(--apex-water); }
-.theme-fire  { --tui-accent: var(--apex-fire); }
-.theme-earth { --tui-accent: var(--apex-earth); }
+
+.app-wrapper {
+  display: flex;
+  height: 100%;
+}
+
+.app-sidebar {
+  width: 20rem;
+  flex-shrink: 0;
+}
+
+.app-main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}

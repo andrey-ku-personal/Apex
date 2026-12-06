@@ -1,3 +1,11 @@
 <tui-root>
-  <router-outlet />
+  <div class="app-wrapper">
+    <aside class="app-sidebar">
+      <app-side-menu />
+    </aside>
+    <main class="app-main">
+      <app-header-main-page />
+      <router-outlet />
+    </main>
+  </div>
 </tui-root>

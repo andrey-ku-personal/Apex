@@ -1,0 +1,21 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+
+type MenuConfig = Record<string, MenuItem[]>;
+
+@Component({
+  selector: 'app-side-menu',
+  imports: [RouterLink, RouterLinkActive],
+  templateUrl: './side-menu.html',
+  styleUrl: './side-menu.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class SideMenu {
+  protected readonly menuConfig: MenuConfig = {
+    'Справочники': [
+      { label: 'Метаданные', route: '/metadata', icon: 'storage' },
+    ],
+  };
+
+  protected readonly sections = Object.entries(this.menuConfig);
+}
