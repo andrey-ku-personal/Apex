@@ -86,6 +86,11 @@ public class UpdateHandler(
             throw new ValidationException(errors);
 
         await validation.ValidateAsync(request, cancellationToken);
+
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+
+        if (await db.Set<IssuerEntity>().AnyAsync(x => x.UserId == query.UserId && x.Name == request.Name && x.Id != query.Id, cancellationToken))
+            throw new BadRequestException($"'{request.Name}' issuer already exists");
     }
 }
 

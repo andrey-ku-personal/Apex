@@ -1,15 +1,16 @@
-using System.Security.Claims;
 using Apex.Portfolio.Factories;
 using Apex.Portfolio.Features.Modules.Metadata;
 using Apex.Portfolio.Persistance;
 using Apex.Shared.Core.Controllers;
+using Apex.Shared.Core.Exceptions;
 using Apex.Shared.Core.Services;
 using FluentValidation;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using NSwag.Annotations;
 using Riok.Mapperly.Abstractions;
+using System.Security.Claims;
 using IssuerEntity = Apex.Portfolio.Domain.Entities.Issuer.Issuer;
 using ValidationException = Apex.Shared.Core.Exceptions.ValidationException;
 
@@ -70,6 +71,11 @@ public class CreateHandler(
             throw new ValidationException(new Dictionary<string, string[]> { ["UserId"] = ["'UserId' must not be empty."] });
 
         await Validation.ValidateAsync(request, cancellationToken);
+
+        await using var db = await DbFactory.CreateDbContextAsync(cancellationToken);
+
+        if (await db.Set<IssuerEntity>().AnyAsync(x => x.UserId == request.UserId && x.Name == request.Name, cancellationToken))
+            throw new BadRequestException($"'{request.Name}' issuer already exists");
     }
 }
 

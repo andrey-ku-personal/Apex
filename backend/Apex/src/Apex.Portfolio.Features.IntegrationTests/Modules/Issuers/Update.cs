@@ -66,4 +66,50 @@ public class UpdateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
             Fixture.UseServiceAsync<UpdateHandler, IssuerModel>(svc =>
                 svc.Handle(new IssuerQuery { Id = created.Id, UserId = SeedFixture.FakeUserId() }, update, CancellationToken.None)));
     }
+
+    [Fact]
+    public async Task Should_Throw_When_Rename_Duplicates_Other()
+    {
+        var first = await Fixture.CreateIssuer();
+        var second = await Fixture.CreateIssuer(first.UserId);
+
+        var update = Faker.FakeModel<UpdateRequest>(second.Sector!);
+        update.UserId = second.UserId;
+        update.Name = first.Name;
+
+        await Should.ThrowAsync<BadRequestException>(() =>
+            Fixture.UseServiceAsync<UpdateHandler, IssuerModel>(svc =>
+                svc.Handle(new IssuerQuery { Id = second.Id, UserId = second.UserId }, update, CancellationToken.None)));
+    }
+
+    [Fact]
+    public async Task Should_Allow_Rename_To_Same_Name()
+    {
+        var created = await Fixture.CreateIssuer();
+
+        var update = Faker.FakeModel<UpdateRequest>(created.Sector!);
+        update.UserId = created.UserId;
+        update.Name = created.Name;
+
+        var updated = await Fixture.UseServiceAsync<UpdateHandler, IssuerModel>(svc =>
+            svc.Handle(new IssuerQuery { Id = created.Id, UserId = created.UserId }, update, CancellationToken.None));
+
+        updated.Id.ShouldBe(created.Id);
+    }
+
+    [Fact]
+    public async Task Should_Allow_Rename_To_Foreign_User_Name()
+    {
+        var first = await Fixture.CreateIssuer();
+        var second = await Fixture.CreateIssuer();
+
+        var update = Faker.FakeModel<UpdateRequest>(second.Sector!);
+        update.UserId = second.UserId;
+        update.Name = first.Name;
+
+        var updated = await Fixture.UseServiceAsync<UpdateHandler, IssuerModel>(svc =>
+            svc.Handle(new IssuerQuery { Id = second.Id, UserId = second.UserId }, update, CancellationToken.None));
+
+        updated.Id.ShouldBe(second.Id);
+    }
 }
