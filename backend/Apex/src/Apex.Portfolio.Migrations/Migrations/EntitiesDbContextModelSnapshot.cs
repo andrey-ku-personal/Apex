@@ -87,6 +87,10 @@ namespace Apex.Portfolio.Migrations.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_metadata_type_name");
 
+                    b.HasIndex("Type", "Priority")
+                        .IsUnique()
+                        .HasDatabaseName("ix_metadata_type_priority");
+
                     b.ToTable("metadata", (string)null);
 
                     b.HasDiscriminator<byte>("Type");
