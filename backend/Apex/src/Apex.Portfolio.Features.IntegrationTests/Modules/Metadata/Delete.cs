@@ -80,5 +80,5 @@ public class DeleteTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 
     private Task Delete(int id) =>
         Fixture.ExecuteScopeAsync(async sp => await sp.GetRequiredService<DeleteHandler>()
-            .Handle(id, CancellationToken.None));
+            .Handle(new MetadataQuery { Id = id }, CancellationToken.None));
 }

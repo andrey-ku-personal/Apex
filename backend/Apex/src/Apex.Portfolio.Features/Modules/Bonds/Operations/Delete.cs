@@ -2,7 +2,6 @@ using System.Security.Claims;
 using Apex.Portfolio.Persistance;
 using Apex.Shared.Core.Controllers;
 using Apex.Shared.Core.Exceptions;
-using Apex.Shared.Core.Pagination.Expressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -13,25 +12,9 @@ using ValidationException = Apex.Shared.Core.Exceptions.ValidationException;
 namespace Apex.Portfolio.Features.Modules.Bonds.Operations;
 
 public class DeleteHandler(IDbContextFactory<EntitiesDbContext> dbFactory)
+    : DeleteHandler<BondOperationEntity, BondOperationQuery>(dbFactory)
 {
-    public async Task Handle(BondOperationQuery query, CancellationToken cancellationToken)
-    {
-        Validate(query);
-
-        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        await db.BeginTransactionAsync(cancellationToken);
-
-        var entity = await db.Set<BondOperationEntity>()
-            .ByQuery(query)
-            .FirstOrDefaultAsync(cancellationToken)
-            ?? throw new NotFoundException($"BondOperation was not found {query.Id}");
-
-        db.Set<BondOperationEntity>().Remove(entity);
-
-        await db.CommitTransactionAsync(cancellationToken);
-    }
-
-    private static void Validate(BondOperationQuery query)
+    protected override Task Validate(EntitiesDbContext db, BondOperationQuery query, CancellationToken cancellationToken)
     {
         var errors = new Dictionary<string, string[]>();
 
@@ -43,6 +26,8 @@ public class DeleteHandler(IDbContextFactory<EntitiesDbContext> dbFactory)
 
         if (errors.Count > 0)
             throw new ValidationException(errors);
+
+        return Task.CompletedTask;
     }
 }
 

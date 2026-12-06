@@ -2,7 +2,6 @@ using System.Security.Claims;
 using Apex.Portfolio.Persistance;
 using Apex.Shared.Core.Controllers;
 using Apex.Shared.Core.Exceptions;
-using Apex.Shared.Core.Pagination.Expressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -14,26 +13,9 @@ using ValidationException = Apex.Shared.Core.Exceptions.ValidationException;
 namespace Apex.Portfolio.Features.Modules.Issuers;
 
 public class DeleteHandler(IDbContextFactory<EntitiesDbContext> dbFactory)
+    : DeleteHandler<IssuerEntity, IssuerQuery>(dbFactory)
 {
-    public async Task Handle(IssuerQuery query, CancellationToken cancellationToken)
-    {
-        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-
-        await Validate(db, query, cancellationToken);
-
-        await db.BeginTransactionAsync(cancellationToken);
-
-        var entity = await db.Set<IssuerEntity>()
-            .ByQuery(query)
-            .FirstOrDefaultAsync(cancellationToken)
-            ?? throw new NotFoundException($"Issuer was not found {query.Id}");
-
-        db.Set<IssuerEntity>().Remove(entity);
-
-        await db.CommitTransactionAsync(cancellationToken);
-    }
-
-    private static async Task Validate(EntitiesDbContext db, IssuerQuery query, CancellationToken cancellationToken)
+    protected override async Task Validate(EntitiesDbContext db, IssuerQuery query, CancellationToken cancellationToken)
     {
         var errors = new Dictionary<string, string[]>();
 

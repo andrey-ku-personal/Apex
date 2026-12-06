@@ -22,4 +22,17 @@ public static class EntitiesDbExtensions
             throw new BadRequestException($"{entityName} references non-existing data");
         }
     }
+
+    public static async Task CommitOrReferenceConflictAsync(
+        this EntitiesDbContext db, string entityName, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await db.CommitTransactionAsync(cancellationToken);
+        }
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation })
+        {
+            throw new ConflictException($"{entityName} is still referenced");
+        }
+    }
 }

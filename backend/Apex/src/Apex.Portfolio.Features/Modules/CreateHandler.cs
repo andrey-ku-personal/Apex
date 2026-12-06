@@ -27,7 +27,6 @@ public abstract class CreateHandler<TModel, TRequest, TEntity>(
         var entity = MapToEntity(request);
         await db.Set<TEntity>().AddAsync(entity, cancellationToken);
 
-
         await db.CommitOrConflictAsync(typeof(TEntity).Name, cancellationToken);
 
         return MapToModel(entity);
