@@ -62,7 +62,7 @@ public class UpdateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         var update = Faker.FakeModel<UpdateRequest>(created.CurrencyId, created.PaymentFrequencyId, new IssuerModel { Id = int.MaxValue });
         update.UserId = created.UserId;
 
-        await Should.ThrowAsync<Microsoft.EntityFrameworkCore.DbUpdateException>(() =>
+        await Should.ThrowAsync<BadRequestException>(() =>
             Fixture.UseServiceAsync<UpdateHandler, BondModel>(svc => svc.Handle(new BondQuery { Ticker = created.Ticker, UserId = created.UserId }, update, CancellationToken.None)));
     }
 }

@@ -1,7 +1,7 @@
 using Apex.Portfolio.Domain.Enums;
 using Apex.Portfolio.Features.Modules.Bonds.Issuance;
 using IssuerModel = Apex.Portfolio.Features.Modules.Issuers.IssuerModel;
-using Microsoft.EntityFrameworkCore;
+using Apex.Shared.Core.Exceptions;
 using Shouldly;
 namespace Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Issuance;
 
@@ -32,7 +32,7 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         var model = Faker.FakeModel<CreateRequest>(int.MaxValue, frequencyId, issuer);
         model.UserId = userId;
 
-        await Should.ThrowAsync<DbUpdateException>(() =>
+        await Should.ThrowAsync<BadRequestException>(() =>
             Fixture.UseServiceAsync<CreateHandler, BondModel>(svc => svc.Handle(model, CancellationToken.None)));
     }
 
@@ -46,7 +46,7 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         var model = Faker.FakeModel<CreateRequest>(currencyId, int.MaxValue, issuer);
         model.UserId = userId;
 
-        await Should.ThrowAsync<DbUpdateException>(() =>
+        await Should.ThrowAsync<BadRequestException>(() =>
             Fixture.UseServiceAsync<CreateHandler, BondModel>(svc => svc.Handle(model, CancellationToken.None)));
     }
 
@@ -59,7 +59,7 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         var model = Faker.FakeModel<CreateRequest>(currencyId, frequencyId, new IssuerModel { Id = int.MaxValue });
         model.UserId = SeedFixture.FakeUserId();
 
-        await Should.ThrowAsync<DbUpdateException>(() =>
+        await Should.ThrowAsync<BadRequestException>(() =>
             Fixture.UseServiceAsync<CreateHandler, BondModel>(svc => svc.Handle(model, CancellationToken.None)));
     }
 }

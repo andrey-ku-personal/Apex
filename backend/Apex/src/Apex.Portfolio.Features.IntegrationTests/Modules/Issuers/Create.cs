@@ -75,6 +75,17 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     }
 
     [Fact]
+    public async Task Should_Throw_When_Sector_Missing()
+    {
+        var model = Faker.FakeModel<CreateRequest>(new MetadataFeatures.MetadataModel { Id = int.MaxValue });
+        model.UserId = SeedFixture.FakeUserId();
+
+        await Should.ThrowAsync<BadRequestException>(() =>
+            Fixture.UseServiceAsync<CreateHandler, IssuerModel>(svc =>
+                svc.Handle(model, CancellationToken.None)));
+    }
+
+    [Fact]
     public async Task Should_Allow_Same_Name_For_Different_Users()
     {
         var sectorId = await Fixture.CreateAttribute(MetadataType.Sector);

@@ -1,3 +1,4 @@
+using Apex.Portfolio.Features.Shared;
 using Apex.Portfolio.Persistance;
 using Apex.Shared.Core.Exceptions;
 using Apex.Shared.Core.Pagination;
@@ -35,7 +36,7 @@ public abstract class UpdateHandler<TModel, TRequest, TEntity>(
 
         MapToEntity(request, entity);
 
-        await db.CommitTransactionAsync(cancellationToken);
+        await db.CommitOrConflictAsync(typeof(TEntity).Name, cancellationToken);
 
         return MapToModel(entity);
     }

@@ -1,6 +1,6 @@
 using Apex.Portfolio.Domain.Enums;
 using Apex.Portfolio.Features.Modules.Bonds.Operations;
-using Microsoft.EntityFrameworkCore;
+using Apex.Shared.Core.Exceptions;
 using Shouldly;
 
 namespace Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Operations;
@@ -61,9 +61,21 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 
         var model = Faker.FakeOperation<CreateRequest>("MISSING_TICKER", userId, OperationType.Buy);
 
-        await Should.ThrowAsync<DbUpdateException>(() =>
+        await Should.ThrowAsync<BadRequestException>(() =>
             Fixture.UseServiceAsync<CreateHandler, BondOperationModel>(svc =>
                 svc.Handle(model, CancellationToken.None)));
+    }
+
+    [Fact]
+    public async Task Should_Allow_Operation_On_Foreign_User_Bond()
+    {
+        var created = await Fixture.CreateBond();
+        var userId = SeedFixture.FakeUserId();
+
+        var operation = await Fixture.CreateOperation(created.Ticker, userId, OperationType.Buy, 10);
+
+        operation.Id.ShouldBeGreaterThan(0);
+        operation.BondTicker.ShouldBe(created.Ticker);
     }
 
 }

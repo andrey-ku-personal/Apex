@@ -38,5 +38,8 @@ public class MetadataConfiguration : IEntityTypeConfiguration<Domain.Abstraction
 
         builder.HasIndex(p => new { p.Type, p.Name })
             .IsUnique();
+
+        builder.HasIndex(p => new { p.Type, p.Priority })
+            .IsUnique();
     }
 }

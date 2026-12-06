@@ -7,8 +7,7 @@ namespace Apex.Portfolio.Features.Shared;
 
 public static class EntitiesDbExtensions
 {
-    public static async Task CommitOrConflictAsync(
-        this EntitiesDbContext db, string entityName, CancellationToken cancellationToken)
+    public static async Task CommitOrConflictAsync(this EntitiesDbContext db, string entityName, CancellationToken cancellationToken)
     {
         try
         {
@@ -17,6 +16,10 @@ public static class EntitiesDbExtensions
         catch (DbUpdateException exception) when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
             throw new ConflictException($"{entityName} already exists");
+        }
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation })
+        {
+            throw new BadRequestException($"{entityName} references non-existing data");
         }
     }
 }

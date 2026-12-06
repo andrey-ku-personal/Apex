@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Apex.Portfolio.Factories;
 using Apex.Portfolio.Features.Modules.Metadata;
+using Apex.Portfolio.Features.Shared;
 using Apex.Portfolio.Persistance;
 using Apex.Shared.Core.Controllers;
 using Apex.Shared.Core.Exceptions;
@@ -67,7 +68,7 @@ public class UpdateHandler(
 
         mapperFactory.GetMapper<IssuerUpdateMapper>().MapToEntity(request, entity);
 
-        await db.CommitTransactionAsync(cancellationToken);
+        await db.CommitOrConflictAsync(typeof(IssuerEntity).Name, cancellationToken);
 
         return await getHandler.Handle(query, cancellationToken);
     }

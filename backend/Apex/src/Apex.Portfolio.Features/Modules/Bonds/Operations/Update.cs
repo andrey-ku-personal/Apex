@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Apex.Portfolio.Factories;
+using Apex.Portfolio.Features.Shared;
 using Apex.Portfolio.Persistance;
 using Apex.Shared.Core.Controllers;
 using Apex.Shared.Core.Exceptions;
@@ -65,7 +66,7 @@ public class UpdateHandler(
 
         mapperFactory.GetMapper<BondOperationUpdateMapper>().MapToEntity(request, entity);
 
-        await db.CommitTransactionAsync(cancellationToken);
+        await db.CommitOrConflictAsync(typeof(BondOperationEntity).Name, cancellationToken);
 
         return mapperFactory.GetMapper<BondOperationMapper>().MapToModel(entity);
     }

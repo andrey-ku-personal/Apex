@@ -36,7 +36,7 @@ public class GetListFilterValidator : AbstractValidator<GetListFilter>
         RuleFor(x => x.UserId).NotNull().NotEmpty().MaximumLength(64);
         RuleFor(x => x.BondTicker).MaximumLength(64).When(x => !string.IsNullOrWhiteSpace(x.BondTicker));
         RuleFor(x => x.Type).IsInEnum().When(x => x.Type.HasValue);
-        RuleFor(x => x.DateTo).GreaterThan(x => x.DateFrom!.Value).When(x => x.DateFrom.HasValue && x.DateTo.HasValue);
+        RuleFor(x => x.DateTo).GreaterThanOrEqualTo(x => x.DateFrom!.Value).When(x => x.DateFrom.HasValue && x.DateTo.HasValue);
         RuleFor(x => x.PageNumber).GreaterThanOrEqualTo(0);
         RuleFor(x => x.PageSize);
     }
@@ -95,7 +95,7 @@ public class GetListController(GetListHandler handler) : SharedController
     [OpenApiOperation(
         operationId: "BondOperation.Get/List",
         summary: "Get List BondOperations",
-        description: "Get paginated history of own operations, filterable by bond, type and date range")]
+        description: "Get paginated history of own operations, filterable by bond, type and date range (DateFrom and DateTo are inclusive)")]
     [OpenApiTags("BondOperation")]
     public async Task<PageDataResponse<BondOperationListModel>> GetList([FromBody] GetListFilter filter, CancellationToken cancellationToken = default)
     {
@@ -132,7 +132,7 @@ public class BondOperationListQuery : BaseSortQuery<BondOperationEntity>
         if (Data.DateTo is not null)
         {
             var to = Data.DateTo.Value.ToSpecifiedDateTime();
-            filter = filter.And(operation => operation.Date < to);
+            filter = filter.And(operation => operation.Date <= to);
         }
 
         return filter;
