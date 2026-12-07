@@ -3,7 +3,9 @@ using Apex.Portfolio.Features.Security;
 using Apex.Portfolio.Persistance;
 using Apex.Shared.Core.Extensions;
 using Apex.Shared.Core.Middleware;
+using Apex.Shared.Core.Services;
 using Apex.Shared.Core.Shared;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using NLog;
@@ -46,11 +48,22 @@ static void RegisterServices(WebApplicationBuilder builder)
     builder.Services.AddFeaturesDependencies(builder.Configuration);
     builder.Services.AddSharedCors();
     builder.Services.AddSharedSwagger("Apex.Portfolio API", "Apex.Portfolio API - bonds and bond operations");
-    AuthServiceSetup(builder);
+#if DEBUG
+    SetupDevAuth(builder);
+#else
+    SetupAuth(builder);
+#endif
     builder.Services.AddHealthChecks();
 }
 
-static void AuthServiceSetup(WebApplicationBuilder builder)
+static void SetupDevAuth(WebApplicationBuilder builder)
+{
+    builder.Services
+        .AddAuthentication(DevAuthService.SchemeName)
+        .AddScheme<AuthenticationSchemeOptions, DevAuthService>(DevAuthService.SchemeName, _ => { });
+}
+
+static void SetupAuth(WebApplicationBuilder builder)
 {
     var publicKey = builder.Configuration["Authentication:PublicKey"];
     ArgumentException.ThrowIfNullOrWhiteSpace(publicKey);

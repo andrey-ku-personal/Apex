@@ -14,10 +14,10 @@ public sealed class AuthService(
     SignInManager<User> signIn,
     UsersDbContext db,
     ITokenService tokens,
-    IOptions<AuthOptions> options,
+    IOptionsMonitor<AuthOptions> options,
     RegisterModelMapper registerModelMapper) : IAuthService
 {
-    private readonly AuthOptions _options = options.Value;
+    private readonly AuthOptions _options = options.CurrentValue;
 
     public async Task<TokenModel> Register(RegisterModel model, CancellationToken cancellationToken = default)
     {
