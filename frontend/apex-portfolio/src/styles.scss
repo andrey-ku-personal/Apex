@@ -27,6 +27,10 @@
   --radius: 8px;
   --radius-sm: 6px;
   --radius-lg: 12px;
+
+  --tui-background-accent-1: var(--indigo);
+  --tui-background-accent-1-hover: var(--indigo-600);
+  --tui-background-accent-1-pressed: var(--indigo-700);
 }
 
 * {

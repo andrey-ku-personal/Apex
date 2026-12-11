@@ -38,6 +38,7 @@ public class MetadataListModel
     public int Id { get; set; }
     public MetadataType Type { get; set; }
     public string Name { get; set; } = default!;
+    public int Priority { get; set; }
 }
 
 [Mapper(EnumMappingStrategy = EnumMappingStrategy.ByName, EnumMappingIgnoreCase = true)]

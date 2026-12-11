@@ -1,0 +1,10 @@
+:host {
+  display: block;
+}
+
+.form-error {
+  min-height: 1rem;
+  padding-top: 0.25rem;
+  font-size: 0.6875rem;
+  color: var(--red);
+}

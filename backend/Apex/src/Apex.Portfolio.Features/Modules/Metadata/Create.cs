@@ -18,7 +18,7 @@ namespace Apex.Portfolio.Features.Modules.Metadata;
 public class CreateRequest : MetadataModel
 {
     [JsonIgnore]
-    public new int Priority { get; set; }
+    public int Priority { get; set; }
 }
 
 public class CreateRequestValidator : AbstractValidator<CreateRequest>

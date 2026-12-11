@@ -1,6 +1,26 @@
-<div class="page-wrapper">
-  <app-title-page
-    title="Метаданные инструментов"
-    description="Справочники валют, частот выплат, секторов, рейтингов и рынков"
-  />
-</div>
+  <div class="page-wrapper">
+    <app-title-page
+      title="Метаданные инструментов"
+      description="Справочные данные для облигаций, акций и депозитов"
+    />
+
+    <div class="filter-card">
+      <button
+        tuiButton
+        appearance="primary"
+        size="s"
+        [iconStart]="'@tui.plus'"
+        (click)="openCreate()"
+      >
+        Добавить
+      </button>
+      <tui-textfield tuiTextfieldSize="s" [iconStart]="'@tui.search'">
+        <input
+          tuiInput
+          type="text"
+          placeholder="Поиск по названию…"
+          maxlength="128"
+        />
+      </tui-textfield>
+    </div>
+  </div>

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { MenuItem } from './models/menu-item.model';
 
 type MenuConfig = Record<string, MenuItem[]>;
 

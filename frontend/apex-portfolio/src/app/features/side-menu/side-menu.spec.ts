@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SideMenu } from './side-menu/side-menu';
+import { SideMenu } from './side-menu';
 
 describe('SideMenu', () => {
   let component: SideMenu;

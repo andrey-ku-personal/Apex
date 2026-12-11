@@ -2,6 +2,7 @@ using Apex.Portfolio.Domain.Enums;
 using Apex.Portfolio.Features.IntegrationTests.Modules.Metadata.Services;
 using Apex.Portfolio.Features.Modules.Metadata;
 using Apex.Shared.Core.Exceptions;
+using Apex.Shared.Models.Pagination;
 using Shouldly;
 
 namespace Apex.Portfolio.Features.IntegrationTests.Modules.Metadata;
@@ -65,11 +66,16 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [InlineData(MetadataType.Market)]
     public async Task Should_Assign_Last_Priority(MetadataType type)
     {
-        var seeded = await _dataService.SeedData(3, type);
+        await _dataService.SeedData(3, type);
 
         var created = await _dataService.Create(type);
 
-        created.Priority.ShouldBe(seeded.Max(metadata => metadata.Priority) + 1);
+        var page = await Fixture.UseServiceAsync<GetListHandler, PageDataResponse<MetadataListModel>>(svc =>
+            svc.Handle(new GetListFilter { Type = type, PageSize = 0 }, CancellationToken.None));
+
+        var row = page.Data.Single(metadata => metadata.Id == created.Id);
+
+        row.Priority.ShouldBe(page.Data.Where(metadata => metadata.Id != created.Id).Max(metadata => metadata.Priority) + 1);
     }
 
     [Fact]
@@ -80,13 +86,17 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 
         var created = await _dataService.Create(MetadataType.Sector);
 
-        created.Priority.ShouldBe(sector.Priority + 1);
+        var page = await Fixture.UseServiceAsync<GetListHandler, PageDataResponse<MetadataListModel>>(svc =>
+            svc.Handle(new GetListFilter { Type = MetadataType.Sector, PageSize = 0 }, CancellationToken.None));
+
+        page.Data.Single(metadata => metadata.Id == created.Id).Priority
+            .ShouldBe(page.Data.Single(metadata => metadata.Id == sector.Id).Priority + 1);
     }
 
     [Fact]
     public async Task Should_Ignore_Request_Priority()
     {
-        var seeded = await _dataService.Create(MetadataType.Currency);
+        await _dataService.Create(MetadataType.Currency);
 
         var model = Faker.FakeModel<CreateRequest>(MetadataType.Currency);
         model.Priority = int.MaxValue;
@@ -94,6 +104,11 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         var created = await Fixture.UseServiceAsync<CreateHandler, MetadataModel>(svc =>
             svc.Handle(model, CancellationToken.None));
 
-        created.Priority.ShouldBe(seeded.Priority + 1);
+        var page = await Fixture.UseServiceAsync<GetListHandler, PageDataResponse<MetadataListModel>>(svc =>
+            svc.Handle(new GetListFilter { Type = MetadataType.Currency, PageSize = 0 }, CancellationToken.None));
+
+        var row = page.Data.Single(metadata => metadata.Id == created.Id);
+
+        row.Priority.ShouldBe(page.Data.Where(metadata => metadata.Id != created.Id).Max(metadata => metadata.Priority) + 1);
     }
 }

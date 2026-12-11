@@ -1,0 +1,16 @@
+<label class="field-label">
+  {{ label() }}
+  @if (required()) {
+    <span class="required-mark" [class.required-mark-invalid]="invalid">*</span>
+  }
+</label>
+<tui-textfield tuiTextfieldSize="m" [invalid]="invalid">
+  <input
+    tuiInput
+    type="text"
+    [formControl]="control"
+    [placeholder]="placeholder()"
+    [attr.maxlength]="maxlength()"
+  />
+</tui-textfield>
+<app-form-error />

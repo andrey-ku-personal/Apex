@@ -1,0 +1,30 @@
+<label class="field-label">
+  {{ label() }}
+  @if (required()) {
+    <span class="required-mark" [class.required-mark-invalid]="invalid">*</span>
+  }
+</label>
+<tui-textfield
+  tuiTextfieldSize="m"
+  [tuiTextfieldCleaner]="false"
+  [invalid]="invalid"
+  [stringify]="stringify()"
+>
+  <input
+    tuiInput
+    tuiSelect
+    type="text"
+    [formControl]="control"
+    [placeholder]="placeholder()"
+  />
+  <tui-icon icon="@tui.chevron-down" />
+  <ng-template tuiDropdown>
+    <tui-data-list>
+      @for (option of options(); track option.value) {
+        <button tuiOption type="button" [value]="option.value">{{ option.label }}</button>
+      }
+    </tui-data-list>
+  </ng-template>
+</tui-textfield>
+
+<app-form-error />

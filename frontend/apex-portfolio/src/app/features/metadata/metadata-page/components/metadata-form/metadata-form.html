@@ -1,0 +1,49 @@
+<div class="form">
+  <header class="form-header">
+    <h2>Новая запись</h2>
+    <p>Справочник</p>
+  </header>
+
+  <form id="metadata-form" [formGroup]="form" (ngSubmit)="submit()">
+    <app-form-select
+      formControlName="type"
+      label="Тип"
+      placeholder="Выберите тип"
+      [options]="typeOptions"
+      [required]="true"
+    />
+
+    <app-form-text
+      formControlName="name"
+      label="Название"
+      placeholder="Введите название"
+      [maxlength]="128"
+      [required]="true"
+    />
+  </form>
+
+  <div class="form-actions">
+    <button
+      type="button"
+      tuiButton
+      appearance="outline-destructive"
+      size="s"
+      [disabled]="submitting()"
+      (click)="cancel()"
+    >
+      Отмена
+    </button>
+    <button
+      type="submit"
+      form="metadata-form"
+      tuiButton
+      appearance="primary"
+      size="s"
+      [loading]="submitting()"
+      [iconStart]="'@tui.check'"
+      [disabled]="form.invalid || submitting()"
+    >
+      Добавить
+    </button>
+  </div>
+</div>

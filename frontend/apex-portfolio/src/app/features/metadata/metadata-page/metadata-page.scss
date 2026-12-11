@@ -1,5 +1,30 @@
+:root {
+  --tui-background-accent-1: var(--indigo);
+  --tui-background-accent-1-hover: var(--indigo-600);
+  --tui-background-accent-1-pressed: var(--indigo-700);
+}
+
 .page-wrapper {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  padding: 1rem;
+
+  .filter-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem;
+
+    tui-textfield {
+      flex: 1;
+      width: 100%;
+    }
+  }
 }
