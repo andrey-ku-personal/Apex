@@ -1,12 +1,13 @@
-﻿using FluentValidation;
+﻿using Apex.Shared.Core.Exceptions.Extensions;
+using Apex.Shared.Core.Extensions;
+using Apex.Shared.Core.Services;
+using FluentValidation;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.OpenApi;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Serialization;
-using Apex.Shared.Core.Services;
-using Apex.Shared.Core.Exceptions.Extensions;
-using Apex.Shared.Core.Extensions;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using static Apex.Shared.Core.Helpers.SerializationHelper;
 
 namespace Apex.Shared.Core.Shared;
 
@@ -25,13 +26,17 @@ public static class InjectionExtension
         {
             options.Filters.Add<ExceptionHandlerAttribute>();
         })
-        .AddNewtonsoftJson(options =>
+        .AddJsonOptions(options =>
         {
-            options.SerializerSettings.Converters.Add(new Newtonsoft.Json.Converters.StringEnumConverter(new DefaultNamingStrategy()));
-            options.SerializerSettings.ContractResolver = new DefaultContractResolver { NamingStrategy = new CamelCaseNamingStrategy { ProcessDictionaryKeys = false, OverrideSpecifiedNames = true } };
-            options.SerializerSettings.NullValueHandling = NullValueHandling.Ignore;
-            options.SerializerSettings.DateTimeZoneHandling = DateTimeZoneHandling.Utc;
-            options.SerializerSettings.Formatting = Formatting.Indented;
+            JsonSerializerOptions serializer = options.JsonSerializerOptions;
+
+            serializer.Converters.Add(new JsonStringEnumConverter());
+            serializer.Converters.Add(new UtcDateTimeConverter());
+            serializer.Converters.Add(new UtcDateTimeOffsetConverter());
+            serializer.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+            serializer.DictionaryKeyPolicy = null;
+            serializer.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
+            serializer.WriteIndented = true;
         });
     }
 
@@ -87,8 +92,6 @@ public static class InjectionExtension
                 });
 
         });
-
-        services.AddSwaggerGenNewtonsoftSupport();
     }
 
     public static void UseSharedCors(this WebApplication app)

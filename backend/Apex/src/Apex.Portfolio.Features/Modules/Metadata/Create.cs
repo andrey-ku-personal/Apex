@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NSwag.Annotations;
 using MetadataEntity = Apex.Portfolio.Domain.Abstractions.Metadata;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace Apex.Portfolio.Features.Modules.Metadata;
 
