@@ -12,8 +12,16 @@ import { MetadataReorderRequest } from '../interfaces/metadata-reorder-request.i
 export class MetadataApiService {
   private readonly http = inject(HttpClient);
 
+  public get(id: number): Observable<MetadataModel> {
+    return this.http.get<MetadataModel>(`metadata/get/${id}`);
+  }
+
   public create(request: MetadataCreateRequest): Observable<MetadataModel> {
     return this.http.post<MetadataModel>('metadata/create', request);
+  }
+
+  public update(id: number, request: MetadataModel): Observable<MetadataModel> {
+    return this.http.put<MetadataModel>(`metadata/update/${id}`, request);
   }
 
   public getList(filter: MetadataListFilter): Observable<PaginatedResult<MetadataListModel>> {

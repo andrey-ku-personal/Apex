@@ -5,6 +5,7 @@ import { PolymorpheusComponent } from '@taiga-ui/polymorpheus';
 import { TuiButton, TuiDialogService } from '@taiga-ui/core';
 import { FilterSearch } from '../../../shared/components/filter/filter-search/filter-search';
 import { FilterSelect } from '../../../shared/components/filter/filter-select/filter-select';
+import { editDialogInjector } from '../../../shared/components/form/edit-id';
 import { MetadataForm } from './components/metadata-form/metadata-form';
 import { MetadataListTable } from './components/metadata-list-table/metadata-list-table';
 import { MetadataListModel } from './components/metadata-list-table/models/metadata-list.models';
@@ -41,6 +42,14 @@ export class MetadataPage implements OnInit {
   protected openCreate(): void {
     this.dialogs
       .open(new PolymorpheusComponent(MetadataForm, this.injector), {
+        size: 'm'
+      })
+      .subscribe(() => this.load());
+  }
+
+  protected onEdit(row: MetadataListModel): void {
+    this.dialogs
+      .open(new PolymorpheusComponent(MetadataForm, editDialogInjector(row.id, this.injector)), {
         size: 'm'
       })
       .subscribe(() => this.load());

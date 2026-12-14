@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import { MetadataListModel } from './models/metadata-list.models';
 import { TuiIcon, TuiLoader } from '@taiga-ui/core';
@@ -17,6 +17,8 @@ export class MetadataListTable {
   public readonly editRow = output<MetadataListModel>();
   public readonly deleteRow = output<MetadataListModel>();
   public readonly rowsReorder = output<MetadataListModel[]>();
+
+  protected readonly singleType = computed(() => new Set(this.rows().map((row) => row.type)).size <= 1);
 
   private readonly typeLabels = new Map(
     METADATA_TYPE_OPTIONS.map((option) => [option.value as MetadataType, option.label]),

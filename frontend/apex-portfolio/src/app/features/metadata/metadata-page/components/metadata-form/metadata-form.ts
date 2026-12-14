@@ -1,11 +1,13 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
-import { TuiButton } from '@taiga-ui/core';
+import { TuiButton, TuiLoader } from '@taiga-ui/core';
 import type { TuiDialogContext } from '@taiga-ui/core';
 import { TuiButtonLoading } from '@taiga-ui/kit';
 import { injectContext } from '@taiga-ui/polymorpheus';
 import { FormSelect } from '../../../../../shared/components/form/form-select/form-select';
 import { FormText } from '../../../../../shared/components/form/form-text/form-text';
+import { EDIT_ID } from '../../../../../shared/components/form/edit-id';
 import { MetadataFormFactory } from './forms/metadata-form.factory';
 import { MetadataModel } from './models/metadata.model';
 import { METADATA_TYPE_OPTIONS } from '../../../../../shared/enums/metadata-type';
@@ -13,19 +15,41 @@ import { MetadataApiService } from '../../services/metadata-api.service';
 
 @Component({
   selector: 'app-metadata-form',
-  imports: [ReactiveFormsModule, TuiButton, TuiButtonLoading, FormSelect, FormText],
+  imports: [ReactiveFormsModule, TuiButton, TuiButtonLoading, TuiLoader, FormSelect, FormText],
   templateUrl: './metadata-form.html',
   styleUrl: './metadata-form.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MetadataForm {
+export class MetadataForm implements OnInit {
   private readonly apiService = inject(MetadataApiService);
   private readonly factory = inject(MetadataFormFactory);
   private readonly context = injectContext<TuiDialogContext<MetadataModel>>();
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly typeOptions = METADATA_TYPE_OPTIONS;
+  protected readonly editId = inject(EDIT_ID, { optional: true });
+  protected readonly loading = signal(this.editId !== null);
   protected readonly form = this.factory.createForm();
   protected readonly submitting = signal(false);
+
+  ngOnInit(): void {
+    if (this.editId !== null) {
+      this.getMetadata(this.editId);
+    }
+  }
+
+  private getMetadata(id: number): void {
+    this.apiService.get(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (metadata) => {
+          this.form.patchValue(metadata);
+          this.form.controls.type.disable();
+          this.loading.set(false);
+        },
+        error: () => this.context.$implicit.complete(),
+      });
+  }
 
   protected cancel(): void {
     this.context.$implicit.complete();
@@ -37,17 +61,24 @@ export class MetadataForm {
       return;
     }
 
-    const { type, name } = this.form.getRawValue();
+    const { id, type, name } = this.form.getRawValue();
 
     this.submitting.set(true);
     this.form.disable();
 
-    this.apiService.create({ type, name: name.trim() }).subscribe({
-      next: (created) => this.context.completeWith(created),
+    const request$ = id
+      ? this.apiService.update(id, { id, type, name: name.trim() })
+      : this.apiService.create({ type, name: name.trim() });
+
+    request$.subscribe({
+      next: (saved) => this.context.completeWith(saved),
       error: () => {
         this.submitting.set(false);
         this.form.enable();
-        this.form.controls.name.setErrors({ server: 'Не удалось создать запись. Возможно, такое название уже есть в этом типе.' });
+        if (this.editId !== null) {
+          this.form.controls.type.disable();
+        }
+        this.form.controls.name.setErrors({ server: 'Не удалось сохранить запись. Возможно, такое название уже есть в этом типе.' });
         this.form.controls.name.markAsTouched();
       },
     });

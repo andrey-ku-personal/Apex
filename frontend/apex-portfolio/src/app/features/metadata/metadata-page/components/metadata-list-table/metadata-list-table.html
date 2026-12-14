@@ -7,18 +7,22 @@
     <table class="tbl">
       <thead>
         <tr>
-          <th class="col-drag"></th>
+          @if (singleType()) {
+            <th class="col-drag"></th>
+          }
           <th class="col-type">Тип</th>
           <th>Название</th>
           <th class="col-actions"></th>
         </tr>
       </thead>
-      <tbody cdkDropList [cdkDropListData]="rows()" (cdkDropListDropped)="onDrop($event)">
+      <tbody cdkDropList [cdkDropListDisabled]="!singleType()" [cdkDropListData]="rows()" (cdkDropListDropped)="onDrop($event)">
         @for (row of rows(); track row.id) {
           <tr cdkDrag cdkDragPreviewContainer="parent" (click)="onRowClick(row)">
-            <td class="drag">
-              <tui-icon icon="@tui.grip-vertical" cdkDragHandle />
-            </td>
+            @if (singleType()) {
+              <td class="drag">
+                <tui-icon icon="@tui.grip-vertical" cdkDragHandle />
+              </td>
+            }
             <td class="type">{{ typeLabel(row.type) }}</td>
             <td class="name">{{ row.name }}</td>
             <td>

@@ -1,49 +1,55 @@
 <div class="form">
-  <header class="form-header">
-    <h2>Новая запись</h2>
-    <p>Справочник</p>
-  </header>
+  @if (loading()) {
+    <div class="state">
+      <tui-loader size="m" />
+    </div>
+  } @else {
+    <header class="form-header">
+      <h2>Запись</h2>
+      <p>Справочник</p>
+    </header>
 
-  <form id="metadata-form" [formGroup]="form" (ngSubmit)="submit()">
-    <app-form-select
-      formControlName="type"
-      label="Тип"
-      placeholder="Выберите тип"
-      [options]="typeOptions"
-      [required]="true"
-    />
+    <form id="metadata-form" [formGroup]="form" (ngSubmit)="submit()">
+      <app-form-select
+        formControlName="type"
+        label="Тип"
+        placeholder="Выберите тип"
+        [options]="typeOptions"
+        [required]="true"
+      />
 
-    <app-form-text
-      formControlName="name"
-      label="Название"
-      placeholder="Введите название"
-      [maxlength]="128"
-      [required]="true"
-    />
-  </form>
+      <app-form-text
+        formControlName="name"
+        label="Название"
+        placeholder="Введите название"
+        [maxlength]="128"
+        [required]="true"
+      />
+    </form>
 
-  <div class="form-actions">
-    <button
-      type="button"
-      tuiButton
-      appearance="outline-destructive"
-      size="s"
-      [disabled]="submitting()"
-      (click)="cancel()"
-    >
-      Отмена
-    </button>
-    <button
-      type="submit"
-      form="metadata-form"
-      tuiButton
-      appearance="primary"
-      size="s"
-      [loading]="submitting()"
-      [iconStart]="'@tui.check'"
-      [disabled]="form.invalid || submitting()"
-    >
-      Добавить
-    </button>
-  </div>
+    <div class="form-actions">
+      <button
+        type="button"
+        tuiButton
+        appearance="outline-destructive"
+        size="s"
+        [disabled]="submitting()"
+        (click)="cancel()"
+      >
+        Отмена
+      </button>
+      <button
+        type="submit"
+        form="metadata-form"
+        tuiButton
+        appearance="outline"
+        size="s"
+        [loading]="submitting()"
+        [iconStart]="'@tui.check'"
+        [disabled]="form.pristine || form.invalid || submitting()"
+      >
+        Сохранить
+      </button>
+    </div>
+  }
 </div>

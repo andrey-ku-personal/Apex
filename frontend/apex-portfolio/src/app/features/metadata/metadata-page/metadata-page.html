@@ -36,6 +36,7 @@
     <app-metadata-list-table
       [rows]="result().data"
       [loading]="loading()"
+      (editRow)="onEdit($event)"
       (rowsReorder)="onReorder($event)"
       (deleteRow)="onDelete($event)"
     />
