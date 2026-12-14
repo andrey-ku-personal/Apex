@@ -8,8 +8,8 @@ import { FormSelect } from '../../../../../shared/components/form/form-select/fo
 import { FormText } from '../../../../../shared/components/form/form-text/form-text';
 import { MetadataFormFactory } from './forms/metadata-form.factory';
 import { MetadataModel } from './models/metadata.model';
-import { MetadataApiService } from '../../services/metadata-api';
 import { METADATA_TYPE_OPTIONS } from '../../../../../shared/enums/metadata-type';
+import { FormApiService } from './services/form-api.service';
 
 @Component({
   selector: 'app-metadata-form',
@@ -19,7 +19,7 @@ import { METADATA_TYPE_OPTIONS } from '../../../../../shared/enums/metadata-type
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MetadataForm {
-  private readonly api = inject(MetadataApiService);
+  private readonly api = inject(FormApiService);
   private readonly factory = inject(MetadataFormFactory);
   private readonly context = injectContext<TuiDialogContext<MetadataModel>>();
 

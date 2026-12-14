@@ -1,0 +1,127 @@
+:host {
+  display: block;
+}
+
+.table-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.state {
+  display: flex;
+  justify-content: center;
+  padding: 2.5rem;
+}
+
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tbl thead th {
+  text-align: left;
+  padding: 0.625rem 1rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.tbl tbody td {
+  padding: 0.75rem 1rem;
+  font-size: 0.8125rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.tbl tbody tr {
+  transition: background 0.1s;
+  cursor: pointer;
+}
+
+.tbl tbody tr:hover {
+  background: var(--surface-2);
+}
+
+.tbl tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.tbl tbody td.empty {
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--ink-3);
+}
+
+.col-drag {
+  width: 40px;
+}
+
+.col-type {
+  width: 180px;
+}
+
+.col-actions {
+  width: 80px;
+}
+
+.type {
+  color: var(--ink-2);
+}
+
+.drag {
+  color: var(--ink-3);
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.cdk-drag-preview {
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.3;
+}
+
+.cdk-drag-animating {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.name {
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  gap: 0.25rem;
+  justify-content: flex-end;
+}
+
+.delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  transition: color 0.15s;
+
+  tui-icon {
+    font-size: 20px;
+  }
+
+  &:hover {
+    color: var(--red);
+  }
+}

@@ -1,27 +1,78 @@
-import { ChangeDetectionStrategy, Component, inject, INJECTOR } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, INJECTOR, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TitlePage } from '../../../shared/components/title/title-page/title-page';
 import { PolymorpheusComponent } from '@taiga-ui/polymorpheus';
-import { TuiButton, TuiDialogService, TuiInput } from '@taiga-ui/core';
+import { TuiButton, TuiDialogService } from '@taiga-ui/core';
+import { FilterSearch } from '../../../shared/components/filter/filter-search/filter-search';
+import { FilterSelect } from '../../../shared/components/filter/filter-select/filter-select';
 import { MetadataForm } from './components/metadata-form/metadata-form';
-import { MetadataApiService } from './services/metadata-api';
+import { FormApiService } from './components/metadata-form/services/form-api.service';
+import { MetadataListTable } from './components/metadata-list-table/metadata-list-table';
+import { ListApiService } from './components/metadata-list-table/services/list-api.service';
+import { MetadataListModel } from './components/metadata-list-table/models/metadata-list.models';
+import { MetadataListFilter } from './interfaces/metadata-list.filter';
+import { PaginatedResult } from '../../../shared/components/filter/models/paginated-result.model';
+import { METADATA_TYPE_OPTIONS, MetadataType } from '../../../shared/enums/metadata-type';
+import { OptionModel } from '../../../shared/models/option.model';
 
 @Component({
-  imports: [TitlePage, TuiButton, TuiInput],
-  providers: [MetadataApiService],
+  imports: [TitlePage, TuiButton, FilterSearch, FilterSelect, MetadataListTable],
+  providers: [FormApiService, ListApiService],
   selector: 'app-metadata-page',
   styleUrl: './metadata-page.scss',
   templateUrl: './metadata-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class MetadataPage {
+export class MetadataPage implements OnInit {
   private readonly dialogs = inject(TuiDialogService);
   private readonly injector = inject(INJECTOR);
+  private readonly api = inject(ListApiService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  protected readonly result = signal<PaginatedResult<MetadataListModel>>({ totalCount: 0, data: [] });
+  protected readonly loading = signal(false);
+  protected readonly filter = signal<MetadataListFilter>({ pageNumber: 0, pageSize: 0, isAscending: true });
+
+  protected readonly typeOptions: OptionModel[] = [{ value: '', label: 'Все типы' }, ...METADATA_TYPE_OPTIONS];
+
+  ngOnInit(): void {
+    this.load();
+  }
 
   protected openCreate(): void {
     this.dialogs
       .open(new PolymorpheusComponent(MetadataForm, this.injector), {
         size: 'm'
       })
-      .subscribe((result) => {});
+      .subscribe(() => this.load());
+  }
+
+  protected onSearch(value: string): void {
+    this.filter.update((filter) => ({ ...filter, freeText: value || undefined }));
+    this.load();
+  }
+
+  protected onChangeType(value: string | number | null): void {
+    this.filter.update((filter) => ({ ...filter, type: value ? (value as MetadataType) : null }));
+    this.load();
+  }
+
+  private load(): void {
+    this.loading.set(true);
+
+    this.api.getList(this.filter())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => this.result.set({ totalCount: result.totalCount, data: result.data }),
+        complete: () => this.loading.set(false),
+      });
+  }
+
+  protected onReorder(reordered: MetadataListModel[]): void {
+    this.result.update((result) => ({ ...result, data: reordered }));
+
+    this.api.reorder({ metadataList: reordered })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ error: () => this.load() });
   }
 }

@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { MetadataModel } from '../components/metadata-form/models/metadata.model';
-import { MetadataType } from '../../../../shared/enums/metadata-type';
+import { MetadataType } from '../../../../../../shared/enums/metadata-type';
+import { MetadataModel } from '../models/metadata.model';
 
 export interface MetadataCreateRequest {
   type: MetadataType;
@@ -10,7 +10,7 @@ export interface MetadataCreateRequest {
 }
 
 @Injectable()
-export class MetadataApiService {
+export class FormApiService {
   private readonly http = inject(HttpClient);
 
   public create(request: MetadataCreateRequest): Observable<MetadataModel> {

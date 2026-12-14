@@ -64,7 +64,7 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [InlineData(MetadataType.Sector)]
     [InlineData(MetadataType.Rating)]
     [InlineData(MetadataType.Market)]
-    public async Task Should_Assign_Last_Priority(MetadataType type)
+    public async Task Should_Append_Created_Last(MetadataType type)
     {
         await _dataService.SeedData(3, type);
 
@@ -73,13 +73,11 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         var page = await Fixture.UseServiceAsync<GetListHandler, PageDataResponse<MetadataListModel>>(svc =>
             svc.Handle(new GetListFilter { Type = type, PageSize = 0 }, CancellationToken.None));
 
-        var row = page.Data.Single(metadata => metadata.Id == created.Id);
-
-        row.Priority.ShouldBe(page.Data.Where(metadata => metadata.Id != created.Id).Max(metadata => metadata.Priority) + 1);
+        page.Data[^1].Id.ShouldBe(created.Id);
     }
 
     [Fact]
-    public async Task Should_Assign_Priority_Within_Type()
+    public async Task Should_Append_Within_Type()
     {
         var sector = await _dataService.Create(MetadataType.Sector);
         await _dataService.SeedData(3, MetadataType.Currency);
@@ -89,8 +87,7 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         var page = await Fixture.UseServiceAsync<GetListHandler, PageDataResponse<MetadataListModel>>(svc =>
             svc.Handle(new GetListFilter { Type = MetadataType.Sector, PageSize = 0 }, CancellationToken.None));
 
-        page.Data.Single(metadata => metadata.Id == created.Id).Priority
-            .ShouldBe(page.Data.Single(metadata => metadata.Id == sector.Id).Priority + 1);
+        page.Data.Select(metadata => metadata.Id).ShouldBe([sector.Id, created.Id]);
     }
 
     [Fact]
@@ -107,8 +104,6 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         var page = await Fixture.UseServiceAsync<GetListHandler, PageDataResponse<MetadataListModel>>(svc =>
             svc.Handle(new GetListFilter { Type = MetadataType.Currency, PageSize = 0 }, CancellationToken.None));
 
-        var row = page.Data.Single(metadata => metadata.Id == created.Id);
-
-        row.Priority.ShouldBe(page.Data.Where(metadata => metadata.Id != created.Id).Max(metadata => metadata.Priority) + 1);
+        page.Data[^1].Id.ShouldBe(created.Id);
     }
 }

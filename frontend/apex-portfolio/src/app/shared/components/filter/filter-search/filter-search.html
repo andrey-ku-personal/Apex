@@ -1,0 +1,10 @@
+<tui-textfield tuiTextfieldSize="s" [iconStart]="'@tui.search'">
+  <input
+    tuiInput
+    type="text"
+    [placeholder]="placeholder()"
+    [attr.maxlength]="maxlength()"
+    [ngModel]="value()"
+    (ngModelChange)="onInput($event)"
+  />
+</tui-textfield>

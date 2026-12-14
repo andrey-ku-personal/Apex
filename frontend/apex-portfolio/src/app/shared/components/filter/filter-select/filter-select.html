@@ -1,0 +1,21 @@
+<tui-textfield
+  [tuiTextfieldSize]="size()"
+  [stringify]="stringify()"
+>
+  <input
+    tuiInput
+    tuiSelect
+    type="text"
+    [ngModel]="value()"
+    (ngModelChange)="onValueChange($event)"
+    [placeholder]="placeholder()"
+  />
+  <tui-icon icon="@tui.chevron-down" />
+  <ng-template tuiDropdown>
+    <tui-data-list>
+      @for (option of options(); track option.value) {
+        <button tuiOption type="button" [value]="option.value">{{ option.label }}</button>
+      }
+    </tui-data-list>
+  </ng-template>
+</tui-textfield>

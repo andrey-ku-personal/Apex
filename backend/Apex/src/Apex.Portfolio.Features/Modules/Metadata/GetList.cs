@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using System.Text.Json.Serialization;
 using Apex.Portfolio.Domain.Enums;
 using Apex.Portfolio.Factories;
 using Apex.Portfolio.Persistance;
@@ -20,6 +21,9 @@ namespace Apex.Portfolio.Features.Modules.Metadata;
 
 public class GetListFilter : PageFilter
 {
+    public new string SortBy { get; set; } = "Priority";
+    public new bool IsAscending { get; set; } = true;
+
     public MetadataType? Type { get; set; }
 }
 
@@ -38,6 +42,8 @@ public class MetadataListModel
     public int Id { get; set; }
     public MetadataType Type { get; set; }
     public string Name { get; set; } = default!;
+
+    [JsonIgnore]
     public int Priority { get; set; }
 }
 

@@ -15,16 +15,35 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
-
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
     padding: 0.75rem;
 
-    tui-textfield {
-      flex: 1;
-      width: 100%;
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+
+      app-filter-search {
+        flex: 1;
+      }
+
+      .rows-total {
+        margin-left: auto;
+        font-size: 12px;
+        color: var(--ink-3);
+      }
+    }
+
+    .filter-section {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 1rem;
+
+      app-filter-select.type-filter {
+        flex: 0 1 220px;
+      }
     }
   }
 }

@@ -1,4 +1,4 @@
-export interface PageDataResponse<TData> {
+export interface PaginatedResult<T> {
   totalCount: number;
-  data: TData[];
+  data: T[];
 }

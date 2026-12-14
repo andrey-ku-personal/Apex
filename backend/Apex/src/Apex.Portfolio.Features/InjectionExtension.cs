@@ -76,6 +76,7 @@ public static class InjectionExtension
         services.AddScoped<MetadataDetails.UpdateHandler>();
         services.AddScoped<MetadataDetails.DeleteHandler>();
         services.AddScoped<MetadataDetails.GetListHandler>();
+        services.AddScoped<MetadataDetails.ReorderHandler>();
     }
 
     private static void RegisterIssuers(IServiceCollection services)
