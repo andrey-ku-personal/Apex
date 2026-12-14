@@ -9,7 +9,7 @@ import { FormText } from '../../../../../shared/components/form/form-text/form-t
 import { MetadataFormFactory } from './forms/metadata-form.factory';
 import { MetadataModel } from './models/metadata.model';
 import { METADATA_TYPE_OPTIONS } from '../../../../../shared/enums/metadata-type';
-import { FormApiService } from './services/form-api.service';
+import { MetadataApiService } from '../../services/metadata-api.service';
 
 @Component({
   selector: 'app-metadata-form',
@@ -19,7 +19,7 @@ import { FormApiService } from './services/form-api.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MetadataForm {
-  private readonly api = inject(FormApiService);
+  private readonly apiService = inject(MetadataApiService);
   private readonly factory = inject(MetadataFormFactory);
   private readonly context = injectContext<TuiDialogContext<MetadataModel>>();
 
@@ -42,7 +42,7 @@ export class MetadataForm {
     this.submitting.set(true);
     this.form.disable();
 
-    this.api.create({ type, name: name.trim() }).subscribe({
+    this.apiService.create({ type, name: name.trim() }).subscribe({
       next: (created) => this.context.completeWith(created),
       error: () => {
         this.submitting.set(false);

@@ -6,18 +6,17 @@ import { TuiButton, TuiDialogService } from '@taiga-ui/core';
 import { FilterSearch } from '../../../shared/components/filter/filter-search/filter-search';
 import { FilterSelect } from '../../../shared/components/filter/filter-select/filter-select';
 import { MetadataForm } from './components/metadata-form/metadata-form';
-import { FormApiService } from './components/metadata-form/services/form-api.service';
 import { MetadataListTable } from './components/metadata-list-table/metadata-list-table';
-import { ListApiService } from './components/metadata-list-table/services/list-api.service';
 import { MetadataListModel } from './components/metadata-list-table/models/metadata-list.models';
 import { MetadataListFilter } from './interfaces/metadata-list.filter';
 import { PaginatedResult } from '../../../shared/components/filter/models/paginated-result.model';
 import { METADATA_TYPE_OPTIONS, MetadataType } from '../../../shared/enums/metadata-type';
 import { OptionModel } from '../../../shared/models/option.model';
+import { MetadataApiService } from './services/metadata-api.service';
 
 @Component({
   imports: [TitlePage, TuiButton, FilterSearch, FilterSelect, MetadataListTable],
-  providers: [FormApiService, ListApiService],
+  providers: [MetadataApiService],
   selector: 'app-metadata-page',
   styleUrl: './metadata-page.scss',
   templateUrl: './metadata-page.html',
@@ -26,7 +25,7 @@ import { OptionModel } from '../../../shared/models/option.model';
 export class MetadataPage implements OnInit {
   private readonly dialogs = inject(TuiDialogService);
   private readonly injector = inject(INJECTOR);
-  private readonly api = inject(ListApiService);
+  private readonly api = inject(MetadataApiService);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly result = signal<PaginatedResult<MetadataListModel>>({ totalCount: 0, data: [] });
@@ -74,5 +73,13 @@ export class MetadataPage implements OnInit {
     this.api.reorder({ metadataList: reordered })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({ error: () => this.load() });
+  }
+
+  protected onDelete(row: MetadataListModel): void {
+    this.loading.set(true);
+
+    this.api.delete(row.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ complete: () => this.load() });
   }
 }
