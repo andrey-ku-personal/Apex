@@ -1,36 +1,53 @@
 :root {
-  --bg: #F8FAFC;
+  --bg: #FFFFFF;
   --surface: #FFFFFF;
-  --surface-2: #F1F5F9;
-  --border: #E2E8F0;
-  --border-2: #CBD5E1;
-  --ink: #0F172A;
-  --ink-2: #475569;
-  --ink-3: #94A3B8;
-  --indigo: #1D6A80;
-  --indigo-600: #155A70;
-  --indigo-700: #0F485C;
-  --indigo-50: #E3F0F4;
-  --indigo-100: #F0F7F9;
-  --amber: #F59E0B;
-  --amber-50: #FFFBEB;
-  --red: #EF4444;
-  --red-50: #FEF2F2;
-  --ok: #16A34A;
-  --ok-50: #F0FDF4;
-  --blue: #2563EB;
-  --blue-50: #EFF6FF;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 2px 8px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-lg: 0 8px 24px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
-  --shadow-indigo: 0 4px 14px rgba(29, 106, 128, 0.3);
-  --radius: 8px;
+  --surface-2: #F4F4F1;
+  --border: #E8E8E2;
+  --border-2: #D9D9D1;
+  --ink: #111111;
+  --ink-2: #484843;
+  --ink-3: #9C9C94;
+  --indigo: #087E5B;
+  --indigo-600: #06674A;
+  --indigo-700: #05523C;
+  --indigo-50: #D8F1E8;
+  --indigo-100: #EBF8F3;
+  --amber: #D98A00;
+  --amber-50: #FFF2D9;
+  --red: #DC2626;
+  --red-50: #FEEFEF;
+  --ok: #188A4B;
+  --ok-50: #EDF8F0;
+  --blue: #1F6BE0;
+  --blue-50: #EDF3FE;
+  --shadow-sm: 0 1px 2px rgba(18, 17, 15, 0.04);
+  --shadow-md: 0 2px 8px rgba(18, 17, 15, 0.06), 0 1px 2px rgba(18, 17, 15, 0.04);
+  --shadow-lg: 0 8px 24px rgba(18, 17, 15, 0.08), 0 2px 6px rgba(18, 17, 15, 0.04);
+  --shadow-indigo: 0 4px 14px rgba(8, 126, 91, 0.3);
+  --radius: 10px;
   --radius-sm: 6px;
-  --radius-lg: 12px;
+  --radius-lg: 14px;
 
   --tui-background-accent-1: var(--indigo);
   --tui-background-accent-1-hover: var(--indigo-600);
   --tui-background-accent-1-pressed: var(--indigo-700);
+  --tui-text-action: var(--indigo-700);
+  --tui-text-action-hover: var(--indigo-600);
+}
+
+[tuiTheme] {
+  --tui-background-accent-1: var(--indigo);
+  --tui-background-accent-1-hover: var(--indigo-600);
+  --tui-background-accent-1-pressed: var(--indigo-700);
+  --tui-text-action: var(--indigo-700);
+  --tui-text-action-hover: var(--indigo-600);
+}
+
+[tuiAppearance][data-appearance='outline'] {
+  --tui-border-normal: var(--indigo-600);
+  --tui-border-hover: var(--indigo-700);
+
+  color: var(--indigo-700);
 }
 
 * {
