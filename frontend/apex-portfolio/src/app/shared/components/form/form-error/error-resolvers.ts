@@ -1,11 +1,11 @@
 export type ErrorResolver = (error: any) => string;
 
 export const ERROR_RESOLVERS: readonly (readonly [key: string, resolve: ErrorResolver])[] = [
-  ['required', () => 'Поле обязательно для заполнения'],
-  ['email', () => 'Введите корректный email'],
-  ['min', (error) => `Минимальное значение: ${error.min}`],
-  ['max', (error) => `Максимальное значение: ${error.max}`],
-  ['minlength', (error) => `Минимум символов: ${error.requiredLength}`],
-  ['maxlength', (error) => `Максимум символов: ${error.requiredLength}`],
+  ['required', () => 'This field is required'],
+  ['email', () => 'Enter a valid email'],
+  ['min', (error) => `Minimum value: ${error.min}`],
+  ['max', (error) => `Maximum value: ${error.max}`],
+  ['minlength', (error) => `Minimum characters: ${error.requiredLength}`],
+  ['maxlength', (error) => `Maximum characters: ${error.requiredLength}`],
   ['server', (error) => `${error}`],
 ];

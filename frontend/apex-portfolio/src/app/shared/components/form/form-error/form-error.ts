@@ -38,7 +38,7 @@ export class FormError implements OnInit {
       }
     }
 
-    return 'Некорректное значение';
+    return 'Invalid value';
   });
 
   ngOnInit(): void {

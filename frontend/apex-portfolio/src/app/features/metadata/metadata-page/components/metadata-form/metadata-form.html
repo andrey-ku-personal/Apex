@@ -5,23 +5,23 @@
     </div>
   } @else {
     <header class="form-header">
-      <h2>Метаданные</h2>
-      <p>Вспомогательные инвестиционные данные</p>
+      <h2>Metadata</h2>
+      <p>Supporting investment data</p>
     </header>
 
     <form id="metadata-form" [formGroup]="form" (ngSubmit)="submit()">
       <app-form-select
         formControlName="type"
-        label="Тип"
-        placeholder="Выберите тип"
+        label="Type"
+        placeholder="Select a type"
         [options]="typeOptions"
         [required]="true"
       />
 
       <app-form-text
         formControlName="name"
-        label="Название"
-        placeholder="Введите название"
+        label="Name"
+        placeholder="Enter a name"
         [maxlength]="128"
         [required]="true"
       />
@@ -42,7 +42,7 @@
         [disabled]="submitting()"
         (click)="cancel()"
       >
-        Отмена
+        Cancel
       </button>
       <button
         type="submit"
@@ -54,7 +54,7 @@
         [iconStart]="'@tui.check'"
         [disabled]="form.pristine || submitting()"
       >
-        Сохранить
+        Save
       </button>
     </div>
   }

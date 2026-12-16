@@ -13,8 +13,8 @@ type MenuConfig = Record<string, MenuItem[]>;
 })
 export class SideMenu {
   protected readonly menuConfig: MenuConfig = {
-    'Справочники': [
-      { label: 'Метаданные', route: '/metadata', icon: 'storage' },
+    'Reference data': [
+      { label: 'Metadata', route: '/metadata', icon: 'storage' },
     ],
   };
 

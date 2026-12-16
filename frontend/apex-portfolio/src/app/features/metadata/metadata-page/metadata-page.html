@@ -1,7 +1,7 @@
 <div class="page-wrapper">
   <app-title-page
-    title="Метаданные инструментов"
-    description="Справочные данные для облигаций, акций и депозитов"
+    title="Instrument metadata"
+    description="Reference data for bonds, stocks and deposits"
   />
     <div class="filter-card">
       <div class="filter-row">
@@ -12,10 +12,10 @@
           [iconStart]="'@tui.plus'"
           (click)="openCreate()"
         >
-          Создать
+          Create
         </button>
         <app-filter-search
-          placeholder="Поиск по названию…"
+          placeholder="Search by name…"
           [maxlength]="128"
           [value]="filter().freeText ?? ''"
           (valueChange)="onSearch($event)"
@@ -25,7 +25,7 @@
       <div class="filter-section">
         <app-filter-select
           class="type-filter"
-          placeholder="Все типы"
+          placeholder="All types"
           [options]="typeOptions"
           [value]="filter().type ?? ''"
           (valueChange)="onChangeType($event)"

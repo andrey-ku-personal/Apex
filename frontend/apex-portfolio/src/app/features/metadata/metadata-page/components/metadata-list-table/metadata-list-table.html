@@ -10,8 +10,8 @@
           @if (singleType()) {
             <th class="col-drag"></th>
           }
-          <th class="col-type">Тип</th>
-          <th>Название</th>
+          <th class="col-type">Type</th>
+          <th>Name</th>
           <th class="col-actions"></th>
         </tr>
       </thead>
@@ -30,7 +30,7 @@
                 <button
                   type="button"
                   class="delete-btn"
-                  title="Удалить"
+                  title="Delete"
                   (click)="onDeleteClick($event, row)"
                 >
                   <tui-icon icon="@tui.circle-x" />
@@ -40,7 +40,7 @@
           </tr>
         } @empty {
           <tr>
-            <td class="empty" colspan="4">Ничего не найдено — измените фильтр или добавьте запись</td>
+            <td class="empty" colspan="4">Nothing found — adjust the filter or add a record</td>
           </tr>
         }
       </tbody>

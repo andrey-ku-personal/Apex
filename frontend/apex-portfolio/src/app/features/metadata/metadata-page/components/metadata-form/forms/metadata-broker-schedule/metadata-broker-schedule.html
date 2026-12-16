@@ -1,12 +1,12 @@
 <div class="schedule-wrapper" [formGroup]="form">
-  <label class="field-label">Дни работы</label>
+  <label class="field-label">Working days</label>
   <div class="days" formArrayName="days">
     @for (day of weekDays; track day.value; let i = $index) {
       <app-form-checkbox [formControlName]="i" [label]="day.label" />
     }
   </div>
 
-  <label class="field-label">Слоты времени</label>
+  <label class="field-label">Time slots</label>
   <div class="slots" formArrayName="slots">
     @for (slot of slots.controls; track slot; let i = $index) {
       <div class="slot-row" [formGroup]="slot">
@@ -20,6 +20,6 @@
     }
   </div>
   <button type="button" class="add-slot" tuiButton appearance="outline" size="s" [iconStart]="'@tui.plus'" (click)="addSlot()">
-    Добавить слот
+    Add slot
   </button>
 </div>

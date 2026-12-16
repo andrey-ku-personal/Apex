@@ -33,7 +33,7 @@ export class MetadataPage implements OnInit {
   protected readonly loading = signal(false);
   protected readonly filter = signal<MetadataListFilter>({ pageNumber: 0, pageSize: 0, isAscending: true });
 
-  protected readonly typeOptions: OptionModel[] = [{ value: '', label: 'Все типы' }, ...METADATA_TYPE_OPTIONS];
+  protected readonly typeOptions: OptionModel[] = [{ value: '', label: 'All types' }, ...METADATA_TYPE_OPTIONS];
 
   ngOnInit(): void {
     this.load();

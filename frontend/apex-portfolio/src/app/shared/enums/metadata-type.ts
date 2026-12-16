@@ -9,11 +9,11 @@ export enum MetadataType {
 }
 
 export const METADATA_TYPE_OPTIONS: OptionModel[] = [
-  { value: MetadataType.Currency, label: 'Валюта' },
-  { value: MetadataType.PaymentFrequency, label: 'Частота выплат' },
-  { value: MetadataType.Sector, label: 'Сектор' },
-  { value: MetadataType.Rating, label: 'Рейтинг' },
-  { value: MetadataType.Broker, label: 'Брокер' },
+  { value: MetadataType.Currency, label: 'Currency' },
+  { value: MetadataType.PaymentFrequency, label: 'Payment frequency' },
+  { value: MetadataType.Sector, label: 'Sector' },
+  { value: MetadataType.Rating, label: 'Rating' },
+  { value: MetadataType.Broker, label: 'Broker' },
 ];
 
 export const METADATA_DATA_SECTION_TYPES: ReadonlySet<MetadataType> = new Set([MetadataType.Broker]);

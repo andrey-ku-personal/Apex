@@ -109,7 +109,7 @@ export class MetadataForm implements OnInit {
         if (this.editId !== null) {
           this.form.controls.type.disable();
         }
-        this.form.controls.name.setErrors({ server: 'Не удалось сохранить запись. Возможно, такое название уже есть в этом типе.' });
+        this.form.controls.name.setErrors({ server: 'Failed to save the record. This name may already exist within the type.' });
         this.form.controls.name.markAsTouched();
       },
     });
