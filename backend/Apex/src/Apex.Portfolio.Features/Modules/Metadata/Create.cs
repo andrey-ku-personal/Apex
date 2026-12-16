@@ -40,7 +40,7 @@ public class MetadataCreateMapper
             MetadataType.PaymentFrequency => new PaymentFrequency { Name = request.Name },
             MetadataType.Sector => new Sector { Name = request.Name },
             MetadataType.Rating => new Rating { Name = request.Name },
-            MetadataType.Market => new Market { Name = request.Name },
+            MetadataType.Broker => new Broker { Name = request.Name, Data = request.Data },
             _ => throw new BadRequestException($"Metadata type '{request.Type}' is not supported.")
         };
 

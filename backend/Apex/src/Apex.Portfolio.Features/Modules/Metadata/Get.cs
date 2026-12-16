@@ -17,7 +17,7 @@ public class GetHandler(
     : GetHandler<MetadataModel, MetadataEntity>(dbFactory)
 {
     protected override BaseQuery<MetadataEntity> GetQuery(int id) => new MetadataQuery { Id = id };
-    protected override MetadataModel MapToModel(MetadataEntity entity) => mapperFactory.GetMapper<MetadataMapper>().MapToModel(entity);
+    protected override MetadataModel MapToModel(MetadataEntity entity) => mapperFactory.GetMapper<MetadataMapper>().Map(entity);
 }
 
 [Authorize]

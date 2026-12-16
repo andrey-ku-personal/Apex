@@ -1,0 +1,51 @@
+:host {
+  display: block;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink);
+
+  &:last-of-type {
+    margin-top: 0.75rem;
+  }
+}
+
+.days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+
+  app-form-checkbox {
+    min-width: 44px;
+  }
+}
+
+.slots {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.slot-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.slot-time {
+  flex: 1;
+  min-width: 0;
+}
+
+.slot-sep {
+  color: var(--ink-3);
+}
+
+.add-slot {
+  margin-top: 0.5rem;
+  align-self: flex-start;
+}

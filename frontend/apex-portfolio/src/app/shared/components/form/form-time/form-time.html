@@ -1,0 +1,12 @@
+@if (label()) {
+  <label class="field-label">
+    {{ label() }}
+    @if (required()) {
+      <span class="required-mark" [class.required-mark-invalid]="invalid">*</span>
+    }
+  </label>
+}
+<tui-textfield tuiTextfieldSize="m" [invalid]="invalid">
+  <input tuiInputTime [formControl]="control" />
+</tui-textfield>
+<app-form-error />

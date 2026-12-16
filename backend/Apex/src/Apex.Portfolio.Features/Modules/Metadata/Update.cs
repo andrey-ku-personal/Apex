@@ -1,3 +1,4 @@
+using Apex.Portfolio.Domain.Entities.Metadata;
 using Apex.Portfolio.Factories;
 using Apex.Portfolio.Persistance;
 using Apex.Shared.Core.Controllers;
@@ -33,6 +34,9 @@ public class MetadataUpdateMapper
 
         entity.Name = request.Name;
 
+        if (entity is Broker broker)
+            broker.Data = request.Data;
+
         return entity;
     }
 }
@@ -48,7 +52,7 @@ public class UpdateHandler(
         => mapperFactory.GetMapper<MetadataUpdateMapper>().MapToEntity(request, entity);
 
     protected override MetadataModel MapToModel(MetadataEntity entity)
-        => mapperFactory.GetMapper<MetadataMapper>().MapToModel(entity);
+        => mapperFactory.GetMapper<MetadataMapper>().Map(entity);
 
     protected override async Task Validate(MetadataQuery query, UpdateRequest request, CancellationToken cancellationToken)
     {

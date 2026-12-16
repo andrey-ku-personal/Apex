@@ -5,7 +5,7 @@ export enum MetadataType {
   PaymentFrequency = 'PaymentFrequency',
   Sector = 'Sector',
   Rating = 'Rating',
-  Market = 'Market',
+  Broker = 'Broker',
 }
 
 export const METADATA_TYPE_OPTIONS: OptionModel[] = [
@@ -13,5 +13,7 @@ export const METADATA_TYPE_OPTIONS: OptionModel[] = [
   { value: MetadataType.PaymentFrequency, label: 'Частота выплат' },
   { value: MetadataType.Sector, label: 'Сектор' },
   { value: MetadataType.Rating, label: 'Рейтинг' },
-  { value: MetadataType.Market, label: 'Рынок' },
+  { value: MetadataType.Broker, label: 'Брокер' },
 ];
+
+export const METADATA_DATA_SECTION_TYPES: ReadonlySet<MetadataType> = new Set([MetadataType.Broker]);

@@ -25,6 +25,12 @@
         [maxlength]="128"
         [required]="true"
       />
+
+      @switch (typeValue()) {
+        @case (metadataType.Broker) {
+          <app-metadata-broker-schedule formControlName="data" />
+        }
+      }
     </form>
 
     <div class="form-actions">
@@ -46,7 +52,7 @@
         size="s"
         [loading]="submitting()"
         [iconStart]="'@tui.check'"
-        [disabled]="form.pristine || form.invalid || submitting()"
+        [disabled]="form.pristine || submitting()"
       >
         Сохранить
       </button>

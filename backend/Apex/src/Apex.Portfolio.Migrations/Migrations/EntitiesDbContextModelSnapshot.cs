@@ -66,6 +66,10 @@ namespace Apex.Portfolio.Migrations.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Data")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("data");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(128)
@@ -323,6 +327,15 @@ namespace Apex.Portfolio.Migrations.Migrations
                     b.ToTable("bond", (string)null);
                 });
 
+            modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Metadata.Broker", b =>
+                {
+                    b.HasBaseType("Apex.Portfolio.Domain.Abstractions.Metadata");
+
+                    b.ToTable("metadata", (string)null);
+
+                    b.HasDiscriminator().HasValue((byte)5);
+                });
+
             modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Metadata.Currency", b =>
                 {
                     b.HasBaseType("Apex.Portfolio.Domain.Abstractions.Metadata");
@@ -330,15 +343,6 @@ namespace Apex.Portfolio.Migrations.Migrations
                     b.ToTable("metadata", (string)null);
 
                     b.HasDiscriminator().HasValue((byte)1);
-                });
-
-            modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Metadata.Market", b =>
-                {
-                    b.HasBaseType("Apex.Portfolio.Domain.Abstractions.Metadata");
-
-                    b.ToTable("metadata", (string)null);
-
-                    b.HasDiscriminator().HasValue((byte)5);
                 });
 
             modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Metadata.PaymentFrequency", b =>

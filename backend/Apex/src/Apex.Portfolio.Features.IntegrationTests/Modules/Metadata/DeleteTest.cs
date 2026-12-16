@@ -23,7 +23,7 @@ public class DeleteTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 
     [Theory]
     [InlineData(MetadataType.PaymentFrequency)]
-    [InlineData(MetadataType.Market)]
+    [InlineData(MetadataType.Broker)]
     public async Task Should_Delete_Metadata(MetadataType type)
     {
         var created = await _dataService.Create(type);

@@ -26,7 +26,7 @@ public class UpdateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [InlineData(MetadataType.PaymentFrequency)]
     [InlineData(MetadataType.Sector)]
     [InlineData(MetadataType.Rating)]
-    [InlineData(MetadataType.Market)]
+    [InlineData(MetadataType.Broker)]
     public async Task Should_Rename_Metadata(MetadataType type)
     {
         var created = await _dataService.Create(type);
@@ -45,7 +45,7 @@ public class UpdateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [InlineData(MetadataType.PaymentFrequency)]
     [InlineData(MetadataType.Sector)]
     [InlineData(MetadataType.Rating)]
-    [InlineData(MetadataType.Market)]
+    [InlineData(MetadataType.Broker)]
     public async Task Should_Throw_When_Type_Changed(MetadataType type)
     {
         var created = await _dataService.Create(type);

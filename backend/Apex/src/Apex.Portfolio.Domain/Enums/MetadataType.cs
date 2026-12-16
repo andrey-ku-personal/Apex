@@ -6,5 +6,5 @@ public enum MetadataType : byte
     PaymentFrequency = 2,
     Sector = 3,
     Rating = 4,
-    Market = 5
+    Broker = 5
 }
