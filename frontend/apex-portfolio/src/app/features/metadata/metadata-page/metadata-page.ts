@@ -14,6 +14,7 @@ import { PaginatedResult } from '../../../shared/components/filter/models/pagina
 import { METADATA_TYPE_OPTIONS, MetadataType } from '../../../shared/enums/metadata-type';
 import { OptionModel } from '../../../shared/models/option.model';
 import { MetadataApiService } from './services/metadata-api.service';
+import { ToastService } from '../../../core/toast.service';
 
 @Component({
   imports: [TitlePage, TuiButton, FilterSearch, FilterSelect, MetadataListTable],
@@ -28,6 +29,7 @@ export class MetadataPage implements OnInit {
   private readonly injector = inject(INJECTOR);
   private readonly api = inject(MetadataApiService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly toast = inject(ToastService);
 
   protected readonly result = signal<PaginatedResult<MetadataListModel>>({ totalCount: 0, data: [] });
   protected readonly loading = signal(false);
@@ -44,7 +46,10 @@ export class MetadataPage implements OnInit {
       .open(new PolymorpheusComponent(MetadataForm, this.injector), {
         size: 'm'
       })
-      .subscribe(() => this.load());
+      .subscribe(() => {
+        this.toast.showSuccess('Metadata', 'Record saved');
+        this.load();
+      });
   }
 
   protected onEdit(row: MetadataListModel): void {
@@ -52,7 +57,10 @@ export class MetadataPage implements OnInit {
       .open(new PolymorpheusComponent(MetadataForm, editDialogInjector(row.id, this.injector)), {
         size: 'm'
       })
-      .subscribe(() => this.load());
+      .subscribe(() => {
+        this.toast.showSuccess('Metadata', 'Record saved');
+        this.load();
+      });
   }
 
   protected onSearch(value: string): void {
@@ -81,7 +89,12 @@ export class MetadataPage implements OnInit {
 
     this.api.reorder({ metadataList: reordered })
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({ error: () => this.load() });
+      .subscribe({
+        error: () => {
+          this.toast.showError('Metadata', 'Failed to save the order');
+          this.load();
+        },
+      });
   }
 
   protected onDelete(row: MetadataListModel): void {
@@ -89,6 +102,9 @@ export class MetadataPage implements OnInit {
 
     this.api.delete(row.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({ complete: () => this.load() });
+      .subscribe({
+        next: () => this.toast.showSuccess('Metadata', 'Record deleted'),
+        complete: () => this.load(),
+      });
   }
 }
