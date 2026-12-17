@@ -1,0 +1,76 @@
+<div class="page-wrapper">
+  <div class="form-card">
+    <div class="card-header">
+      <button
+        type="button"
+        tuiButton
+        appearance="outline"
+        size="m"
+        class="back-btn"
+        [iconStart]="'@tui.chevron-left'"
+        (click)="cancel()"
+        aria-label="Back"
+      ></button>
+      <div class="card-titles">
+        <h2>Issuer</h2>
+        <p>Bond issuing company</p>
+      </div>
+      <div class="card-actions">
+        <button
+          type="button"
+          tuiButton
+          appearance="outline"
+          size="m"
+          [disabled]="submitting()"
+          (click)="cancel()"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          form="issuer-form"
+          tuiButton
+          appearance="outline"
+          size="m"
+          [loading]="submitting()"
+          [iconStart]="'@tui.check'"
+          [disabled]="form.pristine || submitting()"
+        >
+          Save
+        </button>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="state">
+        <tui-loader size="m" />
+      </div>
+    } @else {
+      <form id="issuer-form" [formGroup]="form" (ngSubmit)="submit()">
+        <app-form-text
+          formControlName="name"
+          label="Name"
+          placeholder="Enter a name"
+          [maxlength]="128"
+          [required]="true"
+        />
+
+        <app-metadata-select
+          formControlName="sectorId"
+          label="Sector"
+          placeholder="Not selected"
+          [type]="metadataType.Sector"
+          [cleaner]="true"
+        />
+
+        <app-metadata-select
+          formControlName="ratingId"
+          label="Rating"
+          placeholder="Not selected"
+          [type]="metadataType.Rating"
+          [cleaner]="true"
+        />
+      </form>
+    }
+  </div>
+</div>

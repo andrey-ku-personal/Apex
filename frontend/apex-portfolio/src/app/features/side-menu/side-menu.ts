@@ -15,6 +15,7 @@ export class SideMenu {
   protected readonly menuConfig: MenuConfig = {
     'Reference data': [
       { label: 'Metadata', route: '/metadata', icon: 'storage' },
+      { label: 'Issuers', route: '/issuer', icon: 'domain' },
     ],
   };
 

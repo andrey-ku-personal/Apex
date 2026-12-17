@@ -1,17 +1,12 @@
-import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { MetadataListFilter } from '../interfaces/metadata-list.filter';
-import { MetadataModel } from '../components/metadata-form/models/metadata.model';
-import { PaginatedResult } from '../../../../shared/components/filter/models/paginated-result.model';
-import { MetadataListModel } from '../components/metadata-list-table/models/metadata-list.models';
-import { MetadataCreateRequest } from '../interfaces/metadata-create-request.inteface';
+import { MetadataModel } from '../../../../shared/models/metadata.model';
+import { MetadataCreateRequest } from '../interfaces/metadata-create-request.interface';
 import { MetadataReorderRequest } from '../interfaces/metadata-reorder-request.interface';
+import { MetadataListApiService } from '../../../../shared/services/metadata-list-api.service';
 
 @Injectable()
-export class MetadataApiService {
-  private readonly http = inject(HttpClient);
-
+export class MetadataApiService extends MetadataListApiService {
   public get(id: number): Observable<MetadataModel> {
     return this.http.get<MetadataModel>(`metadata/get/${id}`);
   }
@@ -22,10 +17,6 @@ export class MetadataApiService {
 
   public update(id: number, request: MetadataModel): Observable<MetadataModel> {
     return this.http.put<MetadataModel>(`metadata/update/${id}`, request);
-  }
-
-  public getList(filter: MetadataListFilter): Observable<PaginatedResult<MetadataListModel>> {
-    return this.http.post<PaginatedResult<MetadataListModel>>('metadata/get/list', filter);
   }
 
   public reorder(request: MetadataReorderRequest): Observable<void> {

@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Apex.Portfolio.Features.Modules.Metadata;
 using Riok.Mapperly.Abstractions;
 using IssuerEntity = Apex.Portfolio.Domain.Entities.Issuer.Issuer;
@@ -7,6 +8,8 @@ namespace Apex.Portfolio.Features.Modules.Issuers;
 public class IssuerModel
 {
     public int Id { get; set; }
+
+    [JsonIgnore]
     public string UserId { get; set; } = null!;
     public string Name { get; set; } = default!;
     public MetadataModel? Sector { get; set; }

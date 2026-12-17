@@ -8,8 +8,8 @@ import { FilterSelect } from '../../../shared/components/filter/filter-select/fi
 import { editDialogInjector } from '../../../shared/components/form/edit-id';
 import { MetadataForm } from './components/metadata-form/metadata-form';
 import { MetadataListTable } from './components/metadata-list-table/metadata-list-table';
-import { MetadataListModel } from './components/metadata-list-table/models/metadata-list.models';
-import { MetadataListFilter } from './interfaces/metadata-list.filter';
+import { MetadataListModel } from '../../../shared/models/metadata-list.models';
+import { MetadataListFilter } from '../../../shared/models/metadata-list.filter';
 import { PaginatedResult } from '../../../shared/components/filter/models/paginated-result.model';
 import { METADATA_TYPE_OPTIONS, MetadataType } from '../../../shared/enums/metadata-type';
 import { OptionModel } from '../../../shared/models/option.model';

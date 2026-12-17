@@ -1,4 +1,4 @@
-import { MetadataType } from "../../../../shared/enums/metadata-type";
+import { MetadataType } from '../../../../shared/enums/metadata-type';
 
 export interface MetadataCreateRequest {
   type: MetadataType;

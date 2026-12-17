@@ -1,0 +1,49 @@
+<div class="page-wrapper">
+  <app-title-page
+    title="Issuers"
+    description="Bond issuing companies"
+  />
+  <div class="filter-card">
+    <div class="filter-row">
+      <button
+        tuiButton
+        appearance="outline"
+        size="m"
+        [iconStart]="'@tui.plus'"
+        (click)="openCreate()"
+      >
+        Create
+      </button>
+      <app-filter-search
+        placeholder="Search by name…"
+        [maxlength]="128"
+        [value]="filter().freeText ?? ''"
+        (valueChange)="onSearch($event)"
+      />
+    </div>
+
+    <div class="filter-section">
+      <app-metadata-filter-select
+        class="type-filter"
+        placeholder="All sectors"
+        [type]="metadataType.Sector"
+        [value]="filter().sectorId ?? ''"
+        (valueChange)="onChangeFilter('sectorId', $event)"
+      />
+      <app-metadata-filter-select
+        class="type-filter"
+        placeholder="All ratings"
+        [type]="metadataType.Rating"
+        [value]="filter().ratingId ?? ''"
+        (valueChange)="onChangeFilter('ratingId', $event)"
+      />
+    </div>
+  </div>
+
+  <app-issuer-list-table
+    [rows]="result().data"
+    [loading]="loading()"
+    (editRow)="onEdit($event)"
+    (deleteRow)="onDelete($event)"
+  />
+</div>

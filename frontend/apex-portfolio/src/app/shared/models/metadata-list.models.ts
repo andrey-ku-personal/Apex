@@ -1,4 +1,4 @@
-import { MetadataType } from "../../../../../../shared/enums/metadata-type";
+import { MetadataType } from '../enums/metadata-type';
 
 export interface MetadataListModel {
   id: number;

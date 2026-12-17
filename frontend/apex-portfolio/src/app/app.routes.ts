@@ -1,6 +1,11 @@
 import { Routes } from '@angular/router';
 import { MetadataPage } from './features/metadata/metadata-page/metadata-page';
+import { IssuerPage } from './features/issuer/issuer-page/issuer-page';
+import { IssuerFormPage } from './features/issuer/issuer-form-page/issuer-form-page';
 
 export const routes: Routes = [
   { path: 'metadata', component: MetadataPage },
+  { path: 'issuer', component: IssuerPage },
+  { path: 'issuer/create', component: IssuerFormPage },
+  { path: 'issuer/edit/:id', component: IssuerFormPage },
 ];

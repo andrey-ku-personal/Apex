@@ -8,7 +8,7 @@ import { injectContext } from '@taiga-ui/polymorpheus';
 import { FormSelect } from '../../../../../shared/components/form/form-select/form-select';
 import { FormText } from '../../../../../shared/components/form/form-text/form-text';
 import { EDIT_ID } from '../../../../../shared/components/form/edit-id';
-import { MetadataModel } from './models/metadata.model';
+import { MetadataModel } from '../../../../../shared/models/metadata.model';
 import { METADATA_DATA_SECTION_TYPES, METADATA_TYPE_OPTIONS, MetadataType } from '../../../../../shared/enums/metadata-type';
 import { MetadataApiService } from '../../services/metadata-api.service';
 import { MetadataFormFactory } from './factories/metadata-form.factory';

@@ -22,7 +22,6 @@ namespace Apex.Portfolio.Features.Modules.Metadata;
 public class GetListFilter : PageFilter
 {
     public new string SortBy { get; set; } = "Priority";
-    public new bool IsAscending { get; set; } = true;
 
     public MetadataType? Type { get; set; }
 }

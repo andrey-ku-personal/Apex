@@ -25,6 +25,7 @@ export class FormSelect extends FormControlAbstract<string> {
   public readonly placeholder = input<string>('');
   public readonly options = input<OptionModel[]>([]);
   public readonly required = input(false);
+  public readonly cleaner = input(false);
 
   protected readonly stringify = computed(() => {
     const labels = new Map(this.options().map((option) => [option.value, option.label]));

@@ -1,7 +1,7 @@
 import { inject, Injectable } from "@angular/core";
 import { FormControl, FormGroup, NonNullableFormBuilder, Validators } from "@angular/forms";
 import { MetadataType } from "../../../../../../shared/enums/metadata-type";
-import { MetadataModel } from "../models/metadata.model";
+import { MetadataModel } from "../../../../../../shared/models/metadata.model";
 import { BrokerScheduleModel } from "../models/broker-schedule.model";
 
 export type MetadataFormGroup = FormGroup<{

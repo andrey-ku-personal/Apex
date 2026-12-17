@@ -1,5 +1,5 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners, signal } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { routes } from './app.routes';
 import { provideTaiga } from '@taiga-ui/core';
 import { TUI_LANGUAGE } from '@taiga-ui/i18n';
@@ -11,9 +11,8 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideTaiga(),
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
+    provideRouter(routes, withComponentInputBinding()),
     { provide: TUI_LANGUAGE, useFactory: () => signal(TUI_ENGLISH_LANGUAGE) },
-    provideTaiga(),
     provideHttpClient(withInterceptors([apiInterceptor]))
   ],
 };

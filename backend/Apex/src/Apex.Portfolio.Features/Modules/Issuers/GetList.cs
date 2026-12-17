@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using System.Security.Claims;
+using System.Text.Json.Serialization;
 using Apex.Portfolio.Factories;
 using Apex.Portfolio.Features.Modules.Metadata;
 using Apex.Portfolio.Persistance;
@@ -21,6 +22,7 @@ namespace Apex.Portfolio.Features.Modules.Issuers;
 
 public class GetListFilter : PageFilter
 {
+    [JsonIgnore]
     public string UserId { get; set; } = null!;
     public int? SectorId { get; set; }
     public int? RatingId { get; set; }

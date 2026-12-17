@@ -1,6 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
-import { MetadataListModel } from './models/metadata-list.models';
+import { MetadataListModel } from '../../../../../shared/models/metadata-list.models';
 import { TuiIcon, TuiLoader } from '@taiga-ui/core';
 import { METADATA_TYPE_OPTIONS, MetadataType } from '../../../../../shared/enums/metadata-type';
 
