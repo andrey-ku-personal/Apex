@@ -1,45 +1,44 @@
 <div class="page-wrapper">
-  <div class="form-card">
-    <div class="card-header">
+  <div class="toolbar-card">
+    <button
+      type="button"
+      tuiButton
+      appearance="outline"
+      size="m"
+      class="back-btn"
+      [iconStart]="'@tui.chevron-left'"
+      (click)="cancel()"
+      aria-label="Back"
+    ></button>
+
+    <div class="actions">
       <button
         type="button"
         tuiButton
         appearance="outline"
         size="m"
-        class="back-btn"
-        [iconStart]="'@tui.chevron-left'"
+        [disabled]="submitting()"
         (click)="cancel()"
-        aria-label="Back"
-      ></button>
-      <div class="card-titles">
-        <h2>Issuer</h2>
-        <p>Bond issuing company</p>
-      </div>
-      <div class="card-actions">
-        <button
-          type="button"
-          tuiButton
-          appearance="outline"
-          size="m"
-          [disabled]="submitting()"
-          (click)="cancel()"
-        >
-          Cancel
-        </button>
-        <button
-          type="submit"
-          form="issuer-form"
-          tuiButton
-          appearance="outline"
-          size="m"
-          [loading]="submitting()"
-          [iconStart]="'@tui.check'"
-          [disabled]="form.pristine || submitting()"
-        >
-          Save
-        </button>
-      </div>
+      >
+        Cancel
+      </button>
+      <button
+        type="submit"
+        form="issuer-form"
+        tuiButton
+        appearance="outline"
+        size="m"
+        [loading]="submitting()"
+        [iconStart]="'@tui.check'"
+        [disabled]="form.pristine || submitting()"
+      >
+        Save
+      </button>
     </div>
+  </div>
+
+  <div class="form-card">
+    <h2 class="form-title">Issuer</h2>
 
     @if (loading()) {
       <div class="state">
