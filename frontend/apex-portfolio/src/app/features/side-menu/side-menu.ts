@@ -17,6 +17,9 @@ export class SideMenu {
       { label: 'Metadata', route: '/metadata', icon: 'storage' },
       { label: 'Issuers', route: '/issuer', icon: 'domain' },
     ],
+    'Portfolio': [
+      { label: 'Bonds', route: '/bond', icon: 'trending_up' },
+    ],
   };
 
   protected readonly sections = Object.entries(this.menuConfig);

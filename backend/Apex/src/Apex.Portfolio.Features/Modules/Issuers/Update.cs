@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Apex.Portfolio.Factories;
 using Apex.Portfolio.Features.Modules.Metadata;
 using Apex.Portfolio.Persistance;
@@ -94,5 +93,5 @@ public class UpdateController(UpdateHandler handler) : SharedController
         description: "Update own Issuer by id")]
     [OpenApiTags("Issuer")]
     public async Task<IssuerModel> Update([FromRoute] int id, [FromBody] UpdateRequest request, CancellationToken cancellationToken = default)
-        => await handler.Handle(new IssuerQuery { Id = id, UserId = User.FindFirstValue("sub")! }, request, cancellationToken);
+        => await handler.Handle(new IssuerQuery { Id = id, UserId = UserId }, request, cancellationToken);
 }

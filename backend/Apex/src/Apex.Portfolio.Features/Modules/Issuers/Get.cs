@@ -1,5 +1,4 @@
 using System.Linq.Expressions;
-using System.Security.Claims;
 using Apex.Portfolio.Factories;
 using Apex.Portfolio.Persistance;
 using Apex.Shared.Core.Controllers;
@@ -70,5 +69,5 @@ public class GetController(GetHandler handler) : SharedController
         description: "Get own Issuer by id")]
     [OpenApiTags("Issuer")]
     public async Task<IssuerModel> Get([FromRoute] int id, CancellationToken cancellationToken = default)
-        => await handler.Handle(new IssuerQuery { Id = id, UserId = User.FindFirstValue("sub")! }, cancellationToken);
+        => await handler.Handle(new IssuerQuery { Id = id, UserId = UserId }, cancellationToken);
 }

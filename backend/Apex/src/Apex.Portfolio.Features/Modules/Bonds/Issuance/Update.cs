@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Apex.Portfolio.Factories;
 using Apex.Portfolio.Features.Modules.Issuers;
 using Apex.Portfolio.Persistance;
@@ -92,5 +91,5 @@ public class UpdateController(UpdateHandler handler) : SharedController
         description: "Update own Bond by ticker")]
     [OpenApiTags("Bond")]
     public async Task<BondModel> Update([FromRoute] string ticker, [FromBody] UpdateRequest request, CancellationToken cancellationToken = default)
-        => await handler.Handle(new BondQuery { Ticker = ticker, UserId = User.FindFirstValue("sub")! }, request, cancellationToken);
+        => await handler.Handle(new BondQuery { Ticker = ticker, UserId = UserId }, request, cancellationToken);
 }

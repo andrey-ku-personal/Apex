@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Apex.Portfolio.Features.Modules.Issuers;
 using Riok.Mapperly.Abstractions;
 using BondEntity = Apex.Portfolio.Domain.Entities.Bond.Bond;
@@ -7,6 +8,8 @@ namespace Apex.Portfolio.Features.Modules.Bonds.Issuance;
 public class BondModel
 {
     public string Ticker { get; set; } = default!;
+
+    [JsonIgnore]
     public string UserId { get; set; } = null!;
     public IssuerModel? Issuer { get; set; }
 

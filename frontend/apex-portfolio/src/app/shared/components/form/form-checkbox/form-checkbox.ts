@@ -20,4 +20,5 @@ import { FormControlAbstract } from '../abstract/form-control.abstract';
 })
 export class FormCheckbox extends FormControlAbstract<boolean | null> {
   public readonly label = input('');
+  public readonly note = input('');
 }

@@ -1,0 +1,148 @@
+<div class="page-wrapper">
+  <div class="toolbar-card">
+    <button
+      type="button"
+      tuiButton
+      appearance="outline"
+      size="s"
+      class="back-btn"
+      [iconStart]="'@tui.chevron-left'"
+      (click)="cancel()"
+      aria-label="Back"
+    ></button>
+
+    <div class="heading">
+      <h1 class="title">{{ title() }}</h1>
+      <p class="subtitle">Issue passport</p>
+    </div>
+
+    <div class="actions">
+      <button
+        type="button"
+        tuiButton
+        appearance="outline-destructive"
+        size="s"
+        [disabled]="submitting()"
+        (click)="cancel()"
+      >
+        Cancel
+      </button>
+      <button
+        type="submit"
+        form="bond-form"
+        tuiButton
+        appearance="outline"
+        size="s"
+        [loading]="submitting()"
+        [iconStart]="'@tui.check'"
+        [disabled]="form.pristine || submitting()"
+      >
+        Save
+      </button>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="card-head">
+      <h2 class="card-title">Issue data</h2>
+      <div class="currency">
+        <span class="currency-label">Currency <span class="req">*</span></span>
+        <div
+          class="seg"
+          [class.invalid]="form.controls.currencyId.invalid && form.controls.currencyId.touched"
+        >
+          @for (currency of currencies(); track currency.id) {
+            <button
+              type="button"
+              class="seg-btn"
+              [class.active]="form.controls.currencyId.value === currency.id"
+              (click)="selectCurrency(currency.id)"
+            >
+              {{ currency.name }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="state">
+        <tui-loader size="m" />
+      </div>
+    } @else {
+      <form id="bond-form" [formGroup]="form" (ngSubmit)="submit()">
+        <app-form-text
+          formControlName="ticker"
+          label="Ticker"
+          placeholder="OFZ-26228"
+          [maxlength]="64"
+          [required]="true"
+        />
+
+        <div class="period-field">
+          <label class="field-label">
+            Circulation period
+            <span class="req">*</span>
+          </label>
+          <div class="range">
+            <app-form-date class="range-date" formControlName="placementDate" />
+            <span class="range-sep">→</span>
+            <app-form-date class="range-date" formControlName="maturityDate" />
+          </div>
+        </div>
+
+        <app-issuer-select
+          formControlName="issuerId"
+          label="Issuer"
+          placeholder="Not selected"
+          [required]="true"
+        />
+
+        <app-form-number
+          formControlName="paymentDay"
+          label="Payment day"
+          placeholder="15"
+          [required]="true"
+          [min]="1"
+          [max]="31"
+          [precision]="0"
+        />
+
+        <app-metadata-select
+          formControlName="paymentFrequencyId"
+          label="Payment frequency"
+          placeholder="Not selected"
+          [type]="metadataType.PaymentFrequency"
+          [required]="true"
+        />
+
+        <app-form-number
+          formControlName="parPrice"
+          label="Par value"
+          placeholder="1000"
+          [required]="true"
+          [min]="0.01"
+          [precision]="2"
+        />
+
+        <div class="check-field">
+          <label class="field-label">Refinancing rate</label>
+          <app-form-checkbox
+            formControlName="isRefinancingLinked"
+            label="Floater"
+            note="Key rate + margin"
+          />
+        </div>
+
+        <app-form-number
+          formControlName="rate"
+          label="Coupon rate, %"
+          placeholder="12.25"
+          [required]="true"
+          [min]="0"
+          [precision]="4"
+        />
+      </form>
+    }
+  </div>
+</div>

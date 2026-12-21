@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Apex.Portfolio.Persistance;
 using Apex.Shared.Core.Controllers;
 using Apex.Shared.Core.Exceptions;
@@ -43,5 +42,5 @@ public class DeleteController(DeleteHandler handler) : SharedController
         description: "Delete own Issuer by id if it is not used by bonds")]
     [OpenApiTags("Issuer")]
     public async Task Delete([FromRoute] int id, CancellationToken cancellationToken = default)
-        => await handler.Handle(new IssuerQuery { Id = id, UserId = User.FindFirstValue("sub")! }, cancellationToken);
+        => await handler.Handle(new IssuerQuery { Id = id, UserId = UserId }, cancellationToken);
 }

@@ -10,7 +10,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NSwag.Annotations;
 using Riok.Mapperly.Abstractions;
-using System.Security.Claims;
 using IssuerEntity = Apex.Portfolio.Domain.Entities.Issuer.Issuer;
 using ValidationException = Apex.Shared.Core.Exceptions.ValidationException;
 
@@ -83,7 +82,7 @@ public class CreateController(CreateHandler handler) : SharedController
     [OpenApiTags("Issuer")]
     public async Task<IssuerModel> Create([FromBody] CreateRequest request, CancellationToken cancellationToken = default)
     {
-        request.UserId = User.FindFirstValue("sub")!;
+        request.UserId = UserId;
         return await handler.Handle(request, cancellationToken);
     }
 }

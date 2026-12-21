@@ -1,5 +1,5 @@
 using System.Linq.Expressions;
-using System.Security.Claims;
+using System.Text.Json.Serialization;
 using Apex.Portfolio.Factories;
 using Apex.Portfolio.Features.Modules.Metadata;
 using Apex.Portfolio.Persistance;
@@ -26,6 +26,7 @@ public class GetListFilter : PageFilter
         SortBy = "Ticker";
     }
 
+    [JsonIgnore]
     public string UserId { get; set; } = null!;
     public int? CurrencyId { get; set; }
     public int? PaymentFrequencyId { get; set; }
@@ -87,35 +88,6 @@ public partial class BondListViewMapper
 #pragma warning restore RMG012
 }
 
-public class GetListHandler(
-    IDbContextFactory<EntitiesDbContext> dbFactory,
-    IMapperFactory mapperFactory,
-    IValidationRunner validation)
-    : GetListHandler<BondListViewModel, GetListFilter, BondViewEntity, BondListQuery>(dbFactory, validation)
-{
-    protected override BondListQuery MapToQuery(GetListFilter filter)
-        => mapperFactory.GetMapper<BondListViewMapper>().MapToQuery(filter);
-
-    protected override List<BondListViewModel> MapToModel(List<BondViewEntity> views)
-        => mapperFactory.GetMapper<BondListViewMapper>().MapToModel(views);
-}
-
-[Authorize]
-public class GetListController(GetListHandler handler) : SharedController
-{
-    [HttpPost("Bond/Get/List")]
-    [OpenApiOperation(
-        operationId: "Bond.Get/List",
-        summary: "Get List Bonds",
-        description: "Get paginated list of own Bonds")]
-    [OpenApiTags("Bond")]
-    public async Task<PageDataResponse<BondListViewModel>> GetList([FromBody] GetListFilter filter, CancellationToken cancellationToken = default)
-    {
-        filter.UserId = User.FindFirstValue("sub")!;
-        return await handler.Handle(filter, cancellationToken);
-    }
-}
-
 public class BondListQuery : BaseSortQuery<BondViewEntity>
 {
     public string UserId { get; set; } = null!;
@@ -151,4 +123,33 @@ public class BondListQuery : BaseSortQuery<BondViewEntity>
 
     public override List<Expression<Func<BondViewEntity, object>>> GetIncludes()
         => [bond => bond.Issuer!, bond => bond.Sector!, bond => bond.Rating!, bond => bond.Currency!, bond => bond.PaymentFrequency!];
+}
+
+public class GetListHandler(
+    IDbContextFactory<EntitiesDbContext> dbFactory,
+    IMapperFactory mapperFactory,
+    IValidationRunner validation)
+    : GetListHandler<BondListViewModel, GetListFilter, BondViewEntity, BondListQuery>(dbFactory, validation)
+{
+    protected override BondListQuery MapToQuery(GetListFilter filter)
+        => mapperFactory.GetMapper<BondListViewMapper>().MapToQuery(filter);
+
+    protected override List<BondListViewModel> MapToModel(List<BondViewEntity> views)
+        => mapperFactory.GetMapper<BondListViewMapper>().MapToModel(views);
+}
+
+[Authorize]
+public class GetListController(GetListHandler handler) : SharedController
+{
+    [HttpPost("Bond/Get/List")]
+    [OpenApiOperation(
+        operationId: "Bond.Get/List",
+        summary: "Get List Bonds",
+        description: "Get paginated list of own Bonds")]
+    [OpenApiTags("Bond")]
+    public async Task<PageDataResponse<BondListViewModel>> GetList([FromBody] GetListFilter filter, CancellationToken cancellationToken = default)
+    {
+        filter.UserId = UserId;
+        return await handler.Handle(filter, cancellationToken);
+    }
 }

@@ -1,5 +1,4 @@
 using System.Linq.Expressions;
-using System.Security.Claims;
 using Apex.Portfolio.Factories;
 using Apex.Portfolio.Persistance;
 using Apex.Shared.Core.Controllers;
@@ -58,7 +57,7 @@ public class GetController(GetHandler handler) : SharedController
         description: "Get own Bond by ticker")]
     [OpenApiTags("Bond")]
     public async Task<BondModel> Get([FromRoute] string ticker, CancellationToken cancellationToken = default)
-        => await handler.Handle(new BondQuery { Ticker = ticker, UserId = User.FindFirstValue("sub")! }, cancellationToken);
+        => await handler.Handle(new BondQuery { Ticker = ticker, UserId = UserId }, cancellationToken);
 }
 
 public class BondQuery : BaseQuery<BondEntity>

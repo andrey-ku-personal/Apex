@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Apex.Portfolio.Factories;
 using Apex.Portfolio.Features.Modules.Issuers;
 using Apex.Portfolio.Persistance;
@@ -81,7 +80,7 @@ public class CreateController(CreateHandler handler) : SharedController
     [OpenApiTags("Bond")]
     public async Task<BondModel> Create([FromBody] CreateRequest request, CancellationToken cancellationToken = default)
     {
-        request.UserId = User.FindFirstValue("sub")!;
+        request.UserId = UserId;
         return await handler.Handle(request, cancellationToken);
     }
 }

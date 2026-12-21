@@ -25,6 +25,7 @@ public static class InjectionExtension
         services.AddControllers(options =>
         {
             options.Filters.Add<ExceptionHandlerAttribute>();
+            options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
         })
         .AddJsonOptions(options =>
         {

@@ -1,5 +1,4 @@
 using System.Linq.Expressions;
-using System.Security.Claims;
 using System.Text.Json.Serialization;
 using Apex.Portfolio.Factories;
 using Apex.Portfolio.Features.Modules.Metadata;
@@ -124,7 +123,7 @@ public class GetListController(GetListHandler handler) : SharedController
     [OpenApiTags("Issuer")]
     public async Task<PageDataResponse<IssuerListModel>> GetList([FromBody] GetListFilter filter, CancellationToken cancellationToken = default)
     {
-        filter.UserId = User.FindFirstValue("sub")!;
+        filter.UserId = UserId;
         return await handler.Handle(filter, cancellationToken);
     }
 }
