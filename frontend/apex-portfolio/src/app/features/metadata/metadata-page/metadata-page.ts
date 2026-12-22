@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, INJECTOR, OnInit, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TitlePage } from '../../../shared/components/title/title-page/title-page';
 import { PolymorpheusComponent } from '@taiga-ui/polymorpheus';
@@ -80,6 +81,10 @@ export class MetadataPage implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (result) => this.result.set({ totalCount: result.totalCount, data: result.data }),
+        error: () => {
+          this.loading.set(false);
+          this.toast.showError('Metadata', 'Failed to load the list');
+        },
         complete: () => this.loading.set(false),
       });
   }
@@ -104,6 +109,10 @@ export class MetadataPage implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => this.toast.showSuccess('Metadata', 'Record deleted'),
+        error: (response: HttpErrorResponse) => {
+          this.toast.showError('Metadata', response.error?.errors?.[0] ?? 'Failed to delete the record');
+          this.load();
+        },
         complete: () => this.load(),
       });
   }

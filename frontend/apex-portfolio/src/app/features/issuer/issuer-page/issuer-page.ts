@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { TitlePage } from '../../../shared/components/title/title-page/title-page';
@@ -62,6 +63,10 @@ export class IssuerPage implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (result) => this.result.set({ totalCount: result.totalCount, data: result.data }),
+        error: () => {
+          this.loading.set(false);
+          this.toast.showError('Issuers', 'Failed to load the list');
+        },
         complete: () => this.loading.set(false),
       });
   }
@@ -73,7 +78,10 @@ export class IssuerPage implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => this.toast.showSuccess('Issuers', 'Record deleted'),
-        error: () => this.toast.showError('Issuers', 'Issuer is used by bonds'),
+        error: (response: HttpErrorResponse) => {
+          this.toast.showError('Issuers', response.error?.errors?.[0] ?? 'Failed to delete the record');
+          this.load();
+        },
         complete: () => this.load(),
       });
   }

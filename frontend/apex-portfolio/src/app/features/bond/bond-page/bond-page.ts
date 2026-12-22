@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, INJECTOR, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { PolymorpheusComponent } from '@taiga-ui/polymorpheus';
+import { TuiButton, TuiDialogService } from '@taiga-ui/core';
 import { TitlePage } from '../../../shared/components/title/title-page/title-page';
-import { TuiButton } from '@taiga-ui/core';
 import { FilterSearch } from '../../../shared/components/filter/filter-search/filter-search';
 import { MetadataFilterSelect } from '../../../shared/components/filter/metadata-filter-select/metadata-filter-select';
 import { MetadataType } from '../../../shared/enums/metadata-type';
@@ -12,6 +13,8 @@ import { BondListTable } from './components/bond-list-table/bond-list-table';
 import { BondListFilter } from '../interfaces/bond-list.filter';
 import { BondApiService } from '../services/bond-api.service';
 import { BondListViewModel } from '../models/bond-list-view.model';
+import { OperationDialog } from '../operation-page/components/operation-dialog/operation-dialog';
+import { operationDialogInjector } from '../operation-page/components/operation-dialog/operation-bond';
 
 type BondFilterField = 'currencyId' | 'paymentFrequencyId' | 'sectorId' | 'ratingId';
 
@@ -28,6 +31,8 @@ export class BondPage implements OnInit {
   private readonly apiService = inject(BondApiService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly toast = inject(ToastService);
+  private readonly dialogs = inject(TuiDialogService);
+  private readonly injector = inject(INJECTOR);
 
   protected readonly result = signal<PaginatedResult<BondListViewModel>>({ totalCount: 0, data: [] });
   protected readonly loading = signal(false);
@@ -45,6 +50,19 @@ export class BondPage implements OnInit {
 
   protected onEdit(row: BondListViewModel): void {
     void this.router.navigate(['/bond', 'edit', row.ticker]);
+  }
+
+  protected onOperation(row: BondListViewModel): void {
+    this.dialogs
+      .open(new PolymorpheusComponent(OperationDialog, operationDialogInjector({
+        ticker: row.ticker,
+        currency: row.currency.name,
+      }, this.injector)), {
+        size: 'm',
+      })
+      .subscribe(() => {
+        this.toast.showSuccess('Operations', 'Operation saved');
+      });
   }
 
   protected onSearch(value: string): void {

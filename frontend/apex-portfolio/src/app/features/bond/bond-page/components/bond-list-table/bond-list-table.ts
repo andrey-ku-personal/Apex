@@ -1,9 +1,9 @@
 import { Component, input, output } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { TuiLoader } from '@taiga-ui/core';
+import { TuiButton, TuiLoader } from '@taiga-ui/core';
 import { BondListViewModel } from '../../../models/bond-list-view.model';
 @Component({
-  imports: [DatePipe, TuiLoader],
+  imports: [DatePipe, TuiButton, TuiLoader],
   selector: 'app-bond-list-table',
   styleUrl: './bond-list-table.scss',
   templateUrl: './bond-list-table.html',
@@ -13,8 +13,13 @@ export class BondListTable {
   public readonly loading = input(false);
 
   public readonly editRow = output<BondListViewModel>();
+  public readonly operationRow = output<BondListViewModel>();
 
   protected onRowClick(row: BondListViewModel): void {
     this.editRow.emit(row);
+  }
+
+  protected onOperationClick(row: BondListViewModel): void {
+    this.operationRow.emit(row);
   }
 }

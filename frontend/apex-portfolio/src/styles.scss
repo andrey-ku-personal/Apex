@@ -7,11 +7,11 @@
   --ink: #111111;
   --ink-2: #484843;
   --ink-3: #9C9C94;
-  --indigo: #087E5B;
-  --indigo-600: #06674A;
-  --indigo-700: #05523C;
-  --indigo-50: #D8F1E8;
-  --indigo-100: #EBF8F3;
+  --indigo: #273B83;
+  --indigo-600: #1F3070;
+  --indigo-700: #182657;
+  --indigo-50: #E8EBF5;
+  --indigo-100: #F2F4FA;
   --amber: #D98A00;
   --amber-50: #FFF2D9;
   --red: #DC2626;
@@ -23,7 +23,7 @@
   --shadow-sm: 0 1px 2px rgba(18, 17, 15, 0.04);
   --shadow-md: 0 2px 8px rgba(18, 17, 15, 0.06), 0 1px 2px rgba(18, 17, 15, 0.04);
   --shadow-lg: 0 8px 24px rgba(18, 17, 15, 0.08), 0 2px 6px rgba(18, 17, 15, 0.04);
-  --shadow-indigo: 0 4px 14px rgba(8, 126, 91, 0.3);
+  --shadow-indigo: 0 4px 14px rgba(39, 59, 131, 0.3);
   --radius: 10px;
   --radius-sm: 6px;
   --radius-lg: 14px;
@@ -72,6 +72,71 @@ body {
 .mono {
   font-family: 'Geist Mono', ui-monospace, monospace;
   font-feature-settings: 'tnum';
+}
+
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 3px;
+
+  .seg-btn {
+    padding: 0.375rem 0.875rem;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    &:hover {
+      color: var(--ink);
+    }
+
+    &.active {
+      background: var(--surface);
+      color: var(--indigo-700);
+      box-shadow: var(--shadow-sm);
+    }
+  }
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1875rem 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  font-family: 'Geist Mono', ui-monospace, monospace;
+
+  .badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+}
+
+.badge-ok {
+  background: var(--ok-50);
+  color: var(--ok);
+}
+
+.badge-red {
+  background: var(--red-50);
+  color: var(--red);
+}
+
+.badge-blue {
+  background: var(--blue-50);
+  color: var(--blue);
 }
 
 .material-symbols-outlined {

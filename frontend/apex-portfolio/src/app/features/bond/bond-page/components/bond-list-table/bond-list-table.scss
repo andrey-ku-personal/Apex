@@ -42,6 +42,10 @@
         &.col-date {
           width: 120px;
         }
+
+        &.col-actions {
+          width: 140px;
+        }
       }
     }
 
@@ -74,6 +78,10 @@
 
         &.num {
           font-variant-numeric: tabular-nums;
+        }
+
+        &.actions {
+          text-align: right;
         }
 
         &.empty {

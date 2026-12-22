@@ -1,0 +1,19 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { OperationListFilter } from '../interfaces/operation-list.filter';
+import { OperationListModel, OperationModel } from '../models/operation.model';
+import { PaginatedResult } from '../../../shared/components/filter/models/paginated-result.model';
+
+@Injectable()
+export class OperationApiService {
+  private readonly http = inject(HttpClient);
+
+  public create(request: OperationModel): Observable<OperationModel> {
+    return this.http.post<OperationModel>('bondoperation/create', request);
+  }
+
+  public getList(filter: OperationListFilter): Observable<PaginatedResult<OperationListModel>> {
+    return this.http.post<PaginatedResult<OperationListModel>>('bondoperation/get/list', filter);
+  }
+}

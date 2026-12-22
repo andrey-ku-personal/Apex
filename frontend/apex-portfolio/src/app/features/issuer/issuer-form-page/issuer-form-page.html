@@ -4,7 +4,6 @@
       type="button"
       tuiButton
       appearance="outline"
-      size="m"
       class="back-btn"
       [iconStart]="'@tui.chevron-left'"
       (click)="cancel()"
@@ -16,7 +15,6 @@
         type="button"
         tuiButton
         appearance="outline"
-        size="m"
         [disabled]="submitting()"
         (click)="cancel()"
       >
@@ -27,7 +25,6 @@
         form="issuer-form"
         tuiButton
         appearance="outline"
-        size="m"
         [loading]="submitting()"
         [iconStart]="'@tui.check'"
         [disabled]="form.pristine || submitting()"
@@ -42,7 +39,7 @@
 
     @if (loading()) {
       <div class="state">
-        <tui-loader size="m" />
+        <tui-loader size="s" />
       </div>
     } @else {
       <form id="issuer-form" [formGroup]="form" (ngSubmit)="submit()">

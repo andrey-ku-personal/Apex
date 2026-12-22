@@ -89,38 +89,8 @@
     }
 
     .seg {
-      display: inline-flex;
-      gap: 2px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 3px;
-
       &.invalid {
         border-color: var(--red);
-      }
-
-      .seg-btn {
-        padding: 0.375rem 0.875rem;
-        border: 0;
-        border-radius: 7px;
-        background: transparent;
-        color: var(--ink-2);
-        font: inherit;
-        font-size: 0.8125rem;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.15s ease;
-
-        &:hover {
-          color: var(--ink);
-        }
-
-        &.active {
-          background: var(--surface);
-          color: var(--indigo-700);
-          box-shadow: var(--shadow-sm);
-        }
       }
     }
 
