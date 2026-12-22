@@ -60,6 +60,7 @@ public static class InjectionExtension
         services.AddScoped<BondsIssuance.GetHandler>();
         services.AddScoped<BondsIssuance.CreateHandler>();
         services.AddScoped<BondsIssuance.UpdateHandler>();
+        services.AddScoped<BondsIssuance.DeleteHandler>();
         services.AddScoped<BondsIssuance.GetListHandler>();
 
         services.AddScoped<BondsOperations.GetHandler>();

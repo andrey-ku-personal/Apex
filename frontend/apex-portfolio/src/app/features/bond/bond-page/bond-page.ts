@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { PolymorpheusComponent } from '@taiga-ui/polymorpheus';
 import { TuiButton, TuiDialogService } from '@taiga-ui/core';
+import { TUI_CONFIRM } from '@taiga-ui/kit';
 import { TitlePage } from '../../../shared/components/title/title-page/title-page';
 import { FilterSearch } from '../../../shared/components/filter/filter-search/filter-search';
 import { MetadataFilterSelect } from '../../../shared/components/filter/metadata-filter-select/metadata-filter-select';
@@ -62,6 +63,33 @@ export class BondPage implements OnInit {
       })
       .subscribe(() => {
         this.toast.showSuccess('Operations', 'Operation saved');
+      });
+  }
+
+  protected onDelete(row: BondListViewModel): void {
+    this.dialogs
+      .open(TUI_CONFIRM, {
+        size: 's',
+        data: {
+          content: `Delete bond ${row.ticker} together with all its operations?`,
+          yes: 'Delete',
+          no: 'Cancel',
+        },
+      })
+      .subscribe((confirmed) => {
+        if (!confirmed) {
+          return;
+        }
+
+        this.apiService.delete(row.ticker)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe({
+            next: () => {
+              this.toast.showSuccess('Bonds', 'Bond deleted');
+              this.load();
+            },
+            error: () => this.toast.showError('Bonds', 'Failed to delete the bond'),
+          });
       });
   }
 

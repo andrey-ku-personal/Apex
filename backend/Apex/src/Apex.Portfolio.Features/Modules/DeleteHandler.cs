@@ -20,6 +20,8 @@ public abstract class DeleteHandler<TEntity, TQuery>(IDbContextFactory<EntitiesD
 
         await db.BeginTransactionAsync(cancellationToken);
 
+        await DeleteDependents(db, query, cancellationToken);
+
         var entity = await db.Set<TEntity>()
             .ByQuery(query)
             .FirstOrDefaultAsync(cancellationToken)
@@ -29,6 +31,9 @@ public abstract class DeleteHandler<TEntity, TQuery>(IDbContextFactory<EntitiesD
 
         await db.CommitOrReferenceConflictAsync(typeof(TEntity).Name, cancellationToken);
     }
+
+    protected virtual Task DeleteDependents(EntitiesDbContext db, TQuery query, CancellationToken cancellationToken)
+        => Task.CompletedTask;
 
     protected virtual Task Validate(EntitiesDbContext db, TQuery query, CancellationToken cancellationToken)
         => Task.CompletedTask;

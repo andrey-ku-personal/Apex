@@ -22,6 +22,10 @@ export class BondApiService {
     return this.http.put<BondModel>(`bond/update/${encodeURIComponent(ticker)}`, request);
   }
 
+  public delete(ticker: string): Observable<void> {
+    return this.http.delete<void>(`bond/delete/${encodeURIComponent(ticker)}`);
+  }
+
   public getList(filter: BondListFilter): Observable<PaginatedResult<BondListViewModel>> {
     return this.http.post<PaginatedResult<BondListViewModel>>('bond/get/list', filter);
   }

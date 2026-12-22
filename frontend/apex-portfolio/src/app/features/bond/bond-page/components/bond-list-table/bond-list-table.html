@@ -30,15 +30,26 @@
             <td class="dim num">{{ row.rate }}</td>
             <td class="dim date">{{ row.maturityDate | date: 'mediumDate' }}</td>
             <td class="actions" (click)="$event.stopPropagation()">
-              <button
-                type="button"
-                tuiButton
-                appearance="outline"
-                size="s"
-                (click)="onOperationClick(row)"
-              >
-                Operation
-              </button>
+              <div class="btns">
+                <button
+                  type="button"
+                  tuiButton
+                  appearance="outline"
+                  size="s"
+                  (click)="onOperationClick(row)"
+                >
+                  Operation
+                </button>
+                <button
+                  type="button"
+                  tuiIconButton
+                  appearance="outline-destructive"
+                  size="s"
+                  [iconStart]="'@tui.trash'"
+                  aria-label="Delete"
+                  (click)="onDeleteClick(row)"
+                ></button>
+              </div>
             </td>
           </tr>
         } @empty {
