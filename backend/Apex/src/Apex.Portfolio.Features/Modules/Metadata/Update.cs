@@ -1,4 +1,3 @@
-using Apex.Portfolio.Domain.Entities.Metadata;
 using Apex.Portfolio.Factories;
 using Apex.Portfolio.Persistance;
 using Apex.Shared.Core.Controllers;
@@ -33,9 +32,6 @@ public class MetadataUpdateMapper
             throw new BadRequestException($"Metadata type cannot be changed from '{entity.Type}' to '{request.Type}'.");
 
         entity.Name = request.Name;
-
-        if (entity is Broker broker)
-            broker.Data = request.Data;
 
         return entity;
     }

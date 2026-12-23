@@ -26,11 +26,6 @@
         [required]="true"
       />
 
-      @switch (typeValue()) {
-        @case (metadataType.Broker) {
-          <app-metadata-broker-schedule formControlName="data" />
-        }
-      }
     </form>
 
     <div class="form-actions">

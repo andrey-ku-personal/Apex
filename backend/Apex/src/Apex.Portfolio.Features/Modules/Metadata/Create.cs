@@ -43,7 +43,7 @@ public class MetadataCreateMapper
             MetadataType.SubSector => new SubSector { Name = request.Name },
             MetadataType.TrustRating => new TrustRating { Name = request.Name },
             MetadataType.LegalForm => new LegalForm { Name = request.Name },
-            MetadataType.Broker => new Broker { Name = request.Name, Data = request.Data },
+            MetadataType.Broker => new Broker { Name = request.Name },
             _ => throw new BadRequestException($"Metadata type '{request.Type}' is not supported.")
         };
 

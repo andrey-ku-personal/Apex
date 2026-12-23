@@ -21,5 +21,3 @@ export const METADATA_TYPE_OPTIONS: OptionModel[] = [
   { value: MetadataType.LegalForm, label: 'Legal form' },
   { value: MetadataType.Broker, label: 'Broker' },
 ];
-
-export const METADATA_DATA_SECTION_TYPES: ReadonlySet<MetadataType> = new Set([MetadataType.Broker]);

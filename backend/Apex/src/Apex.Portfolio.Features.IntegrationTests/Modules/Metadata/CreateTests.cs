@@ -1,4 +1,3 @@
-using System.Text.Json.Nodes;
 using Apex.Portfolio.Domain.Enums;
 using Apex.Portfolio.Features.IntegrationTests.Modules.Metadata.Services;
 using Apex.Portfolio.Features.Modules.Metadata;
@@ -115,30 +114,5 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
             svc.Handle(new GetListFilter { Type = MetadataType.Currency, PageSize = 0 }, CancellationToken.None));
 
         page.Data[^1].Id.ShouldBe(created.Id);
-    }
-
-    [Theory]
-    [InlineData(null)]
-    [InlineData("""{"days":[1,2,3,4,5],"slots":[{"from":"09:00","to":"18:00"}]}""")]
-    [InlineData("""{"anything":"goes"}""")]
-    public async Task Can_Save_Data(string? data)
-    {
-        var model = Faker.FakeModel<CreateRequest>(MetadataType.Broker);
-        model.Data = data;
-
-        var created = await Fixture.UseServiceAsync<CreateHandler, MetadataModel>(svc =>
-            svc.Handle(model, CancellationToken.None));
-
-        var result = await Fixture.UseServiceAsync<GetHandler, MetadataModel>(svc =>
-            svc.Handle(created.Id, CancellationToken.None));
-
-        if (data is null)
-        {
-            result.Data.ShouldBeNull();
-        }
-        else
-        {
-            JsonNode.DeepEquals(JsonNode.Parse(data), JsonNode.Parse(result.Data!)).ShouldBeTrue();
-        }
     }
 }
