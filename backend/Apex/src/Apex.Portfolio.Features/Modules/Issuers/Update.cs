@@ -23,7 +23,10 @@ public class UpdateRequestValidator : AbstractValidator<UpdateRequest>
     {
         RuleFor(x => x.Name).NotNull().NotEmpty().MaximumLength(128);
         RuleFor(x => x.Sector!.Id).GreaterThan(0).When(x => x.Sector is not null);
-        RuleFor(x => x.Rating!.Id).GreaterThan(0).When(x => x.Rating is not null);
+        RuleFor(x => x.SubSector!.Id).GreaterThan(0).When(x => x.SubSector is not null);
+        RuleFor(x => x.CreditRating!.Id).GreaterThan(0).When(x => x.CreditRating is not null);
+        RuleFor(x => x.TrustRating!.Id).GreaterThan(0).When(x => x.TrustRating is not null);
+        RuleFor(x => x.LegalForm!.Id).GreaterThan(0).When(x => x.LegalForm is not null);
     }
 }
 
@@ -36,9 +39,15 @@ public partial class IssuerUpdateMapper
     [MapperIgnoreTarget(nameof(IssuerEntity.Id))]
     [MapperIgnoreTarget(nameof(IssuerEntity.UserId))]
     [MapperIgnoreTarget(nameof(IssuerEntity.Sector))]
-    [MapperIgnoreTarget(nameof(IssuerEntity.Rating))]
+    [MapperIgnoreTarget(nameof(IssuerEntity.SubSector))]
+    [MapperIgnoreTarget(nameof(IssuerEntity.CreditRating))]
+    [MapperIgnoreTarget(nameof(IssuerEntity.TrustRating))]
+    [MapperIgnoreTarget(nameof(IssuerEntity.LegalForm))]
     [MapProperty([nameof(UpdateRequest.Sector), nameof(MetadataModel.Id)], [nameof(IssuerEntity.SectorId)])]
-    [MapProperty([nameof(UpdateRequest.Rating), nameof(MetadataModel.Id)], [nameof(IssuerEntity.RatingId)])]
+    [MapProperty([nameof(UpdateRequest.SubSector), nameof(MetadataModel.Id)], [nameof(IssuerEntity.SubSectorId)])]
+    [MapProperty([nameof(UpdateRequest.CreditRating), nameof(MetadataModel.Id)], [nameof(IssuerEntity.CreditRatingId)])]
+    [MapProperty([nameof(UpdateRequest.TrustRating), nameof(MetadataModel.Id)], [nameof(IssuerEntity.TrustRatingId)])]
+    [MapProperty([nameof(UpdateRequest.LegalForm), nameof(MetadataModel.Id)], [nameof(IssuerEntity.LegalFormId)])]
     public partial void MapToEntity(UpdateRequest request, IssuerEntity entity);
 
 #pragma warning restore RMG020

@@ -19,25 +19,45 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         created.Sector.ShouldNotBeNull();
         created.Sector.Name.ShouldNotBeEmpty();
         created.Sector.Type.ShouldBe(MetadataType.Sector);
-        created.Rating.ShouldBeNull();
+        created.SubSector.ShouldBeNull();
+        created.CreditRating.ShouldBeNull();
+        created.TrustRating.ShouldBeNull();
+        created.LegalForm.ShouldBeNull();
     }
 
     [Fact]
-    public async Task Should_Create_Issuer_With_Rating()
+    public async Task Should_Create_Issuer_With_Metadata()
     {
-        var ratingId = await Fixture.CreateAttribute(MetadataType.Rating);
         var sectorId = await Fixture.CreateAttribute(MetadataType.Sector);
+        var subSectorId = await Fixture.CreateAttribute(MetadataType.SubSector);
+        var creditRatingId = await Fixture.CreateAttribute(MetadataType.CreditRating);
+        var trustRatingId = await Fixture.CreateAttribute(MetadataType.TrustRating);
+        var legalFormId = await Fixture.CreateAttribute(MetadataType.LegalForm);
 
         var model = Faker.FakeModel<CreateRequest>(
             new MetadataFeatures.MetadataModel { Id = sectorId },
-            new MetadataFeatures.MetadataModel { Id = ratingId });
+            new MetadataFeatures.MetadataModel { Id = creditRatingId });
+        model.SubSector = new MetadataFeatures.MetadataModel { Id = subSectorId };
+        model.TrustRating = new MetadataFeatures.MetadataModel { Id = trustRatingId };
+        model.LegalForm = new MetadataFeatures.MetadataModel { Id = legalFormId };
 
         var created = await Fixture.UseServiceAsync<CreateHandler, IssuerModel>(svc =>
             svc.Handle(model, CancellationToken.None));
 
-        created.Rating.ShouldNotBeNull();
-        created.Rating.Id.ShouldBe(ratingId);
-        created.Rating.Type.ShouldBe(MetadataType.Rating);
+        created.Sector.ShouldNotBeNull();
+        created.Sector.Id.ShouldBe(sectorId);
+        created.SubSector.ShouldNotBeNull();
+        created.SubSector.Id.ShouldBe(subSectorId);
+        created.SubSector.Type.ShouldBe(MetadataType.SubSector);
+        created.CreditRating.ShouldNotBeNull();
+        created.CreditRating.Id.ShouldBe(creditRatingId);
+        created.CreditRating.Type.ShouldBe(MetadataType.CreditRating);
+        created.TrustRating.ShouldNotBeNull();
+        created.TrustRating.Id.ShouldBe(trustRatingId);
+        created.TrustRating.Type.ShouldBe(MetadataType.TrustRating);
+        created.LegalForm.ShouldNotBeNull();
+        created.LegalForm.Id.ShouldBe(legalFormId);
+        created.LegalForm.Type.ShouldBe(MetadataType.LegalForm);
     }
 
     [Fact]
@@ -51,7 +71,10 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 
         created.Id.ShouldBeGreaterThan(0);
         created.Sector.ShouldBeNull();
-        created.Rating.ShouldBeNull();
+        created.SubSector.ShouldBeNull();
+        created.CreditRating.ShouldBeNull();
+        created.TrustRating.ShouldBeNull();
+        created.LegalForm.ShouldBeNull();
     }
 
     [Fact]

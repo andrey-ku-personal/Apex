@@ -65,17 +65,38 @@ public class DeleteTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         await Should.ThrowAsync<ConflictException>(() => Delete(sectorId));
     }
 
-    [Fact]
-    public async Task Should_Throw_When_Delete_Rating_Used_By_Issuer()
+    [Theory]
+    [InlineData(MetadataType.SubSector)]
+    [InlineData(MetadataType.CreditRating)]
+    [InlineData(MetadataType.TrustRating)]
+    [InlineData(MetadataType.LegalForm)]
+    public async Task Should_Throw_When_Delete_Metadata_Used_By_Issuer(MetadataType type)
     {
-        var ratingId = await Fixture.CreateAttribute(MetadataType.Rating);
+        var attributeId = await Fixture.CreateAttribute(type);
 
-        var model = IssuersFaker.FakeModel<Features.Modules.Issuers.CreateRequest>(new MetadataModel { Id = ratingId });
+        var model = IssuersFaker.FakeModel<Features.Modules.Issuers.CreateRequest>();
         model.UserId = SeedFixture.FakeUserId();
+
+        switch (type)
+        {
+            case MetadataType.SubSector:
+                model.SubSector = new MetadataModel { Id = attributeId };
+                break;
+            case MetadataType.CreditRating:
+                model.CreditRating = new MetadataModel { Id = attributeId };
+                break;
+            case MetadataType.TrustRating:
+                model.TrustRating = new MetadataModel { Id = attributeId };
+                break;
+            case MetadataType.LegalForm:
+                model.LegalForm = new MetadataModel { Id = attributeId };
+                break;
+        }
+
         await Fixture.UseServiceAsync<Features.Modules.Issuers.CreateHandler, Features.Modules.Issuers.IssuerModel>(svc =>
             svc.Handle(model, CancellationToken.None));
 
-        await Should.ThrowAsync<ConflictException>(() => Delete(ratingId));
+        await Should.ThrowAsync<ConflictException>(() => Delete(attributeId));
     }
 
     private Task Delete(int id) =>

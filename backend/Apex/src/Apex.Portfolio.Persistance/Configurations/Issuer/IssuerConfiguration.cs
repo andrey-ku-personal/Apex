@@ -26,7 +26,16 @@ public class IssuerConfiguration : IEntityTypeConfiguration<Domain.Entities.Issu
         builder.Property(p => p.SectorId)
             .HasColumnType("int");
 
-        builder.Property(p => p.RatingId)
+        builder.Property(p => p.SubSectorId)
+            .HasColumnType("int");
+
+        builder.Property(p => p.CreditRatingId)
+            .HasColumnType("int");
+
+        builder.Property(p => p.TrustRatingId)
+            .HasColumnType("int");
+
+        builder.Property(p => p.LegalFormId)
             .HasColumnType("int");
 
         builder.HasIndex(p => new { p.UserId, p.Name })
@@ -39,9 +48,27 @@ public class IssuerConfiguration : IEntityTypeConfiguration<Domain.Entities.Issu
             .OnDelete(DeleteBehavior.Restrict);
 
         builder
-            .HasOne(p => p.Rating)
+            .HasOne(p => p.SubSector)
             .WithMany()
-            .HasForeignKey(k => k.RatingId)
+            .HasForeignKey(k => k.SubSectorId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder
+            .HasOne(p => p.CreditRating)
+            .WithMany()
+            .HasForeignKey(k => k.CreditRatingId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder
+            .HasOne(p => p.TrustRating)
+            .WithMany()
+            .HasForeignKey(k => k.TrustRatingId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder
+            .HasOne(p => p.LegalForm)
+            .WithMany()
+            .HasForeignKey(k => k.LegalFormId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

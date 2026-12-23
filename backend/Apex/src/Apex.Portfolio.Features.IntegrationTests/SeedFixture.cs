@@ -25,7 +25,7 @@ public class SeedFixture : SliceFixture
         return created.Id;
     }
 
-    public async Task<IssuerFeatures.IssuerModel> CreateIssuer(string? userId = null, int? sectorId = null, int? ratingId = null)
+    public async Task<IssuerFeatures.IssuerModel> CreateIssuer(string? userId = null, int? sectorId = null, int? creditRatingId = null)
     {
         var user = userId ?? FakeUserId();
 
@@ -33,7 +33,7 @@ public class SeedFixture : SliceFixture
         {
             Name = $"ISSUER_{Guid.NewGuid():N}",
             Sector = new MetadataModel { Id = sectorId ?? await CreateAttribute(MetadataType.Sector) },
-            Rating = ratingId is null ? null : new MetadataModel { Id = ratingId.Value },
+            CreditRating = creditRatingId is null ? null : new MetadataModel { Id = creditRatingId.Value },
             UserId = user
         };
 

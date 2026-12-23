@@ -33,8 +33,11 @@ public class MetadataConfiguration : IEntityTypeConfiguration<Domain.Abstraction
             .HasValue<Currency>(MetadataType.Currency)
             .HasValue<PaymentFrequency>(MetadataType.PaymentFrequency)
             .HasValue<Sector>(MetadataType.Sector)
-            .HasValue<Rating>(MetadataType.Rating)
-            .HasValue<Broker>(MetadataType.Broker);
+            .HasValue<CreditRating>(MetadataType.CreditRating)
+            .HasValue<Broker>(MetadataType.Broker)
+            .HasValue<SubSector>(MetadataType.SubSector)
+            .HasValue<TrustRating>(MetadataType.TrustRating)
+            .HasValue<LegalForm>(MetadataType.LegalForm);
 
         builder.HasIndex(p => new { p.Type, p.Name })
             .IsUnique();

@@ -4,5 +4,5 @@ export interface BondListFilter extends PaginationFilter {
   currencyId?: number | null;
   paymentFrequencyId?: number | null;
   sectorId?: number | null;
-  ratingId?: number | null;
+  creditRatingId?: number | null;
 }

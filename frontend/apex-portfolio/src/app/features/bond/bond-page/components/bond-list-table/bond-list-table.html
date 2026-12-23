@@ -9,11 +9,11 @@
         <tr>
           <th>Ticker</th>
           <th>Issuer</th>
-          <th class="col-ref">Sector</th>
-          <th class="col-ref">Rating</th>
-          <th class="col-ref">Currency</th>
-          <th class="col-ref">Frequency</th>
-          <th class="col-num">Rate, %</th>
+          <th class="col-medium">Sector</th>
+          <th class="col-medium">Credit rating</th>
+          <th class="col-medium">Currency</th>
+          <th class="col-medium">Frequency</th>
+          <th class="col-narrow">Rate, %</th>
           <th class="col-date">Maturity</th>
           <th class="col-actions"></th>
         </tr>
@@ -23,12 +23,12 @@
           <tr (click)="onRowClick(row)">
             <td class="name">{{ row.ticker }}</td>
             <td>{{ row.issuer.name }}</td>
-            <td class="dim">{{ row.sector?.name ?? '—' }}</td>
-            <td class="dim">{{ row.rating?.name ?? '—' }}</td>
-            <td class="dim">{{ row.currency.name }}</td>
-            <td class="dim">{{ row.paymentFrequency.name }}</td>
-            <td class="dim num">{{ row.rate }}</td>
-            <td class="dim date">{{ row.maturityDate | date: 'mediumDate' }}</td>
+            <td class="muted">{{ row.sector?.name ?? '—' }}</td>
+            <td class="muted">{{ row.creditRating?.name ?? '—' }}</td>
+            <td class="muted">{{ row.currency.name }}</td>
+            <td class="muted">{{ row.paymentFrequency.name }}</td>
+            <td class="muted numeric">{{ row.rate }}</td>
+            <td class="muted">{{ row.maturityDate | date: 'mediumDate' }}</td>
             <td class="actions" (click)="$event.stopPropagation()">
               <div class="btns">
                 <button

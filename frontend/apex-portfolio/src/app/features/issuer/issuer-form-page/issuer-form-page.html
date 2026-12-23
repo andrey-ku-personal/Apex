@@ -52,6 +52,14 @@
         />
 
         <app-metadata-select
+          formControlName="legalFormId"
+          label="Legal form"
+          placeholder="Not selected"
+          [type]="metadataType.LegalForm"
+          [cleaner]="true"
+        />
+
+        <app-metadata-select
           formControlName="sectorId"
           label="Sector"
           placeholder="Not selected"
@@ -60,10 +68,26 @@
         />
 
         <app-metadata-select
-          formControlName="ratingId"
-          label="Rating"
+          formControlName="subSectorId"
+          label="Sub-sector"
           placeholder="Not selected"
-          [type]="metadataType.Rating"
+          [type]="metadataType.SubSector"
+          [cleaner]="true"
+        />
+
+        <app-metadata-select
+          formControlName="creditRatingId"
+          label="Credit rating"
+          placeholder="Not selected"
+          [type]="metadataType.CreditRating"
+          [cleaner]="true"
+        />
+
+        <app-metadata-select
+          formControlName="trustRatingId"
+          label="Trust rating"
+          placeholder="Not selected"
+          [type]="metadataType.TrustRating"
           [cleaner]="true"
         />
       </form>

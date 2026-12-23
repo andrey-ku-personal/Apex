@@ -53,7 +53,10 @@ export class IssuerFormPage implements OnInit {
             id: issuer.id,
             name: issuer.name,
             sectorId: issuer.sector?.id ?? null,
-            ratingId: issuer.rating?.id ?? null,
+            subSectorId: issuer.subSector?.id ?? null,
+            creditRatingId: issuer.creditRating?.id ?? null,
+            trustRatingId: issuer.trustRating?.id ?? null,
+            legalFormId: issuer.legalForm?.id ?? null,
           });
           this.loading.set(false);
         },
@@ -74,7 +77,7 @@ export class IssuerFormPage implements OnInit {
       return;
     }
 
-    const { id, name, sectorId, ratingId } = this.form.getRawValue();
+    const { id, name, sectorId, subSectorId, creditRatingId, trustRatingId, legalFormId } = this.form.getRawValue();
 
     this.submitting.set(true);
     this.form.disable();
@@ -83,7 +86,10 @@ export class IssuerFormPage implements OnInit {
       id,
       name: name.trim(),
       sector: sectorId === null ? null : { id: sectorId } as MetadataModel,
-      rating: ratingId === null ? null : { id: ratingId } as MetadataModel,
+      subSector: subSectorId === null ? null : { id: subSectorId } as MetadataModel,
+      creditRating: creditRatingId === null ? null : { id: creditRatingId } as MetadataModel,
+      trustRating: trustRatingId === null ? null : { id: trustRatingId } as MetadataModel,
+      legalForm: legalFormId === null ? null : { id: legalFormId } as MetadataModel,
     };
 
     const request$ = id

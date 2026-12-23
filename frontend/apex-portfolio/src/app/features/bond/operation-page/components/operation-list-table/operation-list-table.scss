@@ -39,7 +39,7 @@
           width: 110px;
         }
 
-        &.col-num {
+        &.col-narrow {
           width: 120px;
         }
       }
@@ -67,11 +67,11 @@
           font-weight: 700;
         }
 
-        &.dim {
+        &.muted {
           color: var(--ink-2);
         }
 
-        &.num {
+        &.numeric {
           font-variant-numeric: tabular-nums;
         }
 

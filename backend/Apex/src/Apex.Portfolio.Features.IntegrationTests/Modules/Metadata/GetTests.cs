@@ -15,7 +15,10 @@ public class GetTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [InlineData(MetadataType.Currency)]
     [InlineData(MetadataType.PaymentFrequency)]
     [InlineData(MetadataType.Sector)]
-    [InlineData(MetadataType.Rating)]
+    [InlineData(MetadataType.CreditRating)]
+    [InlineData(MetadataType.SubSector)]
+    [InlineData(MetadataType.TrustRating)]
+    [InlineData(MetadataType.LegalForm)]
     [InlineData(MetadataType.Broker)]
     public async Task Should_Return_Metadata_By_Id(MetadataType type)
     {

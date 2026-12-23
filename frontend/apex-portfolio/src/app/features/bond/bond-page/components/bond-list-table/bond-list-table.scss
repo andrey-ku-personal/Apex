@@ -31,11 +31,11 @@
         background: var(--surface-2);
         border-bottom: 1px solid var(--border);
 
-        &.col-ref {
+        &.col-medium {
           width: 150px;
         }
 
-        &.col-num {
+        &.col-narrow {
           width: 90px;
         }
 
@@ -72,11 +72,11 @@
           font-weight: 700;
         }
 
-        &.dim {
+        &.muted {
           color: var(--ink-2);
         }
 
-        &.num {
+        &.numeric {
           font-variant-numeric: tabular-nums;
         }
 

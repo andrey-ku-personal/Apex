@@ -23,7 +23,7 @@ public class IssuerQuery : BaseQuery<IssuerEntity>
         => issuer => issuer.Id == Id && issuer.UserId == UserId;
 
     public override List<Expression<Func<IssuerEntity, object>>> GetIncludes()
-        => [issuer => issuer.Sector!, issuer => issuer.Rating!];
+        => [issuer => issuer.Sector!, issuer => issuer.SubSector!, issuer => issuer.CreditRating!, issuer => issuer.TrustRating!, issuer => issuer.LegalForm!];
 }
 
 public class GetHandler(

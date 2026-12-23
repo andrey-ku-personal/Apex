@@ -22,7 +22,7 @@ public class DeleteHandler(IDbContextFactory<EntitiesDbContext> dbFactory)
         if (await db.Set<BondEntity>().AnyAsync(x => x.CurrencyId == query.Id || x.PaymentFrequencyId == query.Id, cancellationToken))
             throw new ConflictException("Metadata is used by bonds");
 
-        if (await db.Set<IssuerEntity>().AnyAsync(x => x.SectorId == query.Id || x.RatingId == query.Id, cancellationToken))
+        if (await db.Set<IssuerEntity>().AnyAsync(x => x.SectorId == query.Id || x.SubSectorId == query.Id || x.CreditRatingId == query.Id || x.TrustRatingId == query.Id || x.LegalFormId == query.Id, cancellationToken))
             throw new ConflictException("Metadata is used by issuers");
     }
 }

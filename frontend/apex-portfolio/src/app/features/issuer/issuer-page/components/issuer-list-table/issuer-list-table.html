@@ -8,8 +8,8 @@
       <thead>
         <tr>
           <th>Name</th>
-          <th class="col-ref">Sector</th>
-          <th class="col-ref">Rating</th>
+          <th class="col-medium">Sector</th>
+          <th class="col-medium">Credit rating</th>
           <th class="col-actions"></th>
         </tr>
       </thead>
@@ -17,8 +17,8 @@
         @for (row of rows(); track row.id) {
           <tr (click)="onRowClick(row)">
             <td class="name">{{ row.name }}</td>
-            <td class="dim">{{ row.sector?.name ?? '—' }}</td>
-            <td class="dim">{{ row.rating?.name ?? '—' }}</td>
+            <td class="muted">{{ row.sector?.name ?? '—' }}</td>
+            <td class="muted">{{ row.creditRating?.name ?? '—' }}</td>
             <td>
               <div class="actions">
                 <button

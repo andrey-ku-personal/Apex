@@ -4,5 +4,8 @@ export interface IssuerModel {
   id: number;
   name: string;
   sector: MetadataModel | null;
-  rating: MetadataModel | null;
+  subSector: MetadataModel | null;
+  creditRating: MetadataModel | null;
+  trustRating: MetadataModel | null;
+  legalForm: MetadataModel | null;
 }

@@ -13,7 +13,10 @@ public class IssuerModel
     public string UserId { get; set; } = null!;
     public string Name { get; set; } = default!;
     public MetadataModel? Sector { get; set; }
-    public MetadataModel? Rating { get; set; }
+    public MetadataModel? SubSector { get; set; }
+    public MetadataModel? CreditRating { get; set; }
+    public MetadataModel? TrustRating { get; set; }
+    public MetadataModel? LegalForm { get; set; }
 }
 
 [Mapper(EnumMappingStrategy = EnumMappingStrategy.ByName, EnumMappingIgnoreCase = true)]

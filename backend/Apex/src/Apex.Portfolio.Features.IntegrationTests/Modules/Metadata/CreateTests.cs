@@ -17,7 +17,10 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [InlineData(MetadataType.Currency)]
     [InlineData(MetadataType.PaymentFrequency)]
     [InlineData(MetadataType.Sector)]
-    [InlineData(MetadataType.Rating)]
+    [InlineData(MetadataType.CreditRating)]
+    [InlineData(MetadataType.SubSector)]
+    [InlineData(MetadataType.TrustRating)]
+    [InlineData(MetadataType.LegalForm)]
     [InlineData(MetadataType.Broker)]
     public async Task Should_Create_Metadata(MetadataType type)
     {
@@ -35,7 +38,10 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [InlineData(MetadataType.Currency)]
     [InlineData(MetadataType.PaymentFrequency)]
     [InlineData(MetadataType.Sector)]
-    [InlineData(MetadataType.Rating)]
+    [InlineData(MetadataType.CreditRating)]
+    [InlineData(MetadataType.SubSector)]
+    [InlineData(MetadataType.TrustRating)]
+    [InlineData(MetadataType.LegalForm)]
     [InlineData(MetadataType.Broker)]
     public async Task Should_Throw_On_Duplicate_Name(MetadataType type)
     {
@@ -63,7 +69,10 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [InlineData(MetadataType.Currency)]
     [InlineData(MetadataType.PaymentFrequency)]
     [InlineData(MetadataType.Sector)]
-    [InlineData(MetadataType.Rating)]
+    [InlineData(MetadataType.CreditRating)]
+    [InlineData(MetadataType.SubSector)]
+    [InlineData(MetadataType.TrustRating)]
+    [InlineData(MetadataType.LegalForm)]
     [InlineData(MetadataType.Broker)]
     public async Task Should_Append_Created_Last(MetadataType type)
     {

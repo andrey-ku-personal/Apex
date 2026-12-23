@@ -10,16 +10,16 @@
           <th class="col-date">Date</th>
           <th>Ticker</th>
           <th class="col-type">Type</th>
-          <th class="col-num">Count</th>
-          <th class="col-num">Price</th>
-          <th class="col-num">Commission</th>
-          <th class="col-num">Amount</th>
+          <th class="col-narrow">Count</th>
+          <th class="col-narrow">Price</th>
+          <th class="col-narrow">Commission</th>
+          <th class="col-narrow">Amount</th>
         </tr>
       </thead>
       <tbody>
         @for (row of rows(); track row.id) {
           <tr>
-            <td class="dim date">{{ row.date | date: 'mediumDate' }}</td>
+            <td class="muted">{{ row.date | date: 'mediumDate' }}</td>
             <td class="name">{{ row.bondTicker }}</td>
             <td>
               <span
@@ -30,9 +30,9 @@
                 {{ row.type === operationType.Buy ? 'Buy' : 'Sell' }}
               </span>
             </td>
-            <td class="dim num">{{ row.count }}</td>
-            <td class="num">{{ row.price | number: '1.2-2' }}</td>
-            <td class="dim num">{{ row.commission | number: '1.2-2' }}</td>
+            <td class="muted numeric">{{ row.count }}</td>
+            <td class="numeric">{{ row.price | number: '1.2-2' }}</td>
+            <td class="muted numeric">{{ row.commission | number: '1.2-2' }}</td>
             <td class="num amount">{{ row.amount | number: '1.2-2' }}</td>
           </tr>
         } @empty {

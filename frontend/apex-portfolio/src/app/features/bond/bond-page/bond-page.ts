@@ -17,7 +17,7 @@ import { BondListViewModel } from '../models/bond-list-view.model';
 import { OperationDialog } from '../operation-page/components/operation-dialog/operation-dialog';
 import { operationDialogInjector } from '../operation-page/components/operation-dialog/operation-bond';
 
-type BondFilterField = 'currencyId' | 'paymentFrequencyId' | 'sectorId' | 'ratingId';
+type BondFilterField = 'currencyId' | 'paymentFrequencyId' | 'sectorId' | 'creditRatingId';
 
 @Component({
   imports: [TitlePage, TuiButton, FilterSearch, MetadataFilterSelect, BondListTable],
@@ -68,7 +68,7 @@ export class BondPage implements OnInit {
 
   protected onDelete(row: BondListViewModel): void {
     this.dialogs
-      .open(TUI_CONFIRM, {
+      .open<boolean>(TUI_CONFIRM, {
         size: 's',
         data: {
           content: `Delete bond ${row.ticker} together with all its operations?`,

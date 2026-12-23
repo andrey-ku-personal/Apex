@@ -5,7 +5,7 @@ export interface BondListViewModel {
   ticker: string;
   issuer: IssuerRefModel;
   sector: MetadataModel | null;
-  rating: MetadataModel | null;
+  creditRating: MetadataModel | null;
   currency: MetadataModel;
   paymentFrequency: MetadataModel;
   rate: number;

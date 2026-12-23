@@ -49,16 +49,22 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     }
 
     [Fact]
-    public async Task Should_Return_Resolved_Sector_And_Rating()
+    public async Task Should_Return_Resolved()
     {
-        var ratingId = await Fixture.CreateAttribute(Domain.Enums.MetadataType.Rating);
+        var ratingId = await Fixture.CreateAttribute(Domain.Enums.MetadataType.CreditRating);
         var sectorId = await Fixture.CreateAttribute(Domain.Enums.MetadataType.Sector);
+        var subSectorId = await Fixture.CreateAttribute(Domain.Enums.MetadataType.SubSector);
+        var trustRatingId = await Fixture.CreateAttribute(Domain.Enums.MetadataType.TrustRating);
+        var legalFormId = await Fixture.CreateAttribute(Domain.Enums.MetadataType.LegalForm);
         var userId = SeedFixture.FakeUserId();
 
         var model = Faker.FakeModel<CreateRequest>(
             new MetadataFeatures.MetadataModel { Id = sectorId },
             new MetadataFeatures.MetadataModel { Id = ratingId });
         model.UserId = userId;
+        model.SubSector = new MetadataFeatures.MetadataModel { Id = subSectorId };
+        model.TrustRating = new MetadataFeatures.MetadataModel { Id = trustRatingId };
+        model.LegalForm = new MetadataFeatures.MetadataModel { Id = legalFormId };
         await Fixture.UseServiceAsync<CreateHandler, IssuerModel>(svc =>
             svc.Handle(model, CancellationToken.None));
 
@@ -67,8 +73,14 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         result.TotalCount.ShouldBe(1);
         result.Data.Single().Sector.ShouldNotBeNull();
         result.Data.Single().Sector!.Id.ShouldBe(sectorId);
-        result.Data.Single().Rating.ShouldNotBeNull();
-        result.Data.Single().Rating!.Id.ShouldBe(ratingId);
+        result.Data.Single().SubSector.ShouldNotBeNull();
+        result.Data.Single().SubSector!.Id.ShouldBe(subSectorId);
+        result.Data.Single().CreditRating.ShouldNotBeNull();
+        result.Data.Single().CreditRating!.Id.ShouldBe(ratingId);
+        result.Data.Single().TrustRating.ShouldNotBeNull();
+        result.Data.Single().TrustRating!.Id.ShouldBe(trustRatingId);
+        result.Data.Single().LegalForm.ShouldNotBeNull();
+        result.Data.Single().LegalForm!.Id.ShouldBe(legalFormId);
     }
 
     [Fact]

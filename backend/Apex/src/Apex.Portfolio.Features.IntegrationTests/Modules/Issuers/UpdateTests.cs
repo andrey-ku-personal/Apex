@@ -38,20 +38,34 @@ public class UpdateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     }
 
     [Fact]
-    public async Task Should_Set_Rating_On_Update()
+    public async Task Should_Set_Metadata_On_Update()
     {
         var created = await Fixture.CreateIssuer();
-        var ratingId = await Fixture.CreateAttribute(Domain.Enums.MetadataType.Rating);
+        var subSectorId = await Fixture.CreateAttribute(Domain.Enums.MetadataType.SubSector);
+        var creditRatingId = await Fixture.CreateAttribute(Domain.Enums.MetadataType.CreditRating);
+        var trustRatingId = await Fixture.CreateAttribute(Domain.Enums.MetadataType.TrustRating);
+        var legalFormId = await Fixture.CreateAttribute(Domain.Enums.MetadataType.LegalForm);
 
-        var update = Faker.FakeModel<UpdateRequest>(created.Sector!, new MetadataFeatures.MetadataModel { Id = ratingId });
+        var update = Faker.FakeModel<UpdateRequest>(
+            created.Sector!,
+            new MetadataFeatures.MetadataModel { Id = creditRatingId });
         update.UserId = created.UserId;
         update.Name = created.Name;
+        update.SubSector = new MetadataFeatures.MetadataModel { Id = subSectorId };
+        update.TrustRating = new MetadataFeatures.MetadataModel { Id = trustRatingId };
+        update.LegalForm = new MetadataFeatures.MetadataModel { Id = legalFormId };
 
         var updated = await Fixture.UseServiceAsync<UpdateHandler, IssuerModel>(svc =>
             svc.Handle(new IssuerQuery { Id = created.Id, UserId = created.UserId }, update, CancellationToken.None));
 
-        updated.Rating.ShouldNotBeNull();
-        updated.Rating.Id.ShouldBe(ratingId);
+        updated.SubSector.ShouldNotBeNull();
+        updated.SubSector.Id.ShouldBe(subSectorId);
+        updated.CreditRating.ShouldNotBeNull();
+        updated.CreditRating.Id.ShouldBe(creditRatingId);
+        updated.TrustRating.ShouldNotBeNull();
+        updated.TrustRating.Id.ShouldBe(trustRatingId);
+        updated.LegalForm.ShouldNotBeNull();
+        updated.LegalForm.Id.ShouldBe(legalFormId);
     }
 
     [Fact]
