@@ -8,6 +8,7 @@ import { injectContext } from '@taiga-ui/polymorpheus';
 import { FormSelect } from '../../../../../shared/components/form/form-select/form-select';
 import { FormText } from '../../../../../shared/components/form/form-text/form-text';
 import { EDIT_ID } from '../../../../../shared/components/form/edit-id';
+import { METADATA_TYPE_OPTIONS } from '../../../../../shared/enums/metadata-type';
 import { MetadataModel } from '../../../../../shared/models/metadata.model';
 import { MetadataApiService } from '../../services/metadata-api.service';
 import { MetadataFormFactory } from './factories/metadata-form.factory';
@@ -25,6 +26,7 @@ export class MetadataForm implements OnInit {
   private readonly context = injectContext<TuiDialogContext<MetadataModel>>();
   private readonly destroyRef = inject(DestroyRef);
 
+  protected readonly typeOptions = METADATA_TYPE_OPTIONS;
   protected readonly editId = inject(EDIT_ID, { optional: true });
   protected readonly loading = signal(this.editId !== null);
   protected readonly form = this.factory.createForm();
