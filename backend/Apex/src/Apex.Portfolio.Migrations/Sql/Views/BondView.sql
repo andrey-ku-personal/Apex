@@ -1,6 +1,3 @@
-drop view if exists bond_view;
-go
-
 create view bond_view as
 select fi.ticker,
        fi.user_id,

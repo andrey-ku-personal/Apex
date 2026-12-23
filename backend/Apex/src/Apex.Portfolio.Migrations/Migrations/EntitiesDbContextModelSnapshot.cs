@@ -66,10 +66,6 @@ namespace Apex.Portfolio.Migrations.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Data")
-                        .HasColumnType("jsonb")
-                        .HasColumnName("data");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(128)
@@ -159,6 +155,10 @@ namespace Apex.Portfolio.Migrations.Migrations
 
             modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Bond.BondView", b =>
                 {
+                    b.Property<int?>("CreditRatingId")
+                        .HasColumnType("int")
+                        .HasColumnName("credit_rating_id");
+
                     b.Property<int>("CurrencyId")
                         .HasColumnType("int")
                         .HasColumnName("currency_id");
@@ -195,10 +195,6 @@ namespace Apex.Portfolio.Migrations.Migrations
                         .HasColumnType("numeric")
                         .HasColumnName("rate");
 
-                    b.Property<int?>("RatingId")
-                        .HasColumnType("int")
-                        .HasColumnName("rating_id");
-
                     b.Property<int?>("SectorId")
                         .HasColumnType("int")
                         .HasColumnName("sector_id");
@@ -213,14 +209,14 @@ namespace Apex.Portfolio.Migrations.Migrations
                         .HasColumnType("character varying(64)")
                         .HasColumnName("user_id");
 
+                    b.HasIndex("CreditRatingId")
+                        .HasDatabaseName("ix_bond_view_credit_rating_id");
+
                     b.HasIndex("CurrencyId")
                         .HasDatabaseName("ix_bond_view_currency_id");
 
                     b.HasIndex("PaymentFrequencyId")
                         .HasDatabaseName("ix_bond_view_payment_frequency_id");
-
-                    b.HasIndex("RatingId")
-                        .HasDatabaseName("ix_bond_view_rating_id");
 
                     b.HasIndex("SectorId")
                         .HasDatabaseName("ix_bond_view_sector_id");
@@ -241,19 +237,31 @@ namespace Apex.Portfolio.Migrations.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("CreditRatingId")
+                        .HasColumnType("int")
+                        .HasColumnName("credit_rating_id");
+
+                    b.Property<int?>("LegalFormId")
+                        .HasColumnType("int")
+                        .HasColumnName("legal_form_id");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)")
                         .HasColumnName("name");
 
-                    b.Property<int?>("RatingId")
-                        .HasColumnType("int")
-                        .HasColumnName("rating_id");
-
                     b.Property<int?>("SectorId")
                         .HasColumnType("int")
                         .HasColumnName("sector_id");
+
+                    b.Property<int?>("SubSectorId")
+                        .HasColumnType("int")
+                        .HasColumnName("sub_sector_id");
+
+                    b.Property<int?>("TrustRatingId")
+                        .HasColumnType("int")
+                        .HasColumnName("trust_rating_id");
 
                     b.Property<string>("UserId")
                         .IsRequired()
@@ -267,11 +275,20 @@ namespace Apex.Portfolio.Migrations.Migrations
                     b.HasAlternateKey("Id", "UserId")
                         .HasName("ak_issuer_id_user_id");
 
-                    b.HasIndex("RatingId")
-                        .HasDatabaseName("ix_issuer_rating_id");
+                    b.HasIndex("CreditRatingId")
+                        .HasDatabaseName("ix_issuer_credit_rating_id");
+
+                    b.HasIndex("LegalFormId")
+                        .HasDatabaseName("ix_issuer_legal_form_id");
 
                     b.HasIndex("SectorId")
                         .HasDatabaseName("ix_issuer_sector_id");
+
+                    b.HasIndex("SubSectorId")
+                        .HasDatabaseName("ix_issuer_sub_sector_id");
+
+                    b.HasIndex("TrustRatingId")
+                        .HasDatabaseName("ix_issuer_trust_rating_id");
 
                     b.HasIndex("UserId", "Name")
                         .IsUnique()
@@ -336,6 +353,15 @@ namespace Apex.Portfolio.Migrations.Migrations
                     b.HasDiscriminator().HasValue((byte)5);
                 });
 
+            modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Metadata.CreditRating", b =>
+                {
+                    b.HasBaseType("Apex.Portfolio.Domain.Abstractions.Metadata");
+
+                    b.ToTable("metadata", (string)null);
+
+                    b.HasDiscriminator().HasValue((byte)4);
+                });
+
             modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Metadata.Currency", b =>
                 {
                     b.HasBaseType("Apex.Portfolio.Domain.Abstractions.Metadata");
@@ -343,6 +369,15 @@ namespace Apex.Portfolio.Migrations.Migrations
                     b.ToTable("metadata", (string)null);
 
                     b.HasDiscriminator().HasValue((byte)1);
+                });
+
+            modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Metadata.LegalForm", b =>
+                {
+                    b.HasBaseType("Apex.Portfolio.Domain.Abstractions.Metadata");
+
+                    b.ToTable("metadata", (string)null);
+
+                    b.HasDiscriminator().HasValue((byte)8);
                 });
 
             modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Metadata.PaymentFrequency", b =>
@@ -354,15 +389,6 @@ namespace Apex.Portfolio.Migrations.Migrations
                     b.HasDiscriminator().HasValue((byte)2);
                 });
 
-            modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Metadata.Rating", b =>
-                {
-                    b.HasBaseType("Apex.Portfolio.Domain.Abstractions.Metadata");
-
-                    b.ToTable("metadata", (string)null);
-
-                    b.HasDiscriminator().HasValue((byte)4);
-                });
-
             modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Metadata.Sector", b =>
                 {
                     b.HasBaseType("Apex.Portfolio.Domain.Abstractions.Metadata");
@@ -370,6 +396,24 @@ namespace Apex.Portfolio.Migrations.Migrations
                     b.ToTable("metadata", (string)null);
 
                     b.HasDiscriminator().HasValue((byte)3);
+                });
+
+            modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Metadata.SubSector", b =>
+                {
+                    b.HasBaseType("Apex.Portfolio.Domain.Abstractions.Metadata");
+
+                    b.ToTable("metadata", (string)null);
+
+                    b.HasDiscriminator().HasValue((byte)6);
+                });
+
+            modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Metadata.TrustRating", b =>
+                {
+                    b.HasBaseType("Apex.Portfolio.Domain.Abstractions.Metadata");
+
+                    b.ToTable("metadata", (string)null);
+
+                    b.HasDiscriminator().HasValue((byte)7);
                 });
 
             modelBuilder.Entity("Apex.Portfolio.Domain.Abstractions.FinanceInstrument", b =>
@@ -399,6 +443,10 @@ namespace Apex.Portfolio.Migrations.Migrations
 
             modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Bond.BondView", b =>
                 {
+                    b.HasOne("Apex.Portfolio.Domain.Entities.Metadata.CreditRating", "CreditRating")
+                        .WithMany()
+                        .HasForeignKey("CreditRatingId");
+
                     b.HasOne("Apex.Portfolio.Domain.Entities.Metadata.Currency", "Currency")
                         .WithMany()
                         .HasForeignKey("CurrencyId")
@@ -410,10 +458,6 @@ namespace Apex.Portfolio.Migrations.Migrations
                         .HasForeignKey("PaymentFrequencyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.HasOne("Apex.Portfolio.Domain.Entities.Metadata.Rating", "Rating")
-                        .WithMany()
-                        .HasForeignKey("RatingId");
 
                     b.HasOne("Apex.Portfolio.Domain.Entities.Metadata.Sector", "Sector")
                         .WithMany()
@@ -427,24 +471,30 @@ namespace Apex.Portfolio.Migrations.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_bond_view_issuer_issuer_id");
 
+                    b.Navigation("CreditRating");
+
                     b.Navigation("Currency");
 
                     b.Navigation("Issuer");
 
                     b.Navigation("PaymentFrequency");
 
-                    b.Navigation("Rating");
-
                     b.Navigation("Sector");
                 });
 
             modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Issuer.Issuer", b =>
                 {
-                    b.HasOne("Apex.Portfolio.Domain.Entities.Metadata.Rating", "Rating")
+                    b.HasOne("Apex.Portfolio.Domain.Entities.Metadata.CreditRating", "CreditRating")
                         .WithMany()
-                        .HasForeignKey("RatingId")
+                        .HasForeignKey("CreditRatingId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_issuer_metadata_rating_id");
+                        .HasConstraintName("fk_issuer_metadata_credit_rating_id");
+
+                    b.HasOne("Apex.Portfolio.Domain.Entities.Metadata.LegalForm", "LegalForm")
+                        .WithMany()
+                        .HasForeignKey("LegalFormId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_issuer_metadata_legal_form_id");
 
                     b.HasOne("Apex.Portfolio.Domain.Entities.Metadata.Sector", "Sector")
                         .WithMany()
@@ -452,9 +502,27 @@ namespace Apex.Portfolio.Migrations.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_issuer_metadata_sector_id");
 
-                    b.Navigation("Rating");
+                    b.HasOne("Apex.Portfolio.Domain.Entities.Metadata.SubSector", "SubSector")
+                        .WithMany()
+                        .HasForeignKey("SubSectorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_issuer_metadata_sub_sector_id");
+
+                    b.HasOne("Apex.Portfolio.Domain.Entities.Metadata.TrustRating", "TrustRating")
+                        .WithMany()
+                        .HasForeignKey("TrustRatingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_issuer_metadata_trust_rating_id");
+
+                    b.Navigation("CreditRating");
+
+                    b.Navigation("LegalForm");
 
                     b.Navigation("Sector");
+
+                    b.Navigation("SubSector");
+
+                    b.Navigation("TrustRating");
                 });
 
             modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Bond.Bond", b =>
