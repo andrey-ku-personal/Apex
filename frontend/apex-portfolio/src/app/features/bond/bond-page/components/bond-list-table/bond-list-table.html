@@ -1,7 +1,7 @@
 <div class="table-card">
   @if (loading()) {
     <div class="state">
-      <tui-loader size="s" />
+      <tui-loader size="m" />
     </div>
   } @else {
     <table class="tbl">
@@ -33,13 +33,13 @@
               <div class="btns">
                 <button
                   type="button"
-                  tuiButton
+                  tuiIconButton
                   appearance="outline"
                   size="s"
+                  [iconStart]="'@tui.arrow-left-right'"
+                  aria-label="Operation"
                   (click)="onOperationClick(row)"
-                >
-                  Operation
-                </button>
+                ></button>
                 <button
                   type="button"
                   tuiIconButton

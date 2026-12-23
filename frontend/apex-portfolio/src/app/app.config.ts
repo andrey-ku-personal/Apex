@@ -19,8 +19,8 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes, withComponentInputBinding()),
     { provide: TUI_LANGUAGE, useFactory: () => signal(TUI_ENGLISH_LANGUAGE) },
     tuiNotificationOptionsProvider({ block: 'end', inline: 'start' }),
-    tuiButtonOptionsProvider({ size: 's' }),
-    tuiTextfieldOptionsProvider({ size: signal('s') }),
+    tuiButtonOptionsProvider({ size: 'm' }),
+    tuiTextfieldOptionsProvider({ size: signal('m') }),
     provideHttpClient(withInterceptors([apiInterceptor]))
   ],
 };

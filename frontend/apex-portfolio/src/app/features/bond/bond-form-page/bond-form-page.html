@@ -67,7 +67,7 @@
 
     @if (loading()) {
       <div class="state">
-        <tui-loader size="s" />
+        <tui-loader size="m" />
       </div>
     } @else {
       <form id="bond-form" [formGroup]="form" (ngSubmit)="submit()">
@@ -129,7 +129,6 @@
           <label class="field-label">Refinancing rate</label>
           <app-form-checkbox
             formControlName="isRefinancingLinked"
-            label="Floater"
             note="Key rate + margin"
           />
         </div>

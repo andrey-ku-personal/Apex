@@ -1,9 +1,9 @@
 import { Component, input, output } from '@angular/core';
-import { TuiIcon, TuiLoader } from '@taiga-ui/core';
+import { TuiButton, TuiLoader } from '@taiga-ui/core';
 import { IssuerModel } from '../../../models/issuer.model';
 
 @Component({
-  imports: [TuiIcon, TuiLoader],
+  imports: [TuiButton, TuiLoader],
   selector: 'app-issuer-list-table',
   styleUrl: './issuer-list-table.scss',
   templateUrl: './issuer-list-table.html',

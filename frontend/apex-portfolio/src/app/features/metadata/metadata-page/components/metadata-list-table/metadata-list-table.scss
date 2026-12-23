@@ -105,23 +105,3 @@
   gap: 0.25rem;
   justify-content: flex-end;
 }
-
-.delete-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  cursor: pointer;
-  transition: color 0.15s;
-
-  tui-icon {
-    font-size: 20px;
-  }
-
-  &:hover {
-    color: var(--red);
-  }
-}

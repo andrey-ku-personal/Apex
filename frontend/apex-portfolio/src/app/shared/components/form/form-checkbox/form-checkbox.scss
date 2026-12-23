@@ -3,9 +3,24 @@
 }
 
 .block {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
   width: 100%;
-  height: 100%;
-  justify-content: center;
+  min-height: var(--tui-height-m);
+  padding: 0 0.75rem;
+  background-color: var(--tui-background-base);
+  outline: 1px solid var(--tui-border-normal);
+  outline-offset: -1px;
+  border-radius: var(--tui-radius-m);
+  box-shadow: 0 0.125rem 0.1875rem rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition-property: box-shadow, outline-color;
+  transition-duration: calc(var(--tui-duration) / 2);
+
+  &:hover {
+    box-shadow: 0 0.125rem 0.3125rem rgba(0, 0, 0, 0.16);
+  }
 }
 
 .check-note {
