@@ -2,5 +2,5 @@ import { PaginationFilter } from '../../../shared/components/filter/models/pagin
 
 export interface IssuerListFilter extends PaginationFilter {
   sectorId?: number | null;
-  creditRatingId?: number | null;
+  riskRatingId?: number | null;
 }

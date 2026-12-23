@@ -10,7 +10,7 @@
           <th>Ticker</th>
           <th>Issuer</th>
           <th class="col-medium">Sector</th>
-          <th class="col-medium">Credit rating</th>
+          <th class="col-medium">Risk rating</th>
           <th class="col-medium">Currency</th>
           <th class="col-medium">Frequency</th>
           <th class="col-narrow">Rate, %</th>
@@ -24,7 +24,7 @@
             <td class="name">{{ row.ticker }}</td>
             <td>{{ row.issuer.name }}</td>
             <td class="muted">{{ row.sector?.name ?? '—' }}</td>
-            <td class="muted">{{ row.creditRating?.name ?? '—' }}</td>
+            <td class="muted">{{ row.riskRating?.name ?? '—' }}</td>
             <td class="muted">{{ row.currency.name }}</td>
             <td class="muted">{{ row.paymentFrequency.name }}</td>
             <td class="muted numeric">{{ row.rate }}</td>

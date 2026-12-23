@@ -51,7 +51,7 @@ export class IssuerPage implements OnInit {
     this.load();
   }
 
-  protected onChangeFilter(field: 'sectorId' | 'creditRatingId', value: string | number | null): void {
+  protected onChangeFilter(field: 'sectorId' | 'riskRatingId', value: string | number | null): void {
     this.filter.update((filter) => ({ ...filter, [field]: value ? Number(value) : null }));
     this.load();
   }

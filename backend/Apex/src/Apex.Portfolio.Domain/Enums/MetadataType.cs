@@ -5,9 +5,9 @@ public enum MetadataType : byte
     Currency = 1,
     PaymentFrequency = 2,
     Sector = 3,
-    CreditRating = 4,
+    RiskRating = 4,
     Broker = 5,
     SubSector = 6,
-    TrustRating = 7,
+    TrustLevel = 7,
     LegalForm = 8
 }

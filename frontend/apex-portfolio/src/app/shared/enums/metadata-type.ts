@@ -4,10 +4,10 @@ export enum MetadataType {
   Currency = 'Currency',
   PaymentFrequency = 'PaymentFrequency',
   Sector = 'Sector',
-  CreditRating = 'CreditRating',
+  RiskRating = 'RiskRating',
   Broker = 'Broker',
   SubSector = 'SubSector',
-  TrustRating = 'TrustRating',
+  TrustLevel = 'TrustLevel',
   LegalForm = 'LegalForm',
 }
 
@@ -16,8 +16,8 @@ export const METADATA_TYPE_OPTIONS: OptionModel[] = [
   { value: MetadataType.PaymentFrequency, label: 'Payment frequency' },
   { value: MetadataType.Sector, label: 'Sector' },
   { value: MetadataType.SubSector, label: 'Sub-sector' },
-  { value: MetadataType.CreditRating, label: 'Credit rating' },
-  { value: MetadataType.TrustRating, label: 'Trust rating' },
+  { value: MetadataType.RiskRating, label: 'Risk rating' },
+  { value: MetadataType.TrustLevel, label: 'Trust level' },
   { value: MetadataType.LegalForm, label: 'Legal form' },
   { value: MetadataType.Broker, label: 'Broker' },
 ];

@@ -14,8 +14,8 @@ public class IssuerModel
     public string Name { get; set; } = default!;
     public MetadataModel? Sector { get; set; }
     public MetadataModel? SubSector { get; set; }
-    public MetadataModel? CreditRating { get; set; }
-    public MetadataModel? TrustRating { get; set; }
+    public MetadataModel? RiskRating { get; set; }
+    public MetadataModel? TrustLevel { get; set; }
     public MetadataModel? LegalForm { get; set; }
 }
 

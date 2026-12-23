@@ -17,7 +17,7 @@ import { BondListViewModel } from '../models/bond-list-view.model';
 import { OperationDialog } from '../operation-page/components/operation-dialog/operation-dialog';
 import { operationDialogInjector } from '../operation-page/components/operation-dialog/operation-bond';
 
-type BondFilterField = 'currencyId' | 'paymentFrequencyId' | 'sectorId' | 'creditRatingId';
+type BondFilterField = 'currencyId' | 'paymentFrequencyId' | 'sectorId' | 'riskRatingId';
 
 @Component({
   imports: [TitlePage, TuiButton, FilterSearch, MetadataFilterSelect, BondListTable],

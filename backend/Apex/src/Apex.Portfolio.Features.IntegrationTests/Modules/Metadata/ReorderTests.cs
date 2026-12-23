@@ -49,14 +49,14 @@ public class ReorderTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     public async Task Should_Not_Touch_Other_Types()
     {
         await _dataService.SeedData(3, MetadataType.Currency);
-        await _dataService.SeedData(3, MetadataType.CreditRating);
+        await _dataService.SeedData(3, MetadataType.RiskRating);
 
-        var ratings = (await GetList(MetadataType.CreditRating)).Select(row => row.Id).ToList();
+        var ratings = (await GetList(MetadataType.RiskRating)).Select(row => row.Id).ToList();
         var reversed = Enumerable.Reverse(await GetList(MetadataType.Currency)).ToList();
 
         await Reorder(ToRequest(reversed));
 
-        (await GetList(MetadataType.CreditRating)).Select(row => row.Id).ShouldBe(ratings);
+        (await GetList(MetadataType.RiskRating)).Select(row => row.Id).ShouldBe(ratings);
     }
 
     [Fact]

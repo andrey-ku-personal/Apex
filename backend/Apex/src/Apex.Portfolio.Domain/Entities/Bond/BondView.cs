@@ -8,7 +8,7 @@ public class BondView
     public string UserId { get; set; } = null!;
     public int IssuerId { get; set; }
     public int? SectorId { get; set; }
-    public int? CreditRatingId { get; set; }
+    public int? RiskRatingId { get; set; }
     public int CurrencyId { get; set; }
     public int PaymentFrequencyId { get; set; }
 
@@ -22,7 +22,7 @@ public class BondView
 
     public Issuer.Issuer? Issuer { get; set; }
     public Sector? Sector { get; set; }
-    public CreditRating? CreditRating { get; set; }
+    public RiskRating? RiskRating { get; set; }
     public Currency? Currency { get; set; }
     public PaymentFrequency? PaymentFrequency { get; set; }
 }

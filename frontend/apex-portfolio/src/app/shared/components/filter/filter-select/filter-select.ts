@@ -13,7 +13,7 @@ import { OptionModel } from '../../../models/option.model';
 })
 export class FilterSelect {
   public readonly placeholder = input('');
-  public readonly size = input<'s' | 'm' | 'l'>('s');
+  public readonly size = input<'s' | 'm' | 'l'>('m');
   public readonly options = input<OptionModel[]>([]);
   public readonly value = input<string | number | null>(null);
   public readonly valueChange = output<string | number | null>();

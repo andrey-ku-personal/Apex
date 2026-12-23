@@ -67,8 +67,8 @@ public class DeleteTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 
     [Theory]
     [InlineData(MetadataType.SubSector)]
-    [InlineData(MetadataType.CreditRating)]
-    [InlineData(MetadataType.TrustRating)]
+    [InlineData(MetadataType.RiskRating)]
+    [InlineData(MetadataType.TrustLevel)]
     [InlineData(MetadataType.LegalForm)]
     public async Task Should_Throw_When_Delete_Metadata_Used_By_Issuer(MetadataType type)
     {
@@ -82,11 +82,11 @@ public class DeleteTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
             case MetadataType.SubSector:
                 model.SubSector = new MetadataModel { Id = attributeId };
                 break;
-            case MetadataType.CreditRating:
-                model.CreditRating = new MetadataModel { Id = attributeId };
+            case MetadataType.RiskRating:
+                model.RiskRating = new MetadataModel { Id = attributeId };
                 break;
-            case MetadataType.TrustRating:
-                model.TrustRating = new MetadataModel { Id = attributeId };
+            case MetadataType.TrustLevel:
+                model.TrustLevel = new MetadataModel { Id = attributeId };
                 break;
             case MetadataType.LegalForm:
                 model.LegalForm = new MetadataModel { Id = attributeId };

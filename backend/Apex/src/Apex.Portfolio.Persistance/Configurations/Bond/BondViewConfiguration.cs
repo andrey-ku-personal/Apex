@@ -20,9 +20,9 @@ public class BondViewConfiguration : IEntityTypeConfiguration<Domain.Entities.Bo
             .WithMany()
             .HasForeignKey(v => v.SectorId);
 
-        builder.HasOne(v => v.CreditRating)
+        builder.HasOne(v => v.RiskRating)
             .WithMany()
-            .HasForeignKey(v => v.CreditRatingId);
+            .HasForeignKey(v => v.RiskRatingId);
 
         builder.HasOne(v => v.Currency)
             .WithMany()

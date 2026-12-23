@@ -29,10 +29,10 @@ public class IssuerConfiguration : IEntityTypeConfiguration<Domain.Entities.Issu
         builder.Property(p => p.SubSectorId)
             .HasColumnType("int");
 
-        builder.Property(p => p.CreditRatingId)
+        builder.Property(p => p.RiskRatingId)
             .HasColumnType("int");
 
-        builder.Property(p => p.TrustRatingId)
+        builder.Property(p => p.TrustLevelId)
             .HasColumnType("int");
 
         builder.Property(p => p.LegalFormId)
@@ -54,15 +54,15 @@ public class IssuerConfiguration : IEntityTypeConfiguration<Domain.Entities.Issu
             .OnDelete(DeleteBehavior.Restrict);
 
         builder
-            .HasOne(p => p.CreditRating)
+            .HasOne(p => p.RiskRating)
             .WithMany()
-            .HasForeignKey(k => k.CreditRatingId)
+            .HasForeignKey(k => k.RiskRatingId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder
-            .HasOne(p => p.TrustRating)
+            .HasOne(p => p.TrustLevel)
             .WithMany()
-            .HasForeignKey(k => k.TrustRatingId)
+            .HasForeignKey(k => k.TrustLevelId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder

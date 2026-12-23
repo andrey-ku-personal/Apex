@@ -18,7 +18,7 @@ export class MetadataFilterSelect implements OnInit {
 
   public readonly type = input.required<MetadataType>();
   public readonly placeholder = input('');
-  public readonly size = input<'s' | 'm' | 'l'>('s');
+  public readonly size = input<'s' | 'm' | 'l'>('m');
   public readonly value = input<string | number | null>(null);
   public readonly valueChange = output<string | number | null>();
 

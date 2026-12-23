@@ -9,7 +9,7 @@
         <tr>
           <th>Name</th>
           <th class="col-medium">Sector</th>
-          <th class="col-medium">Credit rating</th>
+          <th class="col-medium">Risk rating</th>
           <th class="col-actions"></th>
         </tr>
       </thead>
@@ -18,7 +18,7 @@
           <tr (click)="onRowClick(row)">
             <td class="name">{{ row.name }}</td>
             <td class="muted">{{ row.sector?.name ?? '—' }}</td>
-            <td class="muted">{{ row.creditRating?.name ?? '—' }}</td>
+            <td class="muted">{{ row.riskRating?.name ?? '—' }}</td>
             <td>
               <div class="actions">
                 <button

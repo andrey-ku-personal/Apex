@@ -24,7 +24,7 @@ public class GetListFilter : PageFilter
     [JsonIgnore]
     public string UserId { get; set; } = null!;
     public int? SectorId { get; set; }
-    public int? CreditRatingId { get; set; }
+    public int? RiskRatingId { get; set; }
 }
 
 public class GetListFilterValidator : AbstractValidator<GetListFilter>
@@ -33,7 +33,7 @@ public class GetListFilterValidator : AbstractValidator<GetListFilter>
     {
         RuleFor(x => x.UserId).NotNull().NotEmpty().MaximumLength(64);
         RuleFor(x => x.SectorId).GreaterThan(0).When(x => x.SectorId.HasValue);
-        RuleFor(x => x.CreditRatingId).GreaterThan(0).When(x => x.CreditRatingId.HasValue);
+        RuleFor(x => x.RiskRatingId).GreaterThan(0).When(x => x.RiskRatingId.HasValue);
         RuleFor(x => x.PageNumber).GreaterThanOrEqualTo(0);
         RuleFor(x => x.PageSize);
         RuleFor(x => x.FreeText).MaximumLength(128);
@@ -46,8 +46,8 @@ public class IssuerListModel
     public string Name { get; set; } = default!;
     public MetadataModel? Sector { get; set; }
     public MetadataModel? SubSector { get; set; }
-    public MetadataModel? CreditRating { get; set; }
-    public MetadataModel? TrustRating { get; set; }
+    public MetadataModel? RiskRating { get; set; }
+    public MetadataModel? TrustLevel { get; set; }
     public MetadataModel? LegalForm { get; set; }
 }
 
@@ -89,8 +89,8 @@ public class IssuerListQuery : BaseSortQuery<IssuerEntity>
         if (Data.SectorId is not null)
             filter = filter.And(issuer => issuer.SectorId == Data.SectorId);
 
-        if (Data.CreditRatingId is not null)
-            filter = filter.And(issuer => issuer.CreditRatingId == Data.CreditRatingId);
+        if (Data.RiskRatingId is not null)
+            filter = filter.And(issuer => issuer.RiskRatingId == Data.RiskRatingId);
 
         if (!string.IsNullOrWhiteSpace(Data.FreeText))
             filter = filter.And(issuer => EF.Functions.ILike(issuer.Name, $"%{Data.FreeText}%"));
@@ -99,7 +99,7 @@ public class IssuerListQuery : BaseSortQuery<IssuerEntity>
     }
 
     public override List<Expression<Func<IssuerEntity, object>>> GetIncludes()
-        => [issuer => issuer.Sector!, issuer => issuer.SubSector!, issuer => issuer.CreditRating!, issuer => issuer.TrustRating!, issuer => issuer.LegalForm!];
+        => [issuer => issuer.Sector!, issuer => issuer.SubSector!, issuer => issuer.RiskRating!, issuer => issuer.TrustLevel!, issuer => issuer.LegalForm!];
 }
 
 public class GetListHandler(

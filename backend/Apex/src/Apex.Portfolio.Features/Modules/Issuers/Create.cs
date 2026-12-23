@@ -24,8 +24,8 @@ public class CreateRequestValidator : AbstractValidator<CreateRequest>
         RuleFor(x => x.Name).NotNull().NotEmpty().MaximumLength(128);
         RuleFor(x => x.Sector!.Id).GreaterThan(0).When(x => x.Sector is not null);
         RuleFor(x => x.SubSector!.Id).GreaterThan(0).When(x => x.SubSector is not null);
-        RuleFor(x => x.CreditRating!.Id).GreaterThan(0).When(x => x.CreditRating is not null);
-        RuleFor(x => x.TrustRating!.Id).GreaterThan(0).When(x => x.TrustRating is not null);
+        RuleFor(x => x.RiskRating!.Id).GreaterThan(0).When(x => x.RiskRating is not null);
+        RuleFor(x => x.TrustLevel!.Id).GreaterThan(0).When(x => x.TrustLevel is not null);
         RuleFor(x => x.LegalForm!.Id).GreaterThan(0).When(x => x.LegalForm is not null);
     }
 }
@@ -39,13 +39,13 @@ public partial class IssuerCreateMapper
     [MapperIgnoreTarget(nameof(IssuerEntity.Id))]
     [MapperIgnoreTarget(nameof(IssuerEntity.Sector))]
     [MapperIgnoreTarget(nameof(IssuerEntity.SubSector))]
-    [MapperIgnoreTarget(nameof(IssuerEntity.CreditRating))]
-    [MapperIgnoreTarget(nameof(IssuerEntity.TrustRating))]
+    [MapperIgnoreTarget(nameof(IssuerEntity.RiskRating))]
+    [MapperIgnoreTarget(nameof(IssuerEntity.TrustLevel))]
     [MapperIgnoreTarget(nameof(IssuerEntity.LegalForm))]
     [MapProperty([nameof(CreateRequest.Sector), nameof(MetadataModel.Id)], [nameof(IssuerEntity.SectorId)])]
     [MapProperty([nameof(CreateRequest.SubSector), nameof(MetadataModel.Id)], [nameof(IssuerEntity.SubSectorId)])]
-    [MapProperty([nameof(CreateRequest.CreditRating), nameof(MetadataModel.Id)], [nameof(IssuerEntity.CreditRatingId)])]
-    [MapProperty([nameof(CreateRequest.TrustRating), nameof(MetadataModel.Id)], [nameof(IssuerEntity.TrustRatingId)])]
+    [MapProperty([nameof(CreateRequest.RiskRating), nameof(MetadataModel.Id)], [nameof(IssuerEntity.RiskRatingId)])]
+    [MapProperty([nameof(CreateRequest.TrustLevel), nameof(MetadataModel.Id)], [nameof(IssuerEntity.TrustLevelId)])]
     [MapProperty([nameof(CreateRequest.LegalForm), nameof(MetadataModel.Id)], [nameof(IssuerEntity.LegalFormId)])]
     public partial IssuerEntity MapToEntity(CreateRequest request);
 

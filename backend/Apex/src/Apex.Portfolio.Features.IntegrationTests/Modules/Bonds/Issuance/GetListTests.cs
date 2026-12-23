@@ -157,15 +157,15 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     public async Task Should_Filter_By_Rating()
     {
         var userId = SeedFixture.FakeUserId();
-        var searched = await Fixture.CreateAttribute(MetadataType.CreditRating);
+        var searched = await Fixture.CreateAttribute(MetadataType.RiskRating);
 
-        await CreateBond(userId, issuer: await Fixture.CreateIssuer(userId, creditRatingId: searched));
-        await CreateBond(userId, issuer: await Fixture.CreateIssuer(userId, creditRatingId: await Fixture.CreateAttribute(MetadataType.CreditRating)));
+        await CreateBond(userId, issuer: await Fixture.CreateIssuer(userId, riskRatingId: searched));
+        await CreateBond(userId, issuer: await Fixture.CreateIssuer(userId, riskRatingId: await Fixture.CreateAttribute(MetadataType.RiskRating)));
 
-        var result = await GetList(new GetListFilter { UserId = userId, CreditRatingId = searched, PageSize = 10 });
+        var result = await GetList(new GetListFilter { UserId = userId, RiskRatingId = searched, PageSize = 10 });
 
         result.TotalCount.ShouldBe(1);
-        result.Data.ShouldAllBe(d => d.CreditRating!.Id == searched);
+        result.Data.ShouldAllBe(d => d.RiskRating!.Id == searched);
     }
 
     [Fact]
@@ -173,9 +173,9 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     {
         var userId = SeedFixture.FakeUserId();
         var sector = await Fixture.CreateAttribute(MetadataType.Sector);
-        var rating = await Fixture.CreateAttribute(MetadataType.CreditRating);
+        var rating = await Fixture.CreateAttribute(MetadataType.RiskRating);
 
-        await CreateBond(userId, issuer: await Fixture.CreateIssuer(userId, sectorId: sector, creditRatingId: rating));
+        await CreateBond(userId, issuer: await Fixture.CreateIssuer(userId, sectorId: sector, riskRatingId: rating));
 
         var result = await GetList(new GetListFilter { UserId = userId, PageSize = 10 });
 
@@ -183,8 +183,8 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         item.Sector.ShouldNotBeNull();
         item.Sector.Id.ShouldBe(sector);
         item.Sector.Type.ShouldBe(MetadataType.Sector);
-        item.CreditRating.ShouldNotBeNull();
-        item.CreditRating.Id.ShouldBe(rating);
+        item.RiskRating.ShouldNotBeNull();
+        item.RiskRating.Id.ShouldBe(rating);
         item.Currency.ShouldNotBeNull();
         item.PaymentFrequency.ShouldNotBeNull();
     }

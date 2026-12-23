@@ -31,7 +31,7 @@ public class GetListFilter : PageFilter
     public int? CurrencyId { get; set; }
     public int? PaymentFrequencyId { get; set; }
     public int? SectorId { get; set; }
-    public int? CreditRatingId { get; set; }
+    public int? RiskRatingId { get; set; }
 }
 
 public class GetListFilterValidator : AbstractValidator<GetListFilter>
@@ -42,7 +42,7 @@ public class GetListFilterValidator : AbstractValidator<GetListFilter>
         RuleFor(x => x.CurrencyId).GreaterThan(0).When(x => x.CurrencyId.HasValue);
         RuleFor(x => x.PaymentFrequencyId).GreaterThan(0).When(x => x.PaymentFrequencyId.HasValue);
         RuleFor(x => x.SectorId).GreaterThan(0).When(x => x.SectorId.HasValue);
-        RuleFor(x => x.CreditRatingId).GreaterThan(0).When(x => x.CreditRatingId.HasValue);
+        RuleFor(x => x.RiskRatingId).GreaterThan(0).When(x => x.RiskRatingId.HasValue);
         RuleFor(x => x.PageNumber).GreaterThanOrEqualTo(0);
         RuleFor(x => x.FreeText).MaximumLength(64);
     }
@@ -59,7 +59,7 @@ public class BondListViewModel
     public string Ticker { get; set; } = default!;
     public IssuerRefModel Issuer { get; set; } = null!;
     public MetadataModel? Sector { get; set; }
-    public MetadataModel? CreditRating { get; set; }
+    public MetadataModel? RiskRating { get; set; }
     public MetadataModel Currency { get; set; } = null!;
     public MetadataModel PaymentFrequency { get; set; } = null!;
     public decimal Rate { get; set; }
@@ -110,8 +110,8 @@ public class BondListQuery : BaseSortQuery<BondViewEntity>
         if (Data.SectorId is not null)
             filter = filter.And(bond => bond.SectorId == Data.SectorId);
 
-        if (Data.CreditRatingId is not null)
-            filter = filter.And(bond => bond.CreditRatingId == Data.CreditRatingId);
+        if (Data.RiskRatingId is not null)
+            filter = filter.And(bond => bond.RiskRatingId == Data.RiskRatingId);
 
         if (!string.IsNullOrWhiteSpace(Data.FreeText))
             filter = filter.And(bond =>
@@ -122,7 +122,7 @@ public class BondListQuery : BaseSortQuery<BondViewEntity>
     }
 
     public override List<Expression<Func<BondViewEntity, object>>> GetIncludes()
-        => [bond => bond.Issuer!, bond => bond.Sector!, bond => bond.CreditRating!, bond => bond.Currency!, bond => bond.PaymentFrequency!];
+        => [bond => bond.Issuer!, bond => bond.Sector!, bond => bond.RiskRating!, bond => bond.Currency!, bond => bond.PaymentFrequency!];
 }
 
 public class GetListHandler(

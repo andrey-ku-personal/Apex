@@ -42,17 +42,17 @@ public class UpdateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     {
         var created = await Fixture.CreateIssuer();
         var subSectorId = await Fixture.CreateAttribute(Domain.Enums.MetadataType.SubSector);
-        var creditRatingId = await Fixture.CreateAttribute(Domain.Enums.MetadataType.CreditRating);
-        var trustRatingId = await Fixture.CreateAttribute(Domain.Enums.MetadataType.TrustRating);
+        var riskRatingId = await Fixture.CreateAttribute(Domain.Enums.MetadataType.RiskRating);
+        var trustLevelId = await Fixture.CreateAttribute(Domain.Enums.MetadataType.TrustLevel);
         var legalFormId = await Fixture.CreateAttribute(Domain.Enums.MetadataType.LegalForm);
 
         var update = Faker.FakeModel<UpdateRequest>(
             created.Sector!,
-            new MetadataFeatures.MetadataModel { Id = creditRatingId });
+            new MetadataFeatures.MetadataModel { Id = riskRatingId });
         update.UserId = created.UserId;
         update.Name = created.Name;
         update.SubSector = new MetadataFeatures.MetadataModel { Id = subSectorId };
-        update.TrustRating = new MetadataFeatures.MetadataModel { Id = trustRatingId };
+        update.TrustLevel = new MetadataFeatures.MetadataModel { Id = trustLevelId };
         update.LegalForm = new MetadataFeatures.MetadataModel { Id = legalFormId };
 
         var updated = await Fixture.UseServiceAsync<UpdateHandler, IssuerModel>(svc =>
@@ -60,10 +60,10 @@ public class UpdateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 
         updated.SubSector.ShouldNotBeNull();
         updated.SubSector.Id.ShouldBe(subSectorId);
-        updated.CreditRating.ShouldNotBeNull();
-        updated.CreditRating.Id.ShouldBe(creditRatingId);
-        updated.TrustRating.ShouldNotBeNull();
-        updated.TrustRating.Id.ShouldBe(trustRatingId);
+        updated.RiskRating.ShouldNotBeNull();
+        updated.RiskRating.Id.ShouldBe(riskRatingId);
+        updated.TrustLevel.ShouldNotBeNull();
+        updated.TrustLevel.Id.ShouldBe(trustLevelId);
         updated.LegalForm.ShouldNotBeNull();
         updated.LegalForm.Id.ShouldBe(legalFormId);
     }

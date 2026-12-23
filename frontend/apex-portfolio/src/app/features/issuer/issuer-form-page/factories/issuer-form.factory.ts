@@ -6,8 +6,8 @@ export type IssuerFormGroup = FormGroup<{
   name: FormControl<string>;
   sectorId: FormControl<number | null>;
   subSectorId: FormControl<number | null>;
-  creditRatingId: FormControl<number | null>;
-  trustRatingId: FormControl<number | null>;
+  riskRatingId: FormControl<number | null>;
+  trustLevelId: FormControl<number | null>;
   legalFormId: FormControl<number | null>;
 }>;
 
@@ -21,8 +21,8 @@ export class IssuerFormFactory {
       name: ['', [Validators.required, Validators.maxLength(128)]],
       sectorId: this.fb.control<number | null>(null),
       subSectorId: this.fb.control<number | null>(null),
-      creditRatingId: this.fb.control<number | null>(null),
-      trustRatingId: this.fb.control<number | null>(null),
+      riskRatingId: this.fb.control<number | null>(null),
+      trustLevelId: this.fb.control<number | null>(null),
       legalFormId: this.fb.control<number | null>(null),
     });
   }

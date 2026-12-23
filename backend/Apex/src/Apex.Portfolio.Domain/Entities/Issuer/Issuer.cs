@@ -10,14 +10,14 @@ public class Issuer
     public string Name { get; set; } = default!;
     public int? SectorId { get; set; }
     public int? SubSectorId { get; set; }
-    public int? CreditRatingId { get; set; }
-    public int? TrustRatingId { get; set; }
+    public int? RiskRatingId { get; set; }
+    public int? TrustLevelId { get; set; }
     public int? LegalFormId { get; set; }
 
     public Sector? Sector { get; set; }
     public SubSector? SubSector { get; set; }
-    public CreditRating? CreditRating { get; set; }
-    public TrustRating? TrustRating { get; set; }
+    public RiskRating? RiskRating { get; set; }
+    public TrustLevel? TrustLevel { get; set; }
     public LegalForm? LegalForm { get; set; }
 
     public ICollection<FinanceInstrument>? FinanceInstruments { get; set; }

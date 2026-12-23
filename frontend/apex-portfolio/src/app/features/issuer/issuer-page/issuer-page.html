@@ -32,9 +32,9 @@
       <app-metadata-filter-select
         class="type-filter"
         placeholder="All credit ratings"
-        [type]="metadataType.CreditRating"
-        [value]="filter().creditRatingId ?? ''"
-        (valueChange)="onChangeFilter('creditRatingId', $event)"
+        [type]="metadataType.RiskRating"
+        [value]="filter().riskRatingId ?? ''"
+        (valueChange)="onChangeFilter('riskRatingId', $event)"
       />
     </div>
   </div>
