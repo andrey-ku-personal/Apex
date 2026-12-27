@@ -1,16 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MetadataListTable } from './metadata-list-table';
+import { MetadataTypeCard } from './metadata-type-card';
 
-describe('MetadataListTable', () => {
-  let component: MetadataListTable;
-  let fixture: ComponentFixture<MetadataListTable>;
+describe('MetadataTypeCard', () => {
+  let component: MetadataTypeCard;
+  let fixture: ComponentFixture<MetadataTypeCard>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MetadataListTable],
+      imports: [MetadataTypeCard],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(MetadataListTable);
+    fixture = TestBed.createComponent(MetadataTypeCard);
+    fixture.componentRef.setInput('label', 'Currency');
     fixture.componentRef.setInput('rows', []);
     component = fixture.componentInstance;
     await fixture.whenStable();

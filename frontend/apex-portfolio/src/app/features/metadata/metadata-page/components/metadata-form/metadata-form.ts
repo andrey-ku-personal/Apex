@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, InjectionToken, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TuiButton, TuiLoader } from '@taiga-ui/core';
@@ -8,10 +8,12 @@ import { injectContext } from '@taiga-ui/polymorpheus';
 import { FormSelect } from '../../../../../shared/components/form/form-select/form-select';
 import { FormText } from '../../../../../shared/components/form/form-text/form-text';
 import { EDIT_ID } from '../../../../../shared/components/form/edit-id';
-import { METADATA_TYPE_OPTIONS } from '../../../../../shared/enums/metadata-type';
+import { METADATA_TYPE_OPTIONS, MetadataType } from '../../../../../shared/enums/metadata-type';
 import { MetadataModel } from '../../../../../shared/models/metadata.model';
 import { MetadataApiService } from '../../services/metadata-api.service';
 import { MetadataFormFactory } from './factories/metadata-form.factory';
+
+export const METADATA_TYPE = new InjectionToken<MetadataType>('METADATA_TYPE');
 
 @Component({
   selector: 'app-metadata-form',
@@ -28,6 +30,7 @@ export class MetadataForm implements OnInit {
 
   protected readonly typeOptions = METADATA_TYPE_OPTIONS;
   protected readonly editId = inject(EDIT_ID, { optional: true });
+  protected readonly createType = inject(METADATA_TYPE, { optional: true });
   protected readonly loading = signal(this.editId !== null);
   protected readonly form = this.factory.createForm();
   protected readonly submitting = signal(false);
@@ -35,6 +38,9 @@ export class MetadataForm implements OnInit {
   ngOnInit(): void {
     if (this.editId !== null) {
       this.getMetadata(this.editId);
+    } else if (this.createType !== null) {
+      this.form.controls.type.setValue(this.createType);
+      this.form.controls.type.disable();
     }
   }
 
@@ -80,9 +86,7 @@ export class MetadataForm implements OnInit {
       error: () => {
         this.submitting.set(false);
         this.form.enable();
-        if (this.editId !== null) {
-          this.form.controls.type.disable();
-        }
+        this.form.controls.type.disable();
         this.form.controls.name.setErrors({ server: 'Failed to save the record. This name may already exist within the type.' });
         this.form.controls.name.markAsTouched();
       },

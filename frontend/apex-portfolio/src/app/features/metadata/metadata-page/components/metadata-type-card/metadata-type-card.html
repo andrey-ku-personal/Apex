@@ -1,0 +1,36 @@
+<div class="card">
+  <header class="card-head">
+    <span class="card-title">{{ label() }}</span>
+    <span class="card-count mono">{{ rows().length }}</span>
+    <button
+      type="button"
+      tuiIconButton
+      appearance="outline"
+      size="s"
+      [iconStart]="'@tui.plus'"
+      aria-label="Add"
+      (click)="addRow.emit()"
+    ></button>
+  </header>
+  <div class="card-body" cdkDropList [cdkDropListData]="rows()" (cdkDropListDropped)="onDrop($event)">
+    @for (row of rows(); track row.id) {
+      <div class="row" cdkDrag cdkDragPreviewContainer="parent" (click)="editRow.emit(row)">
+        <span class="grip">
+          <tui-icon icon="@tui.grip-vertical" cdkDragHandle />
+        </span>
+        <span class="name">{{ row.name }}</span>
+        <button
+          type="button"
+          tuiIconButton
+          appearance="icon"
+          size="s"
+          [iconStart]="'@tui.trash'"
+          aria-label="Delete"
+          (click)="onDeleteClick($event, row)"
+        ></button>
+      </div>
+    } @empty {
+      <p class="no-records">No records yet</p>
+    }
+  </div>
+</div>

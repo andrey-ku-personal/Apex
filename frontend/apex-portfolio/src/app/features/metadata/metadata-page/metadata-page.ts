@@ -1,29 +1,33 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, INJECTOR, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, INJECTOR, inject, Injector, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TitlePage } from '../../../shared/components/title/title-page/title-page';
 import { PolymorpheusComponent } from '@taiga-ui/polymorpheus';
-import { TuiButton, TuiDialogService } from '@taiga-ui/core';
+import { TuiDialogService, TuiLoader } from '@taiga-ui/core';
 import { FilterSearch } from '../../../shared/components/filter/filter-search/filter-search';
-import { FilterSelect } from '../../../shared/components/filter/filter-select/filter-select';
 import { editDialogInjector } from '../../../shared/components/form/edit-id';
-import { MetadataForm } from './components/metadata-form/metadata-form';
-import { MetadataListTable } from './components/metadata-list-table/metadata-list-table';
+import { METADATA_TYPE, MetadataForm } from './components/metadata-form/metadata-form';
+import { MetadataTypeCard } from './components/metadata-type-card/metadata-type-card';
 import { MetadataListModel } from '../../../shared/models/metadata-list.models';
 import { MetadataListFilter } from '../../../shared/models/metadata-list.filter';
 import { PaginatedResult } from '../../../shared/components/filter/models/paginated-result.model';
 import { METADATA_TYPE_OPTIONS, MetadataType } from '../../../shared/enums/metadata-type';
-import { OptionModel } from '../../../shared/models/option.model';
 import { MetadataApiService } from './services/metadata-api.service';
 import { ToastService } from '../../../core/toast.service';
 
+interface MetadataTypeGroup {
+  type: MetadataType;
+  label: string;
+  rows: MetadataListModel[];
+}
+
 @Component({
-  imports: [TitlePage, TuiButton, FilterSearch, FilterSelect, MetadataListTable],
+  imports: [TitlePage, FilterSearch, MetadataTypeCard, TuiLoader],
   providers: [MetadataApiService],
   selector: 'app-metadata-page',
   styleUrl: './metadata-page.scss',
   templateUrl: './metadata-page.html',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MetadataPage implements OnInit {
   private readonly dialogs = inject(TuiDialogService);
@@ -34,17 +38,53 @@ export class MetadataPage implements OnInit {
 
   protected readonly result = signal<PaginatedResult<MetadataListModel>>({ totalCount: 0, data: [] });
   protected readonly loading = signal(false);
-  protected readonly filter = signal<MetadataListFilter>({ pageNumber: 0, pageSize: 0, isAscending: true });
+  protected readonly search = signal('');
 
-  protected readonly typeOptions: OptionModel[] = [{ value: '', label: 'All types' }, ...METADATA_TYPE_OPTIONS];
+  protected readonly groups = computed<MetadataTypeGroup[]>(() => {
+    const byType = new Map<MetadataType, MetadataListModel[]>();
+
+    for (const row of this.result().data) {
+      byType.set(row.type, [...(byType.get(row.type) ?? []), row]);
+    }
+
+    return METADATA_TYPE_OPTIONS.map((option) => ({
+      type: option.value as MetadataType,
+      label: option.label,
+      rows: byType.get(option.value as MetadataType) ?? [],
+    }));
+  });
+
+  protected readonly cards = computed(() => {
+    const query = this.search().trim().toLowerCase();
+
+    if (!query) {
+      return this.groups();
+    }
+
+    return this.groups()
+      .map((group) => ({ ...group, rows: group.rows.filter((row) => row.name.toLowerCase().includes(query)) }))
+      .filter((group) => group.rows.length > 0);
+  });
+
+  protected readonly totalLabel = computed(() => {
+    const total = this.result().data.length;
+    const visible = this.cards().reduce((sum, card) => sum + card.rows.length, 0);
+
+    return visible === total ? `${total} records` : `${visible} of ${total} records`;
+  });
 
   ngOnInit(): void {
     this.load();
   }
 
-  protected openCreate(): void {
+  protected openCreate(type: MetadataType): void {
+    const injector = Injector.create({
+      parent: this.injector,
+      providers: [{ provide: METADATA_TYPE, useValue: type }],
+    });
+
     this.dialogs
-      .open(new PolymorpheusComponent(MetadataForm, this.injector), {
+      .open(new PolymorpheusComponent(MetadataForm, injector), {
         size: 'm'
       })
       .subscribe(() => {
@@ -65,34 +105,26 @@ export class MetadataPage implements OnInit {
   }
 
   protected onSearch(value: string): void {
-    this.filter.update((filter) => ({ ...filter, freeText: value || undefined }));
-    this.load();
+    this.search.set(value);
   }
 
-  protected onChangeType(value: string | number | null): void {
-    this.filter.update((filter) => ({ ...filter, type: value ? (value as MetadataType) : null }));
-    this.load();
-  }
+  protected onReorder(type: MetadataType, reordered: MetadataListModel[]): void {
+    const group = this.groups().find((group) => group.type === type);
 
-  private load(): void {
-    this.loading.set(true);
+    if (!group) {
+      return;
+    }
 
-    this.api.getList(this.filter())
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (result) => this.result.set({ totalCount: result.totalCount, data: result.data }),
-        error: () => {
-          this.loading.set(false);
-          this.toast.showError('Metadata', 'Failed to load the list');
-        },
-        complete: () => this.loading.set(false),
-      });
-  }
+    const reorderedIds = new Set(reordered.map((row) => row.id));
+    let next = 0;
+    const merged = group.rows.map((row) => (reorderedIds.has(row.id) ? reordered[next++] : row));
 
-  protected onReorder(reordered: MetadataListModel[]): void {
-    this.result.update((result) => ({ ...result, data: reordered }));
+    this.result.update((result) => ({
+      ...result,
+      data: result.data.filter((row) => row.type !== type).concat(merged),
+    }));
 
-    this.api.reorder({ metadataList: reordered })
+    this.api.reorder({ metadataList: merged })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         error: () => {
@@ -114,6 +146,23 @@ export class MetadataPage implements OnInit {
           this.load();
         },
         complete: () => this.load(),
+      });
+  }
+
+  private load(): void {
+    this.loading.set(true);
+
+    const filter: MetadataListFilter = { pageNumber: 0, pageSize: 0, isAscending: true };
+
+    this.api.getList(filter)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => this.result.set({ totalCount: result.totalCount, data: result.data }),
+        error: () => {
+          this.loading.set(false);
+          this.toast.showError('Metadata', 'Failed to load the list');
+        },
+        complete: () => this.loading.set(false),
       });
   }
 }

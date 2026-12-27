@@ -3,41 +3,36 @@
     title="Instrument metadata"
     description="Reference data for bonds, stocks and deposits"
   />
-    <div class="filter-card">
-      <div class="filter-row">
-        <button
-          tuiButton
-          appearance="outline"
-          size="s"
-          [iconStart]="'@tui.plus'"
-          (click)="openCreate()"
-        >
-          Create
-        </button>
-        <app-filter-search
-          placeholder="Search by name…"
-          [maxlength]="128"
-          [value]="filter().freeText ?? ''"
-          (valueChange)="onSearch($event)"
-        />
-      </div>
 
-      <div class="filter-section">
-        <app-filter-select
-          class="type-filter"
-          placeholder="All types"
-          [options]="typeOptions"
-          [value]="filter().type ?? ''"
-          (valueChange)="onChangeType($event)"
-        />
-      </div>
-    </div>
-
-    <app-metadata-list-table
-      [rows]="result().data"
-      [loading]="loading()"
-      (editRow)="onEdit($event)"
-      (rowsReorder)="onReorder($event)"
-      (deleteRow)="onDelete($event)"
+  <div class="toolbar">
+    <app-filter-search
+      class="search"
+      placeholder="Search by name…"
+      [maxlength]="128"
+      [value]="search()"
+      (valueChange)="onSearch($event)"
     />
+    <span class="rows-total mono">{{ totalLabel() }}</span>
   </div>
+
+  @if (loading()) {
+    <div class="state">
+      <tui-loader size="m" />
+    </div>
+  } @else if (cards().length === 0) {
+    <p class="empty">Nothing found — adjust the search or add a record</p>
+  } @else {
+    <div class="cards">
+      @for (card of cards(); track card.type) {
+        <app-metadata-type-card
+          [label]="card.label"
+          [rows]="card.rows"
+          (addRow)="openCreate(card.type)"
+          (editRow)="onEdit($event)"
+          (deleteRow)="onDelete($event)"
+          (rowsReorder)="onReorder(card.type, $event)"
+        />
+      }
+    </div>
+  }
+</div>
