@@ -22,12 +22,13 @@ import { BondApiService } from '../services/bond-api.service';
 import { OperationListViewModel } from '../models/operation.model';
 import { BondFormFactory } from './factories/bond-form.factory';
 import { BondOperations } from './components/bond-operations/bond-operations';
+import { BondCoupons } from './components/bond-coupons/bond-coupons';
 import { OperationDialog } from '../operation-page/components/operation-dialog/operation-dialog';
 import { operationDialogInjector } from '../operation-page/components/operation-dialog/operation-bond';
 
 @Component({
   selector: 'app-bond-form-page',
-  imports: [ReactiveFormsModule, TuiButton, TuiButtonLoading, TuiDataList, TuiDropdownDirective, TuiDropdownOpen, TuiLoader, FormText, FormDate, FormNumber, FormCheckbox, MetadataSelect, IssuerSelect, Divider, BondOperations],
+  imports: [ReactiveFormsModule, TuiButton, TuiButtonLoading, TuiDataList, TuiDropdownDirective, TuiDropdownOpen, TuiLoader, FormText, FormDate, FormNumber, FormCheckbox, MetadataSelect, IssuerSelect, Divider, BondOperations, BondCoupons],
   providers: [BondApiService],
   templateUrl: './bond-form-page.html',
   styleUrl: './bond-form-page.scss',

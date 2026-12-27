@@ -94,6 +94,40 @@ namespace Apex.Portfolio.Migrations.Migrations
                     b.UseTphMappingStrategy();
                 });
 
+            modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Bond.BondCoupon", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("BondTicker")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("bond_ticker");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date")
+                        .HasColumnName("date");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.HasKey("UserId", "BondTicker", "Date")
+                        .HasName("pk_bond_coupons");
+
+                    b.HasIndex("BondTicker")
+                        .HasDatabaseName("ix_bond_coupons_bond_ticker");
+
+                    b.ToTable("bond_coupons", (string)null);
+                });
+
             modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Bond.BondOperation", b =>
                 {
                     b.Property<int>("Id")
@@ -364,6 +398,18 @@ namespace Apex.Portfolio.Migrations.Migrations
                         .HasConstraintName("fk_finance_instrument_issuer_issuer_id_user_id");
 
                     b.Navigation("Issuer");
+                });
+
+            modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Bond.BondCoupon", b =>
+                {
+                    b.HasOne("Apex.Portfolio.Domain.Entities.Bond.Bond", "Bond")
+                        .WithMany()
+                        .HasForeignKey("BondTicker")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bond_coupons_bond_bond_ticker");
+
+                    b.Navigation("Bond");
                 });
 
             modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Bond.BondOperation", b =>

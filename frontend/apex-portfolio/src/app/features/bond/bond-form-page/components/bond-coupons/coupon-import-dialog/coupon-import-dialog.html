@@ -1,0 +1,71 @@
+<div class="dialog">
+  <header class="dialog-header">
+    <div>
+      <h2>Import coupons</h2>
+      <p>Bond: <span class="bond-ticker">{{ ticker }}</span></p>
+    </div>
+  </header>
+
+  <p class="hint">
+    Paste from chat or attach a file — header <code>Date;Coupon</code>, then one row per coupon:
+    <code>dd.mm.yyyy;amount</code>, semicolon delimiter, dot decimals. Import replaces all current rows.
+  </p>
+
+  <form id="import-form" [formGroup]="form" (ngSubmit)="submit()">
+    <tui-textfield>
+      <textarea
+        tuiTextarea
+        formControlName="csv"
+        [maxRows]="14"
+        placeholder="Date;Coupon"
+      ></textarea>
+    </tui-textfield>
+  </form>
+
+  <input
+    #fileInput
+    type="file"
+    accept=".csv,text/csv"
+    class="file-input"
+    (change)="onFileSelected($event)"
+  />
+
+  <div class="attach-row">
+    <button
+      type="button"
+      tuiButton
+      appearance="outline"
+      size="s"
+      (click)="fileInput.click()"
+    >
+      Attach file
+    </button>
+  </div>
+
+  <div class="dialog-actions">
+    <button
+      type="button"
+      tuiButton
+      appearance="outline-destructive"
+      size="s"
+      class="btn-main"
+      [disabled]="submitting()"
+      (click)="cancel()"
+    >
+      Cancel
+    </button>
+    <button
+      type="submit"
+      form="import-form"
+      tuiButton
+      appearance="outline"
+      size="s"
+      class="btn-main"
+      [loading]="submitting()"
+      [iconStart]="'@tui.check'"
+      [disabled]="form.invalid || submitting()"
+    >
+      Import
+    </button>
+  </div>
+</div>

@@ -9,8 +9,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using BondsIssuance = Apex.Portfolio.Features.Modules.Bonds.Issuance;
 using BondsOperations = Apex.Portfolio.Features.Modules.Bonds.Operations;
+using BondsCoupons = Apex.Portfolio.Features.Modules.Bonds.Coupons;
 using IssuersDetails = Apex.Portfolio.Features.Modules.Issuers;
 using MetadataDetails = Apex.Portfolio.Features.Modules.Metadata;
+using Apex.Portfolio.Features.Modules.Bonds.Coupons;
 
 namespace Apex.Portfolio.Features;
 
@@ -42,6 +44,7 @@ public static class InjectionExtension
             factory.RegisterMapper(() => new BondOperationCreateMapper());
             factory.RegisterMapper(() => new BondOperationUpdateMapper());
             factory.RegisterMapper(() => new BondOperationListMapper());
+            factory.RegisterMapper(() => new BondCouponListMapper());
             factory.RegisterMapper(() => new MetadataMapper());
             factory.RegisterMapper(() => new MetadataCreateMapper());
             factory.RegisterMapper(() => new MetadataUpdateMapper());
@@ -68,6 +71,9 @@ public static class InjectionExtension
         services.AddScoped<BondsOperations.UpdateHandler>();
         services.AddScoped<BondsOperations.DeleteHandler>();
         services.AddScoped<BondsOperations.GetListHandler>();
+
+        services.AddScoped<BondsCoupons.GetListHandler>();
+        services.AddScoped<BondsCoupons.ImportHandler>();
     }
 
     private static void RegisterMetadata(IServiceCollection services)

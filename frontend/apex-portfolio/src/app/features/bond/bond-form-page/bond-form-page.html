@@ -55,7 +55,9 @@
     </div>
   </div>
 
-  <div class="form-card">
+  <div class="content-row">
+    <div class="form-column">
+      <div class="form-card">
     @if (loading()) {
       <div class="state">
         <tui-loader size="m" />
@@ -171,13 +173,18 @@
     }
   </div>
 
-  @if (isEdit()) {
-    <app-bond-operations
-      class="operations"
-      [ticker]="ticker()!"
-      (editRow)="onEditOperation($event)"
-    />
-  }
+      @if (isEdit()) {
+        <app-bond-operations
+          [ticker]="ticker()!"
+          (editRow)="onEditOperation($event)"
+        />
+      }
+    </div>
+
+    @if (isEdit()) {
+      <app-bond-coupons class="coupons" [ticker]="ticker()!" />
+    }
+  </div>
 </div>
 
 <ng-template #actionsMenu>

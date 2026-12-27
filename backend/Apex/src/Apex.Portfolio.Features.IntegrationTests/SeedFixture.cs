@@ -4,6 +4,7 @@ using BondsIssuance = Apex.Portfolio.Features.Modules.Bonds.Issuance;
 using BondsFaker = Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Issuance.Faker;
 using OperationsFeatures = Apex.Portfolio.Features.Modules.Bonds.Operations;
 using OperationsFaker = Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Operations.Faker;
+using CouponsFeatures = Apex.Portfolio.Features.Modules.Bonds.Coupons;
 using Apex.Portfolio.Features.Modules.Metadata;
 
 namespace Apex.Portfolio.Features.IntegrationTests;
@@ -79,5 +80,14 @@ public class SeedFixture : SliceFixture
 
         return await UseServiceAsync<OperationsFeatures.CreateHandler, OperationsFeatures.BondOperationModel>(svc =>
             svc.Handle(model, CancellationToken.None));
+    }
+
+    public async Task ImportCoupons(string bondTicker, string userId, params (DateOnly Date, decimal Amount)[] coupons)
+    {
+        var rows = string.Join("\r\n", coupons
+            .Select(coupon => $"{coupon.Date:dd.MM.yyyy};{coupon.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)}"));
+
+        await ExecuteScopeAsync(async sp => await sp.GetRequiredService<CouponsFeatures.ImportHandler>()
+            .Handle(bondTicker, new CouponsFeatures.ImportRequest { UserId = userId, Csv = $"Date;Coupon\r\n{rows}" }, CancellationToken.None));
     }
 }
