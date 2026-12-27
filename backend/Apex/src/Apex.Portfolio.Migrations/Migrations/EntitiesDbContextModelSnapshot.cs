@@ -153,81 +153,6 @@ namespace Apex.Portfolio.Migrations.Migrations
                     b.ToTable("bond_operations", (string)null);
                 });
 
-            modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Bond.BondView", b =>
-                {
-                    b.Property<int>("CurrencyId")
-                        .HasColumnType("int")
-                        .HasColumnName("currency_id");
-
-                    b.Property<bool>("IsRefinancingLinked")
-                        .HasColumnType("boolean")
-                        .HasColumnName("is_refinancing_linked");
-
-                    b.Property<int>("IssuerId")
-                        .HasColumnType("int")
-                        .HasColumnName("issuer_id");
-
-                    b.Property<DateOnly>("MaturityDate")
-                        .HasColumnType("date")
-                        .HasColumnName("maturity_date");
-
-                    b.Property<decimal>("ParPrice")
-                        .HasColumnType("numeric")
-                        .HasColumnName("par_price");
-
-                    b.Property<int>("PaymentDay")
-                        .HasColumnType("integer")
-                        .HasColumnName("payment_day");
-
-                    b.Property<int>("PaymentFrequencyId")
-                        .HasColumnType("int")
-                        .HasColumnName("payment_frequency_id");
-
-                    b.Property<DateOnly>("PlacementDate")
-                        .HasColumnType("date")
-                        .HasColumnName("placement_date");
-
-                    b.Property<decimal>("Rate")
-                        .HasColumnType("numeric")
-                        .HasColumnName("rate");
-
-                    b.Property<int?>("RiskRatingId")
-                        .HasColumnType("int")
-                        .HasColumnName("risk_rating_id");
-
-                    b.Property<int?>("SectorId")
-                        .HasColumnType("int")
-                        .HasColumnName("sector_id");
-
-                    b.Property<string>("Ticker")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("ticker");
-
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("user_id");
-
-                    b.HasIndex("CurrencyId")
-                        .HasDatabaseName("ix_bond_view_currency_id");
-
-                    b.HasIndex("PaymentFrequencyId")
-                        .HasDatabaseName("ix_bond_view_payment_frequency_id");
-
-                    b.HasIndex("RiskRatingId")
-                        .HasDatabaseName("ix_bond_view_risk_rating_id");
-
-                    b.HasIndex("SectorId")
-                        .HasDatabaseName("ix_bond_view_sector_id");
-
-                    b.HasIndex("IssuerId", "UserId");
-
-                    b.ToTable((string)null);
-
-                    b.ToView("bond_view", (string)null);
-                });
-
             modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Issuer.Issuer", b =>
                 {
                     b.Property<int>("Id")
@@ -305,6 +230,15 @@ namespace Apex.Portfolio.Migrations.Migrations
                         .HasColumnType("int")
                         .HasColumnName("currency_id");
 
+                    b.Property<int?>("IndexCurrencyId")
+                        .HasColumnType("int")
+                        .HasColumnName("index_currency_id");
+
+                    b.Property<decimal?>("IndexCurrencyRate")
+                        .HasPrecision(9, 4)
+                        .HasColumnType("numeric(9,4)")
+                        .HasColumnName("index_currency_rate");
+
                     b.Property<bool>("IsRefinancingLinked")
                         .HasColumnType("boolean")
                         .HasColumnName("is_refinancing_linked");
@@ -337,6 +271,9 @@ namespace Apex.Portfolio.Migrations.Migrations
 
                     b.HasIndex("CurrencyId")
                         .HasDatabaseName("ix_bond_currency_id");
+
+                    b.HasIndex("IndexCurrencyId")
+                        .HasDatabaseName("ix_bond_index_currency_id");
 
                     b.HasIndex("PaymentFrequencyId")
                         .HasDatabaseName("ix_bond_payment_frequency_id");
@@ -441,47 +378,6 @@ namespace Apex.Portfolio.Migrations.Migrations
                     b.Navigation("Bond");
                 });
 
-            modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Bond.BondView", b =>
-                {
-                    b.HasOne("Apex.Portfolio.Domain.Entities.Metadata.Currency", "Currency")
-                        .WithMany()
-                        .HasForeignKey("CurrencyId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Apex.Portfolio.Domain.Entities.Metadata.PaymentFrequency", "PaymentFrequency")
-                        .WithMany()
-                        .HasForeignKey("PaymentFrequencyId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Apex.Portfolio.Domain.Entities.Metadata.RiskRating", "RiskRating")
-                        .WithMany()
-                        .HasForeignKey("RiskRatingId");
-
-                    b.HasOne("Apex.Portfolio.Domain.Entities.Metadata.Sector", "Sector")
-                        .WithMany()
-                        .HasForeignKey("SectorId");
-
-                    b.HasOne("Apex.Portfolio.Domain.Entities.Issuer.Issuer", "Issuer")
-                        .WithMany()
-                        .HasForeignKey("IssuerId", "UserId")
-                        .HasPrincipalKey("Id", "UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_bond_view_issuer_issuer_id");
-
-                    b.Navigation("Currency");
-
-                    b.Navigation("Issuer");
-
-                    b.Navigation("PaymentFrequency");
-
-                    b.Navigation("RiskRating");
-
-                    b.Navigation("Sector");
-                });
-
             modelBuilder.Entity("Apex.Portfolio.Domain.Entities.Issuer.Issuer", b =>
                 {
                     b.HasOne("Apex.Portfolio.Domain.Entities.Metadata.LegalForm", "LegalForm")
@@ -534,6 +430,12 @@ namespace Apex.Portfolio.Migrations.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_bond_metadata_currency_id");
 
+                    b.HasOne("Apex.Portfolio.Domain.Entities.Metadata.Currency", "IndexCurrency")
+                        .WithMany()
+                        .HasForeignKey("IndexCurrencyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_bond_metadata_index_currency_id");
+
                     b.HasOne("Apex.Portfolio.Domain.Entities.Metadata.PaymentFrequency", "PaymentFrequency")
                         .WithMany()
                         .HasForeignKey("PaymentFrequencyId")
@@ -549,6 +451,8 @@ namespace Apex.Portfolio.Migrations.Migrations
                         .HasConstraintName("fk_bond_finance_instrument_ticker");
 
                     b.Navigation("Currency");
+
+                    b.Navigation("IndexCurrency");
 
                     b.Navigation("PaymentFrequency");
                 });

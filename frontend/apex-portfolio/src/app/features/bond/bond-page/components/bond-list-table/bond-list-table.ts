@@ -1,9 +1,9 @@
 import { Component, input, output } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { TuiButton, TuiLoader } from '@taiga-ui/core';
 import { BondListViewModel } from '../../../models/bond-list-view.model';
 @Component({
-  imports: [DatePipe, TuiButton, TuiLoader],
+  imports: [DatePipe, DecimalPipe, TuiButton, TuiLoader],
   selector: 'app-bond-list-table',
   styleUrl: './bond-list-table.scss',
   templateUrl: './bond-list-table.html',

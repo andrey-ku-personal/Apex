@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, INJECTOR, inject, input, OnInit, signal, viewChild } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TuiButton, TuiDataList, TuiDialogService, TuiDropdownDirective, TuiDropdownOpen, TuiLoader } from '@taiga-ui/core';
@@ -11,6 +11,7 @@ import { FormNumber } from '../../../shared/components/form/form-number/form-num
 import { FormCheckbox } from '../../../shared/components/form/form-checkbox/form-checkbox';
 import { MetadataSelect } from '../../../shared/components/form/metadata-select/metadata-select';
 import { IssuerSelect } from '../../../shared/components/form/issuer-select/issuer-select';
+import { Divider } from '../../../shared/components/divider/divider/divider';
 import { MetadataType } from '../../../shared/enums/metadata-type';
 import { MetadataListModel } from '../../../shared/models/metadata-list.models';
 import { MetadataListApiService } from '../../../shared/services/metadata-list-api.service';
@@ -26,7 +27,7 @@ import { operationDialogInjector } from '../operation-page/components/operation-
 
 @Component({
   selector: 'app-bond-form-page',
-  imports: [ReactiveFormsModule, TuiButton, TuiButtonLoading, TuiDataList, TuiDropdownDirective, TuiDropdownOpen, TuiLoader, FormText, FormDate, FormNumber, FormCheckbox, MetadataSelect, IssuerSelect, BondOperations],
+  imports: [ReactiveFormsModule, TuiButton, TuiButtonLoading, TuiDataList, TuiDropdownDirective, TuiDropdownOpen, TuiLoader, FormText, FormDate, FormNumber, FormCheckbox, MetadataSelect, IssuerSelect, Divider, BondOperations],
   providers: [BondApiService],
   templateUrl: './bond-form-page.html',
   styleUrl: './bond-form-page.scss',
@@ -56,6 +57,22 @@ export class BondFormPage implements OnInit {
 
   protected readonly title = computed(() => this.ticker() ?? '');
 
+  private readonly indexCurrencyValue = toSignal(this.form.controls.indexCurrencyId.valueChanges, { initialValue: null });
+  private readonly indexRateValue = toSignal(this.form.controls.indexCurrencyRate.valueChanges, { initialValue: null });
+  private readonly parPriceValue = toSignal(this.form.controls.parPrice.valueChanges, { initialValue: null });
+
+  protected readonly indexNominalText = computed(() => {
+    const rate = this.indexRateValue();
+    const par = this.parPriceValue();
+
+    if (!rate || !par) {
+      return '—';
+    }
+
+    const name = this.currencies().find((item) => item.id === this.indexCurrencyValue())?.name ?? '';
+    return `${(par / rate).toFixed(2)} ${name}`.trim();
+  });
+
   ngOnInit(): void {
     this.loadCurrencies();
 
@@ -69,11 +86,6 @@ export class BondFormPage implements OnInit {
     this.form.controls.ticker.disable();
     this.loading.set(true);
     this.getBond(ticker);
-  }
-
-  protected selectCurrency(id: number): void {
-    this.form.controls.currencyId.setValue(id);
-    this.form.controls.currencyId.markAsTouched();
   }
 
   protected openOperations(): void {
@@ -118,6 +130,8 @@ export class BondFormPage implements OnInit {
             issuerId: bond.issuer?.id ?? null,
             currencyId: bond.currencyId,
             paymentFrequencyId: bond.paymentFrequencyId,
+            indexCurrencyId: bond.indexCurrencyId ?? null,
+            indexCurrencyRate: bond.indexCurrencyRate ?? null,
             placementDate: bond.placementDate,
             maturityDate: bond.maturityDate,
             paymentDay: bond.paymentDay,
@@ -153,6 +167,8 @@ export class BondFormPage implements OnInit {
       issuer: data.issuerId === null ? null : { id: data.issuerId } as IssuerRefModel,
       currencyId: data.currencyId!,
       paymentFrequencyId: data.paymentFrequencyId!,
+      indexCurrencyId: data.indexCurrencyId ?? null,
+      indexCurrencyRate: data.indexCurrencyRate ?? null,
       placementDate: data.placementDate!,
       maturityDate: data.maturityDate!,
       paymentDay: data.paymentDay!,

@@ -7,6 +7,8 @@ public class Bond : FinanceInstrument
 {
     public int CurrencyId { get; set; }
     public int PaymentFrequencyId { get; set; }
+    public int? IndexCurrencyId { get; set; }
+    public decimal? IndexCurrencyRate { get; set; }
 
     public DateOnly PlacementDate { get; set; }
     public DateOnly MaturityDate { get; set; }
@@ -17,5 +19,6 @@ public class Bond : FinanceInstrument
     public bool IsRefinancingLinked { get; set; }
 
     public Currency Currency { get; set; } = default!;
+    public Currency? IndexCurrency { get; set; }
     public PaymentFrequency PaymentFrequency { get; set; } = default!;
 }

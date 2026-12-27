@@ -1,11 +1,14 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { TuiButton, TuiDialogService } from '@taiga-ui/core';
 import { TUI_CONFIRM } from '@taiga-ui/kit';
 import { TitlePage } from '../../../shared/components/title/title-page/title-page';
 import { FilterSearch } from '../../../shared/components/filter/filter-search/filter-search';
+import { FilterSelect } from '../../../shared/components/filter/filter-select/filter-select';
 import { MetadataFilterSelect } from '../../../shared/components/filter/metadata-filter-select/metadata-filter-select';
+import { IssuerFilterSelect } from '../../../shared/components/filter/issuer-filter-select/issuer-filter-select';
+import { OptionModel } from '../../../shared/models/option.model';
 import { MetadataType } from '../../../shared/enums/metadata-type';
 import { PaginatedResult } from '../../../shared/components/filter/models/paginated-result.model';
 import { ToastService } from '../../../core/toast.service';
@@ -14,10 +17,10 @@ import { BondListFilter } from '../interfaces/bond-list.filter';
 import { BondApiService } from '../services/bond-api.service';
 import { BondListViewModel } from '../models/bond-list-view.model';
 
-type BondFilterField = 'currencyId' | 'paymentFrequencyId' | 'sectorId' | 'riskRatingId';
+type BondFilterField = 'issuerId' | 'indexCurrencyId' | 'isRefinancingLinked';
 
 @Component({
-  imports: [TitlePage, TuiButton, FilterSearch, MetadataFilterSelect, BondListTable],
+  imports: [TitlePage, TuiButton, FilterSearch, FilterSelect, MetadataFilterSelect, IssuerFilterSelect, BondListTable],
   providers: [BondApiService],
   selector: 'app-bond-page',
   styleUrl: './bond-page.scss',
@@ -36,6 +39,18 @@ export class BondPage implements OnInit {
   protected readonly filter = signal<BondListFilter>({ pageNumber: 0, pageSize: 0, isAscending: true });
 
   protected readonly metadataType = MetadataType;
+
+  protected readonly refinancingOptions: OptionModel[] = [
+    { value: '', label: 'All' },
+    { value: 'true', label: 'Linked' },
+    { value: 'false', label: 'Not linked' },
+  ];
+
+  protected readonly refinancingValue = computed(() => {
+    const value = this.filter().isRefinancingLinked;
+
+    return value === null || value === undefined ? '' : String(value);
+  });
 
   ngOnInit(): void {
     this.load();
@@ -82,7 +97,12 @@ export class BondPage implements OnInit {
   }
 
   protected onChangeFilter(field: BondFilterField, value: string | number | null): void {
-    this.filter.update((filter) => ({ ...filter, [field]: value ? Number(value) : null }));
+    this.filter.update((filter) => ({
+      ...filter,
+      [field]: field === 'isRefinancingLinked'
+        ? (value === 'true' ? true : value === 'false' ? false : null)
+        : value ? Number(value) : null,
+    }));
     this.load();
   }
 

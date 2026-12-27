@@ -4,10 +4,8 @@ import { IssuerRefModel } from '../../../shared/models/issuer-ref.model';
 export interface BondListViewModel {
   ticker: string;
   issuer: IssuerRefModel;
-  sector: MetadataModel | null;
-  riskRating: MetadataModel | null;
-  currency: MetadataModel;
-  paymentFrequency: MetadataModel;
+  indexCurrency: MetadataModel | null;
+  parPrice: number;
   rate: number;
   maturityDate: string;
 }

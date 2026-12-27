@@ -17,6 +17,7 @@
 
   .tbl {
     width: 100%;
+    table-layout: fixed;
     border-collapse: collapse;
 
     thead {
@@ -31,20 +32,29 @@
         background: var(--surface-2);
         border-bottom: 1px solid var(--border);
 
+        &.col-ticker {
+          width: 13%;
+        }
+
+        &.col-issuer {
+          width: 26%;
+        }
+
         &.col-medium {
-          width: 150px;
+          width: 14%;
         }
 
         &.col-narrow {
-          width: 90px;
+          width: 11%;
+          text-align: right;
         }
 
         &.col-date {
-          width: 120px;
+          width: 14%;
         }
 
         &.col-actions {
-          width: 160px;
+          width: 11%;
         }
       }
     }
@@ -77,6 +87,7 @@
         }
 
         &.numeric {
+          text-align: right;
           font-variant-numeric: tabular-nums;
         }
 

@@ -15,6 +15,14 @@ public class BondConfiguration : IEntityTypeConfiguration<Domain.Entities.Bond.B
             .HasColumnType("int")
             .IsRequired();
 
+        builder.Property(p => p.IndexCurrencyId)
+            .HasColumnType("int")
+            .IsRequired(false);
+
+        builder.Property(p => p.IndexCurrencyRate)
+            .HasPrecision(9, 4)
+            .IsRequired(false);
+
         builder.Property(p => p.PlacementDate)
             .HasColumnType("date")
             .IsRequired();
@@ -43,6 +51,12 @@ public class BondConfiguration : IEntityTypeConfiguration<Domain.Entities.Bond.B
             .WithMany()
             .HasForeignKey(k => k.CurrencyId)
             .IsRequired()
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(p => p.IndexCurrency)
+            .WithMany()
+            .HasForeignKey(k => k.IndexCurrencyId)
+            .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(p => p.PaymentFrequency)

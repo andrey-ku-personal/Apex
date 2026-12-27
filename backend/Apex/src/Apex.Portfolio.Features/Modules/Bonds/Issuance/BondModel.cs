@@ -15,6 +15,8 @@ public class BondModel
 
     public int CurrencyId { get; set; }
     public int PaymentFrequencyId { get; set; }
+    public int? IndexCurrencyId { get; set; }
+    public decimal? IndexCurrencyRate { get; set; }
 
     public DateOnly PlacementDate { get; set; }
     public DateOnly MaturityDate { get; set; }

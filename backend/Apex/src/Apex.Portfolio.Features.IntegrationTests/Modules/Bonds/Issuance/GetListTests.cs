@@ -9,13 +9,15 @@ namespace Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Issuance;
 public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 {
 
-    private async Task<BondModel> CreateBond(string userId, int? currencyId = null, Features.Modules.Issuers.IssuerModel? issuer = null)
+    private async Task<BondModel> CreateBond(string userId, Action<CreateRequest>? configure = null)
     {
         var model = Faker.FakeModel<CreateRequest>(
-            currencyId ?? await Fixture.CreateAttribute(MetadataType.Currency),
+            await Fixture.CreateAttribute(MetadataType.Currency),
             await Fixture.CreateAttribute(MetadataType.PaymentFrequency),
-            issuer ?? await Fixture.CreateIssuer(userId));
+            await Fixture.CreateIssuer(userId));
         model.UserId = userId;
+        configure?.Invoke(model);
+        model.IndexCurrencyRate ??= model.IndexCurrencyId is null ? null : 2.8508m;
 
         return await Fixture.UseServiceAsync<CreateHandler, BondModel>(svc =>
             svc.Handle(model, CancellationToken.None));
@@ -47,7 +49,7 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
             var item = result.Data.Find(d => d.Ticker == expected.Ticker);
             item.ShouldNotBeNull();
             item.Issuer.Name.ShouldBe(expected.Issuer!.Name);
-            item.Currency.Id.ShouldBe(expected.CurrencyId);
+            item.ParPrice.ShouldBe(expected.ParPrice);
         }
     }
 
@@ -123,70 +125,75 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     }
 
     [Fact]
-    public async Task Should_Filter_By_Currency_Returns_Only_Selected()
+    public async Task Should_Filter_By_Issuer_Returns_Only_Selected()
     {
-        var currency = await Fixture.CreateAttribute(MetadataType.Currency);
         var userId = SeedFixture.FakeUserId();
+        var issuer = await Fixture.CreateIssuer(userId);
 
-        await CreateBond(userId, currency);
-        await CreateBond(userId, currency);
+        await CreateBond(userId, m => m.Issuer = issuer);
+        await CreateBond(userId, m => m.Issuer = issuer);
         await CreateBond(userId);
 
-        var result = await GetList(new GetListFilter { UserId = userId, CurrencyId = currency, PageSize = 10 });
+        var result = await GetList(new GetListFilter { UserId = userId, IssuerId = issuer.Id, PageSize = 10 });
 
         result.TotalCount.ShouldBe(2);
-        result.Data.ShouldAllBe(d => d.Currency.Id == currency);
+        result.Data.ShouldAllBe(d => d.Issuer.Id == issuer.Id);
     }
 
     [Fact]
-    public async Task Should_Filter_By_Sector()
+    public async Task Should_Filter_By_Index_Currency()
     {
         var userId = SeedFixture.FakeUserId();
-        var searched = await Fixture.CreateAttribute(MetadataType.Sector);
+        var indexCurrency = await Fixture.CreateAttribute(MetadataType.Currency);
 
-        await CreateBond(userId, issuer: await Fixture.CreateIssuer(userId, sectorId: searched));
-        await CreateBond(userId, issuer: await Fixture.CreateIssuer(userId, sectorId: await Fixture.CreateAttribute(MetadataType.Sector)));
+        await CreateBond(userId, m => m.IndexCurrencyId = indexCurrency);
+        await CreateBond(userId, m => m.IndexCurrencyId = indexCurrency);
+        await CreateBond(userId);
 
-        var result = await GetList(new GetListFilter { UserId = userId, SectorId = searched, PageSize = 10 });
+        var result = await GetList(new GetListFilter { UserId = userId, IndexCurrencyId = indexCurrency, PageSize = 10 });
 
-        result.TotalCount.ShouldBe(1);
-        result.Data.ShouldAllBe(d => d.Sector!.Id == searched);
+        result.TotalCount.ShouldBe(2);
+        result.Data.ShouldAllBe(d => d.IndexCurrency!.Id == indexCurrency);
     }
 
     [Fact]
-    public async Task Should_Filter_By_Rating()
+    public async Task Should_Filter_By_RefinancingLinked()
     {
         var userId = SeedFixture.FakeUserId();
-        var searched = await Fixture.CreateAttribute(MetadataType.RiskRating);
 
-        await CreateBond(userId, issuer: await Fixture.CreateIssuer(userId, riskRatingId: searched));
-        await CreateBond(userId, issuer: await Fixture.CreateIssuer(userId, riskRatingId: await Fixture.CreateAttribute(MetadataType.RiskRating)));
+        var linked1 = await CreateBond(userId, m => m.IsRefinancingLinked = true);
+        var linked2 = await CreateBond(userId, m => m.IsRefinancingLinked = true);
+        await CreateBond(userId, m => m.IsRefinancingLinked = false);
 
-        var result = await GetList(new GetListFilter { UserId = userId, RiskRatingId = searched, PageSize = 10 });
+        var result = await GetList(new GetListFilter { UserId = userId, IsRefinancingLinked = true, PageSize = 10 });
 
-        result.TotalCount.ShouldBe(1);
-        result.Data.ShouldAllBe(d => d.RiskRating!.Id == searched);
+        result.TotalCount.ShouldBe(2);
+        result.Data.ShouldContain(d => d.Ticker == linked1.Ticker);
+        result.Data.ShouldContain(d => d.Ticker == linked2.Ticker);
     }
 
     [Fact]
     public async Task Should_Return_Metadata_Objects_In_List()
     {
         var userId = SeedFixture.FakeUserId();
-        var sector = await Fixture.CreateAttribute(MetadataType.Sector);
-        var rating = await Fixture.CreateAttribute(MetadataType.RiskRating);
+        var indexCurrency = await Fixture.CreateAttribute(MetadataType.Currency);
+        var issuer = await Fixture.CreateIssuer(userId);
 
-        await CreateBond(userId, issuer: await Fixture.CreateIssuer(userId, sectorId: sector, riskRatingId: rating));
+        var created = await CreateBond(userId, m =>
+        {
+            m.Issuer = issuer;
+            m.IndexCurrencyId = indexCurrency;
+        });
 
         var result = await GetList(new GetListFilter { UserId = userId, PageSize = 10 });
 
         var item = result.Data.Single();
-        item.Sector.ShouldNotBeNull();
-        item.Sector.Id.ShouldBe(sector);
-        item.Sector.Type.ShouldBe(MetadataType.Sector);
-        item.RiskRating.ShouldNotBeNull();
-        item.RiskRating.Id.ShouldBe(rating);
-        item.Currency.ShouldNotBeNull();
-        item.PaymentFrequency.ShouldNotBeNull();
+        item.Issuer.ShouldNotBeNull();
+        item.Issuer.Id.ShouldBe(issuer.Id);
+        item.IndexCurrency.ShouldNotBeNull();
+        item.IndexCurrency.Id.ShouldBe(indexCurrency);
+        item.IndexCurrency.Type.ShouldBe(MetadataType.Currency);
+        item.ParPrice.ShouldBe(created.ParPrice);
     }
 
     [Fact]

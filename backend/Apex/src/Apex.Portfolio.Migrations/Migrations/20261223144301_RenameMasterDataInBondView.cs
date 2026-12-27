@@ -55,7 +55,7 @@ namespace Apex.Portfolio.Migrations.Migrations
                 onDelete: ReferentialAction.Restrict);
 
             migrationBuilder.Sql("""
-                drop view if exists bond_view;                
+                drop view if exists bond_view;
 
                 create view bond_view as
                 select fi.ticker,
@@ -125,7 +125,7 @@ namespace Apex.Portfolio.Migrations.Migrations
                 onDelete: ReferentialAction.Restrict);
 
             migrationBuilder.Sql("""
-                drop view if exists bond_view;                
+                drop view if exists bond_view;
 
                 create view bond_view as
                 select fi.ticker,

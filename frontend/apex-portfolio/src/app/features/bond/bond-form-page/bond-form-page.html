@@ -56,39 +56,34 @@
   </div>
 
   <div class="form-card">
-    <div class="card-head">
-      <h2 class="card-title">Issue data</h2>
-      <div class="currency">
-        <span class="currency-label">Currency <span class="req">*</span></span>
-        <div
-          class="seg"
-          [class.invalid]="form.controls.currencyId.invalid && form.controls.currencyId.touched"
-        >
-          @for (currency of currencies(); track currency.id) {
-            <button
-              type="button"
-              class="seg-btn"
-              [class.active]="form.controls.currencyId.value === currency.id"
-              (click)="selectCurrency(currency.id)"
-            >
-              {{ currency.name }}
-            </button>
-          }
-        </div>
-      </div>
-    </div>
-
     @if (loading()) {
       <div class="state">
         <tui-loader size="m" />
       </div>
     } @else {
       <form id="bond-form" [formGroup]="form" (ngSubmit)="submit()">
+        <app-divider class="form-divider" title="Bond Information" />
+
         <app-form-text
           formControlName="ticker"
           label="Ticker"
           placeholder="OFZ-26228"
           [maxlength]="64"
+          [required]="true"
+        />
+
+        <app-metadata-select
+          formControlName="currencyId"
+          label="Currency"
+          placeholder="Not selected"
+          [type]="metadataType.Currency"
+          [required]="true"
+        />
+
+        <app-issuer-select
+          formControlName="issuerId"
+          label="Issuer"
+          placeholder="Not selected"
           [required]="true"
         />
 
@@ -104,13 +99,6 @@
           </div>
         </div>
 
-        <app-issuer-select
-          formControlName="issuerId"
-          label="Issuer"
-          placeholder="Not selected"
-          [required]="true"
-        />
-
         <app-form-number
           formControlName="paymentDay"
           label="Payment day"
@@ -121,14 +109,6 @@
           [precision]="0"
         />
 
-        <app-metadata-select
-          formControlName="paymentFrequencyId"
-          label="Payment frequency"
-          placeholder="Not selected"
-          [type]="metadataType.PaymentFrequency"
-          [required]="true"
-        />
-
         <app-form-number
           formControlName="parPrice"
           label="Par value"
@@ -136,6 +116,14 @@
           [required]="true"
           [min]="0.01"
           [precision]="2"
+        />
+
+        <app-metadata-select
+          formControlName="paymentFrequencyId"
+          label="Payment frequency"
+          placeholder="Not selected"
+          [type]="metadataType.PaymentFrequency"
+          [required]="true"
         />
 
         <div class="check-field">
@@ -154,6 +142,31 @@
           [min]="0"
           [precision]="4"
         />
+
+        <app-divider class="form-divider" title="Indexing" />
+
+        <div class="index-widget">
+          <app-metadata-select
+            class="index-currency"
+            formControlName="indexCurrencyId"
+            label="Index currency"
+            placeholder="Not indexed"
+            [type]="metadataType.Currency"
+            [cleaner]="true"
+          />
+          <app-form-number
+            class="index-currency-rate"
+            formControlName="indexCurrencyRate"
+            label="Index currency rate"
+            placeholder="2.8508"
+            [min]="0.0001"
+            [precision]="4"
+          />
+          <div class="index-nominal">
+            <label class="field-label">Nominal equivalent</label>
+            <div class="index-nominal-box">{{ indexNominalText() }}</div>
+          </div>
+        </div>
       </form>
     }
   </div>

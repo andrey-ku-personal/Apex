@@ -10,7 +10,7 @@ namespace Apex.Portfolio.Migrations.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
             => migrationBuilder.Sql("""
-                drop view if exists bond_view;                
+                drop view if exists bond_view;
 
                 create view bond_view as
                 select fi.ticker,

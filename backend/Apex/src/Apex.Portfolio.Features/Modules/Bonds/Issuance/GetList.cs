@@ -15,7 +15,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NSwag.Annotations;
 using Riok.Mapperly.Abstractions;
-using BondViewEntity = Apex.Portfolio.Domain.Entities.Bond.BondView;
+using BondEntity = Apex.Portfolio.Domain.Entities.Bond.Bond;
 
 namespace Apex.Portfolio.Features.Modules.Bonds.Issuance;
 
@@ -28,10 +28,9 @@ public class GetListFilter : PageFilter
 
     [JsonIgnore]
     public string UserId { get; set; } = null!;
-    public int? CurrencyId { get; set; }
-    public int? PaymentFrequencyId { get; set; }
-    public int? SectorId { get; set; }
-    public int? RiskRatingId { get; set; }
+    public int? IssuerId { get; set; }
+    public int? IndexCurrencyId { get; set; }
+    public bool? IsRefinancingLinked { get; set; }
 }
 
 public class GetListFilterValidator : AbstractValidator<GetListFilter>
@@ -39,10 +38,8 @@ public class GetListFilterValidator : AbstractValidator<GetListFilter>
     public GetListFilterValidator()
     {
         RuleFor(x => x.UserId).NotNull().NotEmpty().MaximumLength(64);
-        RuleFor(x => x.CurrencyId).GreaterThan(0).When(x => x.CurrencyId.HasValue);
-        RuleFor(x => x.PaymentFrequencyId).GreaterThan(0).When(x => x.PaymentFrequencyId.HasValue);
-        RuleFor(x => x.SectorId).GreaterThan(0).When(x => x.SectorId.HasValue);
-        RuleFor(x => x.RiskRatingId).GreaterThan(0).When(x => x.RiskRatingId.HasValue);
+        RuleFor(x => x.IssuerId).GreaterThan(0).When(x => x.IssuerId.HasValue);
+        RuleFor(x => x.IndexCurrencyId).GreaterThan(0).When(x => x.IndexCurrencyId.HasValue);
         RuleFor(x => x.PageNumber).GreaterThanOrEqualTo(0);
         RuleFor(x => x.FreeText).MaximumLength(64);
     }
@@ -58,10 +55,8 @@ public class BondListViewModel
 {
     public string Ticker { get; set; } = default!;
     public IssuerRefModel Issuer { get; set; } = null!;
-    public MetadataModel? Sector { get; set; }
-    public MetadataModel? RiskRating { get; set; }
-    public MetadataModel Currency { get; set; } = null!;
-    public MetadataModel PaymentFrequency { get; set; } = null!;
+    public MetadataModel? IndexCurrency { get; set; }
+    public decimal ParPrice { get; set; }
     public decimal Rate { get; set; }
     public DateOnly MaturityDate { get; set; }
 }
@@ -80,20 +75,20 @@ public partial class BondListViewMapper
 #pragma warning disable RMG020
 #pragma warning disable RMG012
 
-    public partial BondListViewModel MapToModel(BondViewEntity view);
+    public partial BondListViewModel MapToModel(BondEntity entity);
 
-    public partial List<BondListViewModel> MapToModel(List<BondViewEntity> views);
+    public partial List<BondListViewModel> MapToModel(List<BondEntity> entities);
 
 #pragma warning restore RMG020
 #pragma warning restore RMG012
 }
 
-public class BondListQuery : BaseSortQuery<BondViewEntity>
+public class BondListQuery : BaseSortQuery<BondEntity>
 {
     public string UserId { get; set; } = null!;
     public GetListFilter Data { get; set; } = null!;
 
-    public override Expression<Func<BondViewEntity, bool>> GetExpression()
+    public override Expression<Func<BondEntity, bool>> GetExpression()
     {
         var filter = base.GetExpression()
             .And(bond => bond.UserId == UserId);
@@ -101,17 +96,14 @@ public class BondListQuery : BaseSortQuery<BondViewEntity>
         if (Data is null)
             return filter;
 
-        if (Data.CurrencyId is not null)
-            filter = filter.And(bond => bond.CurrencyId == Data.CurrencyId);
+        if (Data.IssuerId is not null)
+            filter = filter.And(bond => bond.IssuerId == Data.IssuerId);
 
-        if (Data.PaymentFrequencyId is not null)
-            filter = filter.And(bond => bond.PaymentFrequencyId == Data.PaymentFrequencyId);
+        if (Data.IndexCurrencyId is not null)
+            filter = filter.And(bond => bond.IndexCurrencyId == Data.IndexCurrencyId);
 
-        if (Data.SectorId is not null)
-            filter = filter.And(bond => bond.SectorId == Data.SectorId);
-
-        if (Data.RiskRatingId is not null)
-            filter = filter.And(bond => bond.RiskRatingId == Data.RiskRatingId);
+        if (Data.IsRefinancingLinked is not null)
+            filter = filter.And(bond => bond.IsRefinancingLinked == Data.IsRefinancingLinked);
 
         if (!string.IsNullOrWhiteSpace(Data.FreeText))
             filter = filter.And(bond =>
@@ -121,21 +113,21 @@ public class BondListQuery : BaseSortQuery<BondViewEntity>
         return filter;
     }
 
-    public override List<Expression<Func<BondViewEntity, object>>> GetIncludes()
-        => [bond => bond.Issuer!, bond => bond.Sector!, bond => bond.RiskRating!, bond => bond.Currency!, bond => bond.PaymentFrequency!];
+    public override List<Expression<Func<BondEntity, object>>> GetIncludes()
+        => [bond => bond.Issuer!, bond => bond.IndexCurrency!];
 }
 
 public class GetListHandler(
     IDbContextFactory<EntitiesDbContext> dbFactory,
     IMapperFactory mapperFactory,
     IValidationRunner validation)
-    : GetListHandler<BondListViewModel, GetListFilter, BondViewEntity, BondListQuery>(dbFactory, validation)
+    : GetListHandler<BondListViewModel, GetListFilter, BondEntity, BondListQuery>(dbFactory, validation)
 {
     protected override BondListQuery MapToQuery(GetListFilter filter)
         => mapperFactory.GetMapper<BondListViewMapper>().MapToQuery(filter);
 
-    protected override List<BondListViewModel> MapToModel(List<BondViewEntity> views)
-        => mapperFactory.GetMapper<BondListViewMapper>().MapToModel(views);
+    protected override List<BondListViewModel> MapToModel(List<BondEntity> entities)
+        => mapperFactory.GetMapper<BondListViewMapper>().MapToModel(entities);
 }
 
 [Authorize]

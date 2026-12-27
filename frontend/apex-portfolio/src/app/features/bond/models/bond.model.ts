@@ -6,6 +6,8 @@ export interface BondModel {
   issuer: IssuerRefModel | null;
   currencyId: number;
   paymentFrequencyId: number;
+  indexCurrencyId: number | null;
+  indexCurrencyRate: number | null;
   placementDate: string;
   maturityDate: string;
   paymentDay: number;

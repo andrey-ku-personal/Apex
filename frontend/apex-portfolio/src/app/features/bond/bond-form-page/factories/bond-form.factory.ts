@@ -6,6 +6,8 @@ export type BondFormGroup = FormGroup<{
   issuerId: FormControl<number | null>;
   currencyId: FormControl<number | null>;
   paymentFrequencyId: FormControl<number | null>;
+  indexCurrencyId: FormControl<number | null>;
+  indexCurrencyRate: FormControl<number | null>;
   placementDate: FormControl<string | null>;
   maturityDate: FormControl<string | null>;
   paymentDay: FormControl<number | null>;
@@ -24,6 +26,8 @@ export class BondFormFactory {
       issuerId: this.fb.control<number | null>(null, [Validators.required]),
       currencyId: this.fb.control<number | null>(null, [Validators.required]),
       paymentFrequencyId: this.fb.control<number | null>(null, [Validators.required]),
+      indexCurrencyId: this.fb.control<number | null>(null),
+      indexCurrencyRate: this.fb.control<number | null>(null),
       placementDate: this.fb.control<string | null>(null, [Validators.required]),
       maturityDate: this.fb.control<string | null>(null, [Validators.required]),
       paymentDay: this.fb.control<number | null>(null, [Validators.required, Validators.min(1), Validators.max(31)]),
@@ -43,6 +47,20 @@ export class BondFormFactory {
           : null;
       },
     ]);
+
+    group.controls.indexCurrencyRate.setValidators([
+      Validators.min(0.0001),
+      () => group.controls.indexCurrencyId.value !== null && group.controls.indexCurrencyRate.value === null
+        ? { server: 'Index currency rate is required when index currency is selected' }
+        : null,
+    ]);
+
+    group.controls.indexCurrencyId.valueChanges
+      .subscribe(() => {
+        if (group.controls.indexCurrencyId.value === null) {
+          group.controls.indexCurrencyRate.reset(null);
+        }
+      });
 
     return group;
   }

@@ -25,6 +25,13 @@ public class UpdateRequestValidator : AbstractValidator<UpdateRequest>
         RuleFor(x => x.Issuer!.Id).GreaterThan(0).When(x => x.Issuer is not null);
         RuleFor(x => x.CurrencyId).GreaterThan(0);
         RuleFor(x => x.PaymentFrequencyId).GreaterThan(0);
+        RuleFor(x => x.IndexCurrencyId).GreaterThan(0).When(x => x.IndexCurrencyId.HasValue);
+        RuleFor(x => x.IndexCurrencyRate)
+            .GreaterThan(0)
+            .PrecisionScale(9, 4, ignoreTrailingZeros: false)
+            .When(x => x.IndexCurrencyRate.HasValue);
+        RuleFor(x => x.IndexCurrencyRate).NotNull().When(x => x.IndexCurrencyId.HasValue);
+        RuleFor(x => x.IndexCurrencyId).NotNull().When(x => x.IndexCurrencyRate.HasValue);
         RuleFor(x => x.PaymentDay).InclusiveBetween(1, 31);
         RuleFor(x => x.Rate).GreaterThanOrEqualTo(0).PrecisionScale(9, 4, ignoreTrailingZeros: false);
         RuleFor(x => x.ParPrice).GreaterThan(0).PrecisionScale(18, 2, ignoreTrailingZeros: false);
