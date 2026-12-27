@@ -35,10 +35,25 @@ export class OperationDialog {
 
   protected readonly form = this.factory.createForm();
   protected readonly submitting = signal(false);
+  protected readonly operation = this.bond.operation;
 
   private readonly formValue = toSignal(this.form.valueChanges, {
     initialValue: this.form.getRawValue(),
   });
+
+  constructor() {
+    const operation = this.bond.operation;
+
+    if (operation) {
+      this.form.patchValue({
+        type: operation.type,
+        date: operation.date,
+        price: operation.price,
+        count: operation.count,
+        commission: operation.commission,
+      });
+    }
+  }
 
   protected readonly isBuy = computed(() => this.formValue().type === OperationType.Buy);
 
@@ -79,7 +94,11 @@ export class OperationDialog {
     this.submitting.set(true);
     this.form.disable();
 
-    this.api.create(request)
+    const request$ = this.operation
+      ? this.api.update(this.operation.id, request)
+      : this.api.create(request);
+
+    request$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (operation) => this.context.completeWith(operation),

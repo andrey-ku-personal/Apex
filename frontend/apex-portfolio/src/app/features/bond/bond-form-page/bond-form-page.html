@@ -21,7 +21,7 @@
         type="button"
         tuiButton
         appearance="outline-destructive"
-        size="s"
+        size="m"
         [disabled]="submitting()"
         (click)="cancel()"
       >
@@ -32,13 +32,26 @@
         form="bond-form"
         tuiButton
         appearance="outline"
-        size="s"
+        size="m"
         [loading]="submitting()"
         [iconStart]="'@tui.check'"
         [disabled]="form.pristine || submitting()"
       >
         Save
       </button>
+
+      @if (isEdit()) {
+        <button
+          type="button"
+          tuiIconButton
+          appearance="outline"
+          size="m"
+          [iconStart]="'@tui.ellipsis-vertical'"
+          aria-label="More actions"
+          [tuiDropdown]="actionsMenu"
+          [(tuiDropdownOpen)]="menuOpen"
+        ></button>
+      }
     </div>
   </div>
 
@@ -144,4 +157,18 @@
       </form>
     }
   </div>
+
+  @if (isEdit()) {
+    <app-bond-operations
+      class="operations"
+      [ticker]="ticker()!"
+      (editRow)="onEditOperation($event)"
+    />
+  }
 </div>
+
+<ng-template #actionsMenu>
+  <tui-data-list>
+    <button tuiOption type="button" (click)="openOperations()">Operations</button>
+  </tui-data-list>
+</ng-template>

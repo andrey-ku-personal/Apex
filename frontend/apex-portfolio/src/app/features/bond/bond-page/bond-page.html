@@ -8,7 +8,7 @@
       <button
         tuiButton
         appearance="outline"
-        size="s"
+        size="m"
         [iconStart]="'@tui.plus'"
         (click)="openCreate()"
       >
@@ -58,7 +58,6 @@
     [rows]="result().data"
     [loading]="loading()"
     (editRow)="onEdit($event)"
-    (operationRow)="onOperation($event)"
     (deleteRow)="onDelete($event)"
   />
 </div>

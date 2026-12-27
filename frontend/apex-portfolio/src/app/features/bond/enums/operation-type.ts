@@ -1,4 +1,4 @@
 export enum OperationType {
-  Buy = 1,
-  Sell = 2,
+  Buy = 'Buy',
+  Sell = 'Sell',
 }

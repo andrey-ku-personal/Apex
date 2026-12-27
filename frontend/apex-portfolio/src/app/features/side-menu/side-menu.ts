@@ -19,7 +19,6 @@ export class SideMenu {
     ],
     'Portfolio': [
       { label: 'Bonds', route: '/bond', icon: 'trending_up' },
-      { label: 'Operations', route: '/operation', icon: 'swap_horiz' },
     ],
   };
 

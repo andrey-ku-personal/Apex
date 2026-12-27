@@ -26,4 +26,5 @@ export interface OperationListViewModel extends OperationListModel {
 export interface OperationBondModel {
   ticker: string;
   currency: string;
+  operation?: OperationListModel;
 }

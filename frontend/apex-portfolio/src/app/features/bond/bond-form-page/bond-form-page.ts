@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, INJECTOR, inject, input, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { TuiButton, TuiLoader } from '@taiga-ui/core';
+import { TuiButton, TuiDataList, TuiDialogService, TuiDropdownDirective, TuiDropdownOpen, TuiLoader } from '@taiga-ui/core';
 import { TuiButtonLoading } from '@taiga-ui/kit';
+import { PolymorpheusComponent } from '@taiga-ui/polymorpheus';
 import { FormText } from '../../../shared/components/form/form-text/form-text';
 import { FormDate } from '../../../shared/components/form/form-date/form-date';
 import { FormNumber } from '../../../shared/components/form/form-number/form-number';
@@ -17,11 +18,15 @@ import { IssuerRefModel } from '../../../shared/models/issuer-ref.model';
 import { ToastService } from '../../../core/toast.service';
 import { BondModel } from '../models/bond.model';
 import { BondApiService } from '../services/bond-api.service';
+import { OperationListViewModel } from '../models/operation.model';
 import { BondFormFactory } from './factories/bond-form.factory';
+import { BondOperations } from './components/bond-operations/bond-operations';
+import { OperationDialog } from '../operation-page/components/operation-dialog/operation-dialog';
+import { operationDialogInjector } from '../operation-page/components/operation-dialog/operation-bond';
 
 @Component({
   selector: 'app-bond-form-page',
-  imports: [ReactiveFormsModule, TuiButton, TuiButtonLoading, TuiLoader, FormText, FormDate, FormNumber, FormCheckbox, MetadataSelect, IssuerSelect],
+  imports: [ReactiveFormsModule, TuiButton, TuiButtonLoading, TuiDataList, TuiDropdownDirective, TuiDropdownOpen, TuiLoader, FormText, FormDate, FormNumber, FormCheckbox, MetadataSelect, IssuerSelect, BondOperations],
   providers: [BondApiService],
   templateUrl: './bond-form-page.html',
   styleUrl: './bond-form-page.scss',
@@ -34,6 +39,8 @@ export class BondFormPage implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly toast = inject(ToastService);
+  private readonly dialogs = inject(TuiDialogService);
+  private readonly injector = inject(INJECTOR);
 
   public readonly ticker = input<string | null>(null);
 
@@ -42,9 +49,12 @@ export class BondFormPage implements OnInit {
   protected readonly loading = signal(false);
   protected readonly submitting = signal(false);
   protected readonly isEdit = signal(false);
+  protected readonly menuOpen = signal(false);
   protected readonly currencies = signal<MetadataListModel[]>([]);
 
-  protected readonly title = computed(() => this.isEdit() ? 'Edit bond' : 'New bond');
+  private readonly operations = viewChild(BondOperations);
+
+  protected readonly title = computed(() => this.ticker() ?? '');
 
   ngOnInit(): void {
     this.loadCurrencies();
@@ -64,6 +74,32 @@ export class BondFormPage implements OnInit {
   protected selectCurrency(id: number): void {
     this.form.controls.currencyId.setValue(id);
     this.form.controls.currencyId.markAsTouched();
+  }
+
+  protected openOperations(): void {
+    this.menuOpen.set(false);
+    this.openOperationDialog();
+  }
+
+  protected onEditOperation(operation: OperationListViewModel): void {
+    this.openOperationDialog(operation);
+  }
+
+  private openOperationDialog(operation?: OperationListViewModel): void {
+    const currency = this.currencies().find((item) => item.id === this.form.controls.currencyId.value)?.name ?? '';
+
+    this.dialogs
+      .open(new PolymorpheusComponent(OperationDialog, operationDialogInjector({
+        ticker: this.ticker()!,
+        currency,
+        operation,
+      }, this.injector)), {
+        size: 'm',
+      })
+      .subscribe(() => {
+        this.toast.showSuccess('Operations', 'Operation saved');
+        this.operations()?.refresh();
+      });
   }
 
   private loadCurrencies(): void {

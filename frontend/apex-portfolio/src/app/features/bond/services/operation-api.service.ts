@@ -13,6 +13,10 @@ export class OperationApiService {
     return this.http.post<OperationModel>('bondoperation/create', request);
   }
 
+  public update(id: number, request: OperationModel): Observable<OperationModel> {
+    return this.http.put<OperationModel>(`bondoperation/update/${id}`, request);
+  }
+
   public getList(filter: OperationListFilter): Observable<PaginatedResult<OperationListModel>> {
     return this.http.post<PaginatedResult<OperationListModel>>('bondoperation/get/list', filter);
   }

@@ -15,6 +15,7 @@
   --amber: #D98A00;
   --amber-50: #FFF2D9;
   --red: #DC2626;
+  --red-700: #B91C1C;
   --red-50: #FEEFEF;
   --ok: #188A4B;
   --ok-50: #EDF8F0;
@@ -48,6 +49,13 @@
   --tui-border-hover: var(--indigo-700);
 
   color: var(--indigo-700);
+}
+
+[tuiAppearance][data-appearance='outline-destructive'] {
+  --tui-border-normal: var(--red);
+  --tui-border-hover: var(--red-700);
+
+  color: var(--red);
 }
 
 * {
