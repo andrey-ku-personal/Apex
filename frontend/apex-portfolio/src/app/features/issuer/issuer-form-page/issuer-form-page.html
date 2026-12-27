@@ -4,7 +4,7 @@
       type="button"
       tuiButton
       appearance="outline"
-      size="s"
+      size="m"
       class="back-btn"
       [iconStart]="'@tui.chevron-left'"
       (click)="cancel()"
@@ -16,7 +16,7 @@
         type="button"
         tuiButton
         appearance="outline-destructive"
-        size="s"
+        size="m"
         [disabled]="submitting()"
         (click)="cancel()"
       >
@@ -27,7 +27,7 @@
         form="issuer-form"
         tuiButton
         appearance="outline"
-        size="s"
+        size="m"
         [loading]="submitting()"
         [iconStart]="'@tui.check'"
         [disabled]="form.pristine || submitting()"
@@ -38,14 +38,14 @@
   </div>
 
   <div class="form-card">
-    <h2 class="form-title">Issuer</h2>
-
     @if (loading()) {
       <div class="state">
         <tui-loader size="m" />
       </div>
     } @else {
       <form id="issuer-form" [formGroup]="form" (ngSubmit)="submit()">
+        <app-divider class="form-divider" title="Issuer Information" />
+
         <app-form-text
           formControlName="name"
           label="Name"

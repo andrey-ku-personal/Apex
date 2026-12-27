@@ -44,11 +44,8 @@
     box-shadow: var(--shadow-sm);
     padding: 1.5rem;
 
-    .form-title {
-      margin: 0;
-      font-size: 1.125rem;
-      font-weight: 800;
-      color: var(--ink);
+    .form-divider {
+      grid-column: 1 / -1;
     }
 
     form {

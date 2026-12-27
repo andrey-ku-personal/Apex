@@ -17,6 +17,7 @@
 
   .tbl {
     width: 100%;
+    table-layout: fixed;
     border-collapse: collapse;
 
     thead {
@@ -31,12 +32,16 @@
         background: var(--surface-2);
         border-bottom: 1px solid var(--border);
 
+        &.col-name {
+          width: 39%;
+        }
+
         &.col-medium {
-          width: 180px;
+          width: 25%;
         }
 
         &.col-actions {
-          width: 80px;
+          width: 11%;
         }
       }
     }

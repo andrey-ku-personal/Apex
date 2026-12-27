@@ -6,6 +6,7 @@ import { TuiButton, TuiLoader } from '@taiga-ui/core';
 import { TuiButtonLoading } from '@taiga-ui/kit';
 import { FormText } from '../../../shared/components/form/form-text/form-text';
 import { MetadataSelect } from '../../../shared/components/form/metadata-select/metadata-select';
+import { Divider } from '../../../shared/components/divider/divider/divider';
 import { MetadataType } from '../../../shared/enums/metadata-type';
 import { MetadataModel } from '../../../shared/models/metadata.model';
 import { ToastService } from '../../../core/toast.service';
@@ -15,7 +16,7 @@ import { IssuerFormFactory } from './factories/issuer-form.factory';
 
 @Component({
   selector: 'app-issuer-form-page',
-  imports: [ReactiveFormsModule, TuiButton, TuiButtonLoading, TuiLoader, FormText, MetadataSelect],
+  imports: [ReactiveFormsModule, TuiButton, TuiButtonLoading, TuiLoader, FormText, MetadataSelect, Divider],
   providers: [IssuerApiService],
   templateUrl: './issuer-form-page.html',
   styleUrl: './issuer-form-page.scss',
