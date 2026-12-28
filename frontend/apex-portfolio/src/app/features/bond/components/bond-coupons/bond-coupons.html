@@ -30,7 +30,7 @@
         <tbody>
           @for (row of rows(); track row.date) {
             <tr>
-              <td class="muted">{{ row.date | date: 'mediumDate' }}</td>
+              <td class="muted">{{ row.date | date: 'dd.MM.yyyy' }}</td>
               <td class="numeric amount">{{ row.amount | number: '1.2-2' }}</td>
             </tr>
           } @empty {

@@ -42,7 +42,7 @@ import { bondOperationDialogInjector } from '../../injectors/bond-operation.inje
     FormCheckbox,
     MetadataSelect,
     IssuerSelect,
-    Divider, 
+    Divider,
     BondOperations,
     BondCoupons],
   providers: [BondApiService],
