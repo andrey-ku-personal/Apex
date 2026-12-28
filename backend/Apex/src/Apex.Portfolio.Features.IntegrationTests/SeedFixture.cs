@@ -6,6 +6,7 @@ using OperationsFeatures = Apex.Portfolio.Features.Modules.Bonds.Operations;
 using OperationsFaker = Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Operations.Faker;
 using CouponsFeatures = Apex.Portfolio.Features.Modules.Bonds.Coupons;
 using Apex.Portfolio.Features.Modules.Metadata;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Apex.Portfolio.Features.IntegrationTests;
 

@@ -2,6 +2,7 @@ using Apex.Portfolio.Features.Modules.Bonds.Coupons;
 using Apex.Shared.Core.Exceptions;
 using Apex.Shared.Models.Pagination;
 using Microsoft.Extensions.DependencyInjection;
+using Shouldly;
 
 namespace Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Coupons;
 

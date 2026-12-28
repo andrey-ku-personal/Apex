@@ -1,5 +1,6 @@
 using Apex.Portfolio.Features.Modules.Bonds.Coupons;
 using Apex.Shared.Models.Pagination;
+using Shouldly;
 
 namespace Apex.Portfolio.Features.IntegrationTests.Modules.Bonds.Coupons;
 
