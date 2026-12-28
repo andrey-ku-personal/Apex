@@ -1,9 +1,9 @@
 import { Routes } from '@angular/router';
-import { MetadataPage } from './features/metadata/metadata-page/metadata-page';
-import { IssuerPage } from './features/issuer/issuer-page/issuer-page';
-import { IssuerFormPage } from './features/issuer/issuer-form-page/issuer-form-page';
-import { BondPage } from './features/bond/bond-page/bond-page';
-import { BondFormPage } from './features/bond/bond-form-page/bond-form-page';
+import { IssuerPage } from './features/issuer/components/issuer-page/issuer-page';
+import { IssuerFormPage } from './features/issuer/components/issuer-form-page/issuer-form-page';
+import { BondPage } from './features/bond/components/bond-page/bond-page';
+import { BondFormPage } from './features/bond/components/bond-form-page/bond-form-page';
+import { MetadataPage } from './features/metadata/components/metadata-page/metadata-page';
 
 export const routes: Routes = [
   { path: 'metadata', component: MetadataPage },

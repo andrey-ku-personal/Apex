@@ -1,0 +1,93 @@
+<div class="dialog">
+  <header class="dialog-header">
+    <div>
+      <h2>{{ 'Operation' }}</h2>
+      <p>Bond: <span class="bond-ticker">{{ bond.ticker }}</span></p>
+    </div>
+  </header>
+
+  <div class="seg full">
+    <button
+      type="button"
+      class="seg-btn"
+      [class.active]="isBuy()"
+      (click)="selectType(operationType.Buy)"
+    >
+      Buy
+    </button>
+    <button
+      type="button"
+      class="seg-btn sell"
+      [class.active]="!isBuy()"
+      (click)="selectType(operationType.Sell)"
+    >
+      Sell
+    </button>
+  </div>
+
+  <form id="operation-form" [formGroup]="form" (ngSubmit)="submit()">
+    <app-form-date
+      formControlName="date"
+      label="Date"
+      [required]="true"
+    />
+
+    <app-form-number
+      formControlName="price"
+      [label]="'Price per bond, ' + bond.currency"
+      placeholder="1024.50"
+      [required]="true"
+      [min]="0.01"
+      [precision]="2"
+    />
+
+    <app-form-number
+      formControlName="count"
+      label="Count"
+      placeholder="100"
+      [required]="true"
+      [min]="1"
+      [precision]="0"
+    />
+
+    <app-form-number
+      formControlName="commission"
+      label="Commission"
+      placeholder="0.00"
+      [min]="0"
+      [precision]="2"
+    />
+  </form>
+
+  <div class="total-strip">
+    <span class="total-label">{{ isBuy() ? 'Buy total' : 'Sell total' }}</span>
+    <span class="total-value">{{ bond.currency }} {{ total() | number: '1.2-2' }}</span>
+  </div>
+
+  <p class="footnote">The operation will be linked to your profile</p>
+
+  <div class="dialog-actions">
+    <button
+      type="button"
+      tuiButton
+      appearance="outline-destructive"
+      size="s"
+      [disabled]="submitting()"
+      (click)="cancel()"
+    >
+      Cancel
+    </button>
+    <button
+      type="submit"
+      form="operation-form"
+      tuiButton
+      appearance="outline"
+      size="s"
+      [loading]="submitting()"
+      [iconStart]="'@tui.check'"
+      [disabled]="form.pristine || submitting()"
+    >
+      {{ isBuy() ? 'Buy' : 'Sell' }}
+    </button>
+  </div>
+</div>
