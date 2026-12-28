@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Apex.Portfolio.Persistance.Configurations.Bond;
+namespace Apex.Portfolio.Persistence.Configurations.Bond;
 
 public class BondConfiguration : IEntityTypeConfiguration<Domain.Entities.Bond.Bond>
 {

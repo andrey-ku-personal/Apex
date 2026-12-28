@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
 using Apex.Portfolio.Factories;
-using Apex.Portfolio.Persistance;
+using Apex.Portfolio.Persistence;
 using Apex.Shared.Core.Controllers;
 using Apex.Shared.Core.Exceptions;
 using Apex.Shared.Core.Pagination;

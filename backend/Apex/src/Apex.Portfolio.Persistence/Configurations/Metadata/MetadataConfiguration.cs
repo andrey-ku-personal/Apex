@@ -3,7 +3,7 @@ using Apex.Portfolio.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Apex.Portfolio.Persistance.Configurations.Metadata;
+namespace Apex.Portfolio.Persistence.Configurations.Metadata;
 
 public class MetadataConfiguration : IEntityTypeConfiguration<Domain.Abstractions.Metadata>
 {

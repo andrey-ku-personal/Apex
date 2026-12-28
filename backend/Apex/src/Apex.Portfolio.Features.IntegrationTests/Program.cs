@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Apex.Shared.Core.Shared;
 using Apex.Portfolio.Features;
-using Apex.Portfolio.Persistance;
+using Apex.Portfolio.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 

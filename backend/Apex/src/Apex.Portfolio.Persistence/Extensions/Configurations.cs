@@ -2,7 +2,7 @@ using Apex.Portfolio.Domain.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Apex.Portfolio.Persistance.Extensions;
+namespace Apex.Portfolio.Persistence.Extensions;
 
 public static class Configurations
 {

@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Apex.Portfolio.Persistance;
+namespace Apex.Portfolio.Persistence;
 
 public static class InjectionExtension
 {

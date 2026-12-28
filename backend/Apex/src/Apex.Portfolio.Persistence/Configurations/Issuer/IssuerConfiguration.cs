@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Apex.Portfolio.Persistance.Configurations.Issuer;
+namespace Apex.Portfolio.Persistence.Configurations.Issuer;
 
 public class IssuerConfiguration : IEntityTypeConfiguration<Domain.Entities.Issuer.Issuer>
 {

@@ -1,4 +1,4 @@
-using Apex.Portfolio.Persistance;
+using Apex.Portfolio.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;

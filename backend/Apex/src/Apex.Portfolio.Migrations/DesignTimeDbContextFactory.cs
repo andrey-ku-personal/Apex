@@ -1,4 +1,4 @@
-using Apex.Portfolio.Persistance;
+using Apex.Portfolio.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.Configuration;

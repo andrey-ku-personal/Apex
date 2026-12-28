@@ -1,5 +1,5 @@
 using Apex.Portfolio.Features.Shared;
-using Apex.Portfolio.Persistance;
+using Apex.Portfolio.Persistence;
 using Apex.Shared.Core.Exceptions;
 using Apex.Shared.Core.Pagination;
 using Apex.Shared.Core.Pagination.Expressions;

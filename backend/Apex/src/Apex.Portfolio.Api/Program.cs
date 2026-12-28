@@ -1,6 +1,6 @@
 using Apex.Portfolio.Features;
 using Apex.Portfolio.Features.Security;
-using Apex.Portfolio.Persistance;
+using Apex.Portfolio.Persistence;
 using Apex.Shared.Core.Extensions;
 using Apex.Shared.Core.Middleware;
 using Apex.Shared.Core.Services;

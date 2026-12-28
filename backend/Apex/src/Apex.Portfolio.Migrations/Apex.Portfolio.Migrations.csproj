@@ -27,7 +27,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Apex.Portfolio.Persistance\Apex.Portfolio.Persistance.csproj" />
+    <ProjectReference Include="..\Apex.Portfolio.Persistence\Apex.Portfolio.Persistence.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

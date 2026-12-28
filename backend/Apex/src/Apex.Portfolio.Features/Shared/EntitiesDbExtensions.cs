@@ -1,4 +1,4 @@
-using Apex.Portfolio.Persistance;
+using Apex.Portfolio.Persistence;
 using Apex.Shared.Core.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;

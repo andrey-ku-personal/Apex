@@ -1,7 +1,7 @@
 using Apex.Portfolio.Domain.Entities.Metadata;
 using Apex.Portfolio.Domain.Enums;
 using Apex.Portfolio.Factories;
-using Apex.Portfolio.Persistance;
+using Apex.Portfolio.Persistence;
 using Apex.Shared.Core.Controllers;
 using Apex.Shared.Core.Exceptions;
 using Apex.Shared.Core.Services;

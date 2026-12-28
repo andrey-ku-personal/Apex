@@ -1,9 +1,9 @@
 using Apex.Portfolio.Domain.Abstractions;
-using Apex.Portfolio.Persistance.Extensions;
+using Apex.Portfolio.Persistence.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Apex.Portfolio.Persistance.Configurations;
+namespace Apex.Portfolio.Persistence.Configurations;
 
 public class FinanceInstrumentConfiguration : IEntityTypeConfiguration<FinanceInstrument>
 {

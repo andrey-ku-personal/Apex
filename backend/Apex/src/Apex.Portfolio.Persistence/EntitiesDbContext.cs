@@ -2,7 +2,7 @@ using Apex.Portfolio.Domain.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
-namespace Apex.Portfolio.Persistance;
+namespace Apex.Portfolio.Persistence;
 
 public class EntitiesDbContext(DbContextOptions<EntitiesDbContext> options) : DbContext(options)
 {

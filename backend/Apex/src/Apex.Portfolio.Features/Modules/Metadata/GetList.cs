@@ -2,7 +2,7 @@ using System.Linq.Expressions;
 using System.Text.Json.Serialization;
 using Apex.Portfolio.Domain.Enums;
 using Apex.Portfolio.Factories;
-using Apex.Portfolio.Persistance;
+using Apex.Portfolio.Persistence;
 using Apex.Shared.Core.Controllers;
 using Apex.Shared.Core.Pagination;
 using Apex.Shared.Core.Pagination.Expressions;
