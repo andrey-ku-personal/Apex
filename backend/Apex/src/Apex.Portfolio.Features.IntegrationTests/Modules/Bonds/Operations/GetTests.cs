@@ -12,8 +12,8 @@ public class GetTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [Fact]
     public async Task Should_Get_Operation_By_Id()
     {
-        var bondTicker = (await Fixture.CreateBond()).Ticker;
         var userId = SeedFixture.FakeUserId();
+        var bondTicker = (await Fixture.CreateBond(userId)).Ticker;
 
         var created = await Fixture.CreateOperation(bondTicker, userId, OperationType.Buy, 10);
 
@@ -32,9 +32,9 @@ public class GetTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [Fact]
     public async Task Should_Not_See_Operation_Of_Another_User()
     {
-        var bondTicker = (await Fixture.CreateBond()).Ticker;
         var owner = SeedFixture.FakeUserId();
         var stranger = SeedFixture.FakeUserId();
+        var bondTicker = (await Fixture.CreateBond(owner)).Ticker;
 
         var created = await Fixture.CreateOperation(bondTicker, owner, OperationType.Buy, 10);
 

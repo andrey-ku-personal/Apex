@@ -30,7 +30,7 @@ public class DeleteHandler(IDbContextFactory<EntitiesDbContext> dbFactory)
 
     protected override async Task DeleteDependents(EntitiesDbContext db, BondQuery query, CancellationToken cancellationToken)
         => await db.Set<BondOperationEntity>()
-            .Where(x => x.BondTicker == query.Ticker)
+            .Where(x => x.BondTicker == query.Ticker && x.UserId == query.UserId)
             .ExecuteDeleteAsync(cancellationToken);
 }
 

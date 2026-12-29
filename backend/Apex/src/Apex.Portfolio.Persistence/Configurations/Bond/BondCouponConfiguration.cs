@@ -30,7 +30,7 @@ public class BondCouponConfiguration : IEntityTypeConfiguration<Domain.Entities.
 
         builder.HasOne(p => p.Bond)
             .WithMany()
-            .HasForeignKey(p => p.BondTicker)
+            .HasForeignKey(p => new { p.UserId, p.BondTicker })
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

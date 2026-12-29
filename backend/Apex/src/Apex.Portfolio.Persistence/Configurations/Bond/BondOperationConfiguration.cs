@@ -44,7 +44,7 @@ public class BondOperationConfiguration : IEntityTypeConfiguration<Domain.Entiti
 
         builder.HasOne(p => p.Bond)
             .WithMany()
-            .HasForeignKey(p => p.BondTicker)
+            .HasForeignKey(p => new { p.UserId, p.BondTicker })
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(x => new { x.UserId, x.BondTicker, x.Date });

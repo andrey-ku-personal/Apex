@@ -12,8 +12,8 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [Fact]
     public async Task Should_Create_Buy_Operation()
     {
-        var bondTicker = (await Fixture.CreateBond()).Ticker;
         var userId = SeedFixture.FakeUserId();
+        var bondTicker = (await Fixture.CreateBond(userId)).Ticker;
 
         var created = await Fixture.CreateOperation(bondTicker, userId, OperationType.Buy, 10);
 
@@ -33,8 +33,8 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [Fact]
     public async Task Should_Create_Sell_Within_Position()
     {
-        var bondTicker = (await Fixture.CreateBond()).Ticker;
         var userId = SeedFixture.FakeUserId();
+        var bondTicker = (await Fixture.CreateBond(userId)).Ticker;
 
         await Fixture.CreateOperation(bondTicker, userId, OperationType.Buy, 10);
         var sell = await Fixture.CreateOperation(bondTicker, userId, OperationType.Sell, 5);
@@ -45,8 +45,8 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [Fact]
     public async Task Should_Sell_Full_Position()
     {
-        var bondTicker = (await Fixture.CreateBond()).Ticker;
         var userId = SeedFixture.FakeUserId();
+        var bondTicker = (await Fixture.CreateBond(userId)).Ticker;
 
         await Fixture.CreateOperation(bondTicker, userId, OperationType.Buy, 10);
         var sell = await Fixture.CreateOperation(bondTicker, userId, OperationType.Sell, 10);
@@ -67,15 +67,13 @@ public class CreateTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     }
 
     [Fact]
-    public async Task Should_Allow_Operation_On_Foreign_User_Bond()
+    public async Task Should_Throw_When_Bond_Belongs_To_Another_User()
     {
         var created = await Fixture.CreateBond();
         var userId = SeedFixture.FakeUserId();
 
-        var operation = await Fixture.CreateOperation(created.Ticker, userId, OperationType.Buy, 10);
-
-        operation.Id.ShouldBeGreaterThan(0);
-        operation.BondTicker.ShouldBe(created.Ticker);
+        await Should.ThrowAsync<BadRequestException>(() =>
+            Fixture.CreateOperation(created.Ticker, userId, OperationType.Buy, 10));
     }
 
 }

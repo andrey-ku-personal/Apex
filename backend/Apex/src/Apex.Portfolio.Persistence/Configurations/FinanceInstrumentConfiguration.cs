@@ -11,7 +11,7 @@ public class FinanceInstrumentConfiguration : IEntityTypeConfiguration<FinanceIn
     {
         builder.UseTptMappingStrategy();
 
-        builder.HasKey(k => k.Ticker);
+        builder.HasKey(k => new { k.UserId, k.Ticker });
 
         builder.Property(p => p.Ticker)
             .HasColumnType("character varying(64)")

@@ -12,8 +12,8 @@ public class DeleteTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [Fact]
     public async Task Should_Delete_Buy_Covered_By_Later_Sell()
     {
-        var bondTicker = (await Fixture.CreateBond()).Ticker;
         var userId = SeedFixture.FakeUserId();
+        var bondTicker = (await Fixture.CreateBond(userId)).Ticker;
 
         var buy = await Fixture.CreateOperation(bondTicker, userId, OperationType.Buy, 10);
         await Fixture.CreateOperation(bondTicker, userId, OperationType.Sell, 5);
@@ -28,8 +28,8 @@ public class DeleteTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     [Fact]
     public async Task Should_Delete_Operation_To_Fix_Mistake()
     {
-        var bondTicker = (await Fixture.CreateBond()).Ticker;
         var userId = SeedFixture.FakeUserId();
+        var bondTicker = (await Fixture.CreateBond(userId)).Ticker;
 
         await Fixture.CreateOperation(bondTicker, userId, OperationType.Buy, 10);
         var sell = await Fixture.CreateOperation(bondTicker, userId, OperationType.Sell, 5);

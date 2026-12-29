@@ -24,6 +24,11 @@ namespace Apex.Portfolio.Migrations.Migrations
 
             modelBuilder.Entity("Apex.Portfolio.Domain.Abstractions.FinanceInstrument", b =>
                 {
+                    b.Property<string>("UserId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("user_id");
+
                     b.Property<string>("Ticker")
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)")
@@ -37,13 +42,7 @@ namespace Apex.Portfolio.Migrations.Migrations
                         .HasColumnType("int")
                         .HasColumnName("issuer_id");
 
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("user_id");
-
-                    b.HasKey("Ticker")
+                    b.HasKey("UserId", "Ticker")
                         .HasName("pk_finance_instrument");
 
                     b.HasIndex("UserId")
@@ -122,9 +121,6 @@ namespace Apex.Portfolio.Migrations.Migrations
                     b.HasKey("UserId", "BondTicker", "Date")
                         .HasName("pk_bond_coupons");
 
-                    b.HasIndex("BondTicker")
-                        .HasDatabaseName("ix_bond_coupons_bond_ticker");
-
                     b.ToTable("bond_coupons", (string)null);
                 });
 
@@ -177,9 +173,6 @@ namespace Apex.Portfolio.Migrations.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_bond_operations");
-
-                    b.HasIndex("BondTicker")
-                        .HasDatabaseName("ix_bond_operations_bond_ticker");
 
                     b.HasIndex("UserId", "BondTicker", "Date")
                         .HasDatabaseName("ix_bond_operations_user_id_bond_ticker_date");
@@ -404,10 +397,10 @@ namespace Apex.Portfolio.Migrations.Migrations
                 {
                     b.HasOne("Apex.Portfolio.Domain.Entities.Bond.Bond", "Bond")
                         .WithMany()
-                        .HasForeignKey("BondTicker")
+                        .HasForeignKey("UserId", "BondTicker")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_bond_coupons_bond_bond_ticker");
+                        .HasConstraintName("fk_bond_coupons_bond_user_id_bond_ticker");
 
                     b.Navigation("Bond");
                 });
@@ -416,10 +409,10 @@ namespace Apex.Portfolio.Migrations.Migrations
                 {
                     b.HasOne("Apex.Portfolio.Domain.Entities.Bond.Bond", "Bond")
                         .WithMany()
-                        .HasForeignKey("BondTicker")
+                        .HasForeignKey("UserId", "BondTicker")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_bond_operations_bond_bond_ticker");
+                        .HasConstraintName("fk_bond_operations_bond_user_id_bond_ticker");
 
                     b.Navigation("Bond");
                 });
@@ -491,10 +484,10 @@ namespace Apex.Portfolio.Migrations.Migrations
 
                     b.HasOne("Apex.Portfolio.Domain.Abstractions.FinanceInstrument", null)
                         .WithOne()
-                        .HasForeignKey("Apex.Portfolio.Domain.Entities.Bond.Bond", "Ticker")
+                        .HasForeignKey("Apex.Portfolio.Domain.Entities.Bond.Bond", "UserId", "Ticker")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_bond_finance_instrument_ticker");
+                        .HasConstraintName("fk_bond_finance_instrument_user_id_ticker");
 
                     b.Navigation("Currency");
 
