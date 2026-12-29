@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using BondEntity = Apex.Portfolio.Domain.Entities.Bond.Bond;
 using BondOperationEntity = Apex.Portfolio.Domain.Entities.Bond.BondOperation;
+using BondCouponEntity = Apex.Portfolio.Domain.Entities.Bond.BondCoupon;
 using ValidationException = Apex.Shared.Core.Exceptions.ValidationException;
 
 namespace Apex.Portfolio.Features.Modules.Bonds.Issuance;
@@ -29,9 +30,15 @@ public class DeleteHandler(IDbContextFactory<EntitiesDbContext> dbFactory)
     }
 
     protected override async Task DeleteDependents(EntitiesDbContext db, BondQuery query, CancellationToken cancellationToken)
-        => await db.Set<BondOperationEntity>()
+    {
+        await db.Set<BondOperationEntity>()
             .Where(x => x.BondTicker == query.Ticker && x.UserId == query.UserId)
             .ExecuteDeleteAsync(cancellationToken);
+
+        await db.Set<BondCouponEntity>()
+            .Where(x => x.BondTicker == query.Ticker && x.UserId == query.UserId)
+            .ExecuteDeleteAsync(cancellationToken);
+    }
 }
 
 [Authorize]
