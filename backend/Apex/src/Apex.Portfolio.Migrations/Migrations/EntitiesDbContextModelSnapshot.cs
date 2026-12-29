@@ -45,9 +45,6 @@ namespace Apex.Portfolio.Migrations.Migrations
                     b.HasKey("UserId", "Ticker")
                         .HasName("pk_finance_instrument");
 
-                    b.HasIndex("UserId")
-                        .HasDatabaseName("ix_finance_instrument_user_id");
-
                     b.HasIndex("IssuerId", "UserId")
                         .HasDatabaseName("ix_finance_instrument_issuer_id_user_id");
 

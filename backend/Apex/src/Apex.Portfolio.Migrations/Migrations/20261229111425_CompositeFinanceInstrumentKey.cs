@@ -27,6 +27,10 @@ namespace Apex.Portfolio.Migrations.Migrations
                 table: "finance_instrument");
 
             migrationBuilder.DropIndex(
+                name: "ix_finance_instrument_user_id",
+                table: "finance_instrument");
+
+            migrationBuilder.DropIndex(
                 name: "ix_bond_operations_bond_ticker",
                 table: "bond_operations");
 
@@ -35,7 +39,7 @@ namespace Apex.Portfolio.Migrations.Migrations
                 table: "bond_coupons");
 
             migrationBuilder.DropPrimaryKey(
-                name: "pk_finance_instrument",
+                name: "pk_bond",
                 table: "bond");
 
             migrationBuilder.AddColumn<string>(
@@ -72,11 +76,6 @@ namespace Apex.Portfolio.Migrations.Migrations
                 name: "pk_finance_instrument",
                 table: "bond",
                 columns: new[] { "user_id", "ticker" });
-
-            migrationBuilder.CreateIndex(
-                name: "ix_finance_instrument_user_id",
-                table: "bond",
-                column: "user_id");
 
             migrationBuilder.AddForeignKey(
                 name: "fk_bond_finance_instrument_user_id_ticker",
@@ -126,10 +125,6 @@ namespace Apex.Portfolio.Migrations.Migrations
                 name: "pk_finance_instrument",
                 table: "bond");
 
-            migrationBuilder.DropIndex(
-                name: "ix_finance_instrument_user_id",
-                table: "bond");
-
             migrationBuilder.DropColumn(
                 name: "user_id",
                 table: "bond");
@@ -140,9 +135,14 @@ namespace Apex.Portfolio.Migrations.Migrations
                 column: "ticker");
 
             migrationBuilder.AddPrimaryKey(
-                name: "pk_finance_instrument",
+                name: "pk_bond",
                 table: "bond",
                 column: "ticker");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_finance_instrument_user_id",
+                table: "finance_instrument",
+                column: "user_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_bond_operations_bond_ticker",

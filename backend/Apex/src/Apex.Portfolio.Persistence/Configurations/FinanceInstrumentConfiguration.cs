@@ -22,8 +22,6 @@ public class FinanceInstrumentConfiguration : IEntityTypeConfiguration<FinanceIn
             .HasMaxLength(64)
             .IsRequired();
 
-        builder.HasIndex(x => x.UserId);
-
         builder.Property(p => p.IssuerId)
             .HasColumnType("int")
             .IsRequired();
