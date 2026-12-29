@@ -73,7 +73,7 @@ namespace Apex.Portfolio.Migrations.Migrations
                 columns: new[] { "user_id", "ticker" });
 
             migrationBuilder.AddPrimaryKey(
-                name: "pk_finance_instrument",
+                name: "pk_bond",
                 table: "bond",
                 columns: new[] { "user_id", "ticker" });
 
@@ -122,7 +122,7 @@ namespace Apex.Portfolio.Migrations.Migrations
                 table: "finance_instrument");
 
             migrationBuilder.DropPrimaryKey(
-                name: "pk_finance_instrument",
+                name: "pk_bond",
                 table: "bond");
 
             migrationBuilder.DropColumn(
