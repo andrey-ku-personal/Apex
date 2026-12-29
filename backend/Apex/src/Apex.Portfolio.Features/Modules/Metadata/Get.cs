@@ -6,7 +6,6 @@ using Apex.Shared.Core.Pagination;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using NSwag.Annotations;
 using MetadataEntity = Apex.Portfolio.Domain.Abstractions.Metadata;
 
 namespace Apex.Portfolio.Features.Modules.Metadata;
@@ -24,11 +23,6 @@ public class GetHandler(
 public class GetController(GetHandler handler) : SharedController
 {
     [HttpGet("Metadata/Get/{id:int}")]
-    [OpenApiOperation(
-        operationId: "Metadata.Get",
-        summary: "Get Metadata",
-        description: "Get Metadata by id")]
-    [OpenApiTags("Metadata")]
     public async Task<MetadataModel> Get([FromRoute] int id, CancellationToken cancellationToken = default)
         => await handler.Handle(id, cancellationToken);
 }

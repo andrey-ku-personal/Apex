@@ -13,7 +13,6 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using NSwag.Annotations;
 using Riok.Mapperly.Abstractions;
 using MetadataEntity = Apex.Portfolio.Domain.Abstractions.Metadata;
 
@@ -100,11 +99,6 @@ public class GetListHandler(
 public class GetListController(GetListHandler handler) : SharedController
 {
     [HttpPost("Metadata/Get/List")]
-    [OpenApiOperation(
-        operationId: "Metadata.Get/List",
-        summary: "Get List Metadata",
-        description: "Get paginated list of Metadata (Currency, PaymentFrequency)")]
-    [OpenApiTags("Metadata")]
     public async Task<PageDataResponse<MetadataListModel>> GetList([FromBody] GetListFilter filter, CancellationToken cancellationToken = default)
         => await handler.Handle(filter, cancellationToken);
 }

@@ -9,7 +9,6 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using NSwag.Annotations;
 using MetadataEntity = Apex.Portfolio.Domain.Abstractions.Metadata;
 using System.Text.Json.Serialization;
 
@@ -86,11 +85,6 @@ public class CreateHandler(
 public class CreateController(CreateHandler handler) : SharedController
 {
     [HttpPost("Metadata/Create")]
-    [OpenApiOperation(
-        operationId: "Metadata.Create",
-        summary: "Create Metadata",
-        description: "Create new Metadata (Currency or PaymentFrequency)")]
-    [OpenApiTags("Metadata")]
     public async Task<MetadataModel> Create([FromBody] CreateRequest request, CancellationToken cancellationToken = default)
         => await handler.Handle(request, cancellationToken);
 }

@@ -14,7 +14,6 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using NSwag.Annotations;
 using Riok.Mapperly.Abstractions;
 using BondOperationEntity = Apex.Portfolio.Domain.Entities.Bond.BondOperation;
 
@@ -92,11 +91,6 @@ public class GetListHandler(
 public class GetListController(GetListHandler handler) : SharedController
 {
     [HttpPost("BondOperation/Get/List")]
-    [OpenApiOperation(
-        operationId: "BondOperation.Get/List",
-        summary: "Get List BondOperations",
-        description: "Get paginated history of own operations, filterable by bond, type and date range (DateFrom and DateTo are inclusive)")]
-    [OpenApiTags("BondOperation")]
     public async Task<PageDataResponse<BondOperationListModel>> GetList([FromBody] GetListFilter filter, CancellationToken cancellationToken = default)
     {
         filter.UserId = User.FindFirstValue("sub")!;

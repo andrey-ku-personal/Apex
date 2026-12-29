@@ -13,7 +13,6 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using NSwag.Annotations;
 using Riok.Mapperly.Abstractions;
 using BondEntity = Apex.Portfolio.Domain.Entities.Bond.Bond;
 
@@ -134,11 +133,6 @@ public class GetListHandler(
 public class GetListController(GetListHandler handler) : SharedController
 {
     [HttpPost("Bond/Get/List")]
-    [OpenApiOperation(
-        operationId: "Bond.Get/List",
-        summary: "Get List Bonds",
-        description: "Get paginated list of own Bonds")]
-    [OpenApiTags("Bond")]
     public async Task<PageDataResponse<BondListViewModel>> GetList([FromBody] GetListFilter filter, CancellationToken cancellationToken = default)
     {
         filter.UserId = UserId;

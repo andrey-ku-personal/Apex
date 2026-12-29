@@ -13,7 +13,6 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using NSwag.Annotations;
 using Riok.Mapperly.Abstractions;
 using IssuerEntity = Apex.Portfolio.Domain.Entities.Issuer.Issuer;
 
@@ -119,11 +118,6 @@ public class GetListHandler(
 public class GetListController(GetListHandler handler) : SharedController
 {
     [HttpPost("Issuer/Get/List")]
-    [OpenApiOperation(
-        operationId: "Issuer.Get/List",
-        summary: "Get List Issuers",
-        description: "Get paginated list of own Issuers")]
-    [OpenApiTags("Issuer")]
     public async Task<PageDataResponse<IssuerListModel>> GetList([FromBody] GetListFilter filter, CancellationToken cancellationToken = default)
     {
         filter.UserId = UserId;

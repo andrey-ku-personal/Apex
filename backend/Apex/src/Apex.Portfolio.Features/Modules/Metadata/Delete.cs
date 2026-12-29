@@ -4,7 +4,6 @@ using Apex.Shared.Core.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using NSwag.Annotations;
 using BondEntity = Apex.Portfolio.Domain.Entities.Bond.Bond;
 using MetadataEntity = Apex.Portfolio.Domain.Abstractions.Metadata;
 using IssuerEntity = Apex.Portfolio.Domain.Entities.Issuer.Issuer;
@@ -31,11 +30,6 @@ public class DeleteHandler(IDbContextFactory<EntitiesDbContext> dbFactory)
 public class DeleteController(DeleteHandler handler) : SharedController
 {
     [HttpDelete("Metadata/Delete/{id:int}")]
-    [OpenApiOperation(
-        operationId: "Metadata.Delete",
-        summary: "Delete Metadata",
-        description: "Delete Metadata by id if it is not used by bonds")]
-    [OpenApiTags("Metadata")]
     public async Task Delete([FromRoute] int id, CancellationToken cancellationToken = default)
         => await handler.Handle(new MetadataQuery { Id = id }, cancellationToken);
 }

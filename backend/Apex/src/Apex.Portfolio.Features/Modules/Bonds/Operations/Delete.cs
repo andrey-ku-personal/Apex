@@ -5,7 +5,6 @@ using Apex.Shared.Core.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using NSwag.Annotations;
 using BondOperationEntity = Apex.Portfolio.Domain.Entities.Bond.BondOperation;
 using ValidationException = Apex.Shared.Core.Exceptions.ValidationException;
 
@@ -35,11 +34,6 @@ public class DeleteHandler(IDbContextFactory<EntitiesDbContext> dbFactory)
 public class DeleteController(DeleteHandler handler) : SharedController
 {
     [HttpDelete("BondOperation/Delete/{id:int}")]
-    [OpenApiOperation(
-        operationId: "BondOperation.Delete",
-        summary: "Delete BondOperation",
-        description: "Delete own operation by id to fix a mistake")]
-    [OpenApiTags("BondOperation")]
     public async Task Delete([FromRoute] int id, CancellationToken cancellationToken = default)
         => await handler.Handle(new BondOperationQuery { Id = id, UserId = User.FindFirstValue("sub")! }, cancellationToken);
 }

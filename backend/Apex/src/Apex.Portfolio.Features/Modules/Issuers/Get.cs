@@ -8,7 +8,6 @@ using Apex.Shared.Core.Pagination.Expressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using NSwag.Annotations;
 using IssuerEntity = Apex.Portfolio.Domain.Entities.Issuer.Issuer;
 using ValidationException = Apex.Shared.Core.Exceptions.ValidationException;
 
@@ -63,11 +62,6 @@ public class GetHandler(
 public class GetController(GetHandler handler) : SharedController
 {
     [HttpGet("Issuer/Get/{id:int}")]
-    [OpenApiOperation(
-        operationId: "Issuer.Get",
-        summary: "Get Issuer",
-        description: "Get own Issuer by id")]
-    [OpenApiTags("Issuer")]
     public async Task<IssuerModel> Get([FromRoute] int id, CancellationToken cancellationToken = default)
         => await handler.Handle(new IssuerQuery { Id = id, UserId = UserId }, cancellationToken);
 }

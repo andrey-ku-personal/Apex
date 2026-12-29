@@ -12,7 +12,6 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using NSwag.Annotations;
 using Riok.Mapperly.Abstractions;
 using BondCouponEntity = Apex.Portfolio.Domain.Entities.Bond.BondCoupon;
 
@@ -87,11 +86,6 @@ public class GetListHandler(
 public class GetListController(GetListHandler handler) : SharedController
 {
     [HttpPost("BondCoupon/Get/List")]
-    [OpenApiOperation(
-        operationId: "BondCoupon.Get/List",
-        summary: "Get List BondCoupons",
-        description: "Get coupon calendar rows of own bond, sortable by date")]
-    [OpenApiTags("BondCoupon")]
     public async Task<PageDataResponse<BondCouponListModel>> GetList([FromBody] GetListFilter filter, CancellationToken cancellationToken = default)
     {
         filter.UserId = User.FindFirstValue("sub")!;

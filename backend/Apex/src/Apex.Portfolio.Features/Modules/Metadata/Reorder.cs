@@ -7,7 +7,6 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using NSwag.Annotations;
 using MetadataEntity = Apex.Portfolio.Domain.Abstractions.Metadata;
 
 namespace Apex.Portfolio.Features.Modules.Metadata;
@@ -81,11 +80,6 @@ public class ReorderHandler(
 public class ReorderController(ReorderHandler handler) : SharedController
 {
     [HttpPut("Metadata/Reorder")]
-    [OpenApiOperation(
-        operationId: "Metadata.Reorder",
-        summary: "Reorder Metadata",
-        description: "Bulk update metadata priorities by id within a single type")]
-    [OpenApiTags("Metadata")]
     public async Task Reorder([FromBody] ReorderRequest request, CancellationToken cancellationToken = default)
         => await handler.Handle(request, cancellationToken);
 }

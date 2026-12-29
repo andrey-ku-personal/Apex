@@ -8,7 +8,6 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using NSwag.Annotations;
 using Riok.Mapperly.Abstractions;
 using IssuerEntity = Apex.Portfolio.Domain.Entities.Issuer.Issuer;
 using ValidationException = Apex.Shared.Core.Exceptions.ValidationException;
@@ -96,11 +95,6 @@ public class UpdateHandler(
 public class UpdateController(UpdateHandler handler) : SharedController
 {
     [HttpPut("Issuer/Update/{id:int}")]
-    [OpenApiOperation(
-        operationId: "Issuer.Update",
-        summary: "Update Issuer",
-        description: "Update own Issuer by id")]
-    [OpenApiTags("Issuer")]
     public async Task<IssuerModel> Update([FromRoute] int id, [FromBody] UpdateRequest request, CancellationToken cancellationToken = default)
         => await handler.Handle(new IssuerQuery { Id = id, UserId = UserId }, request, cancellationToken);
 }

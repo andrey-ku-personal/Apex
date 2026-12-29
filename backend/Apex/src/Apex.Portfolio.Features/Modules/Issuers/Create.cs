@@ -8,7 +8,6 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using NSwag.Annotations;
 using Riok.Mapperly.Abstractions;
 using IssuerEntity = Apex.Portfolio.Domain.Entities.Issuer.Issuer;
 using ValidationException = Apex.Shared.Core.Exceptions.ValidationException;
@@ -84,11 +83,6 @@ public class CreateHandler(
 public class CreateController(CreateHandler handler) : SharedController
 {
     [HttpPost("Issuer/Create")]
-    [OpenApiOperation(
-        operationId: "Issuer.Create",
-        summary: "Create Issuer",
-        description: "Create new Issuer for the current user")]
-    [OpenApiTags("Issuer")]
     public async Task<IssuerModel> Create([FromBody] CreateRequest request, CancellationToken cancellationToken = default)
     {
         request.UserId = UserId;

@@ -8,7 +8,6 @@ using Apex.Shared.Core.Pagination.Expressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using NSwag.Annotations;
 using BondEntity = Apex.Portfolio.Domain.Entities.Bond.Bond;
 using ValidationException = Apex.Shared.Core.Exceptions.ValidationException;
 
@@ -51,11 +50,6 @@ public class GetHandler(
 public class GetController(GetHandler handler) : SharedController
 {
     [HttpGet("Bond/Get/{ticker}")]
-    [OpenApiOperation(
-        operationId: "Bond.Get",
-        summary: "Get Bond",
-        description: "Get own Bond by ticker")]
-    [OpenApiTags("Bond")]
     public async Task<BondModel> Get([FromRoute] string ticker, CancellationToken cancellationToken = default)
         => await handler.Handle(new BondQuery { Ticker = ticker, UserId = UserId }, cancellationToken);
 }

@@ -4,7 +4,6 @@ using Apex.Shared.Core.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using NSwag.Annotations;
 using BondEntity = Apex.Portfolio.Domain.Entities.Bond.Bond;
 using IssuerEntity = Apex.Portfolio.Domain.Entities.Issuer.Issuer;
 using ValidationException = Apex.Shared.Core.Exceptions.ValidationException;
@@ -36,11 +35,6 @@ public class DeleteHandler(IDbContextFactory<EntitiesDbContext> dbFactory)
 public class DeleteController(DeleteHandler handler) : SharedController
 {
     [HttpDelete("Issuer/Delete/{id:int}")]
-    [OpenApiOperation(
-        operationId: "Issuer.Delete",
-        summary: "Delete Issuer",
-        description: "Delete own Issuer by id if it is not used by bonds")]
-    [OpenApiTags("Issuer")]
     public async Task Delete([FromRoute] int id, CancellationToken cancellationToken = default)
         => await handler.Handle(new IssuerQuery { Id = id, UserId = UserId }, cancellationToken);
 }

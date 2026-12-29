@@ -12,7 +12,6 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using NSwag.Annotations;
 using BondEntity = Apex.Portfolio.Domain.Entities.Bond.Bond;
 using BondCouponEntity = Apex.Portfolio.Domain.Entities.Bond.BondCoupon;
 using ValidationException = Apex.Shared.Core.Exceptions.ValidationException;
@@ -124,11 +123,6 @@ public class ImportHandler(
 public class ImportController(ImportHandler handler) : SharedController
 {
     [HttpPost("BondCoupon/Import/{ticker}")]
-    [OpenApiOperation(
-        operationId: "BondCoupon.Import",
-        summary: "Import BondCoupons",
-        description: "Import coupon calendar of own bond from CSV text ('Date;Coupon' header, then 'dd.MM.yyyy;amount' rows)")]
-    [OpenApiTags("BondCoupon")]
     public async Task<PageDataResponse<BondCouponListModel>> Import([FromRoute] string ticker, [FromBody] ImportRequest request, CancellationToken cancellationToken = default)
     {
         request.UserId = User.FindFirstValue("sub")!;

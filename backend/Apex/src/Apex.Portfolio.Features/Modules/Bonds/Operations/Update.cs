@@ -7,7 +7,6 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using NSwag.Annotations;
 using Riok.Mapperly.Abstractions;
 using BondOperationEntity = Apex.Portfolio.Domain.Entities.Bond.BondOperation;
 using ValidationException = Apex.Shared.Core.Exceptions.ValidationException;
@@ -81,11 +80,6 @@ public class UpdateHandler(
 public class UpdateController(UpdateHandler handler) : SharedController
 {
     [HttpPut("BondOperation/Update/{id:int}")]
-    [OpenApiOperation(
-        operationId: "BondOperation.Update",
-        summary: "Update BondOperation",
-        description: "Update own operation by id")]
-    [OpenApiTags("BondOperation")]
     public async Task<BondOperationModel> Update([FromRoute] int id, [FromBody] UpdateRequest request, CancellationToken cancellationToken = default)
     {
         request.UserId = User.FindFirstValue("sub")!;

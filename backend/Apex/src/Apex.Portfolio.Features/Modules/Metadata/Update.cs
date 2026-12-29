@@ -7,7 +7,6 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using NSwag.Annotations;
 using MetadataEntity = Apex.Portfolio.Domain.Abstractions.Metadata;
 using ValidationException = Apex.Shared.Core.Exceptions.ValidationException;
 
@@ -71,11 +70,6 @@ public class UpdateHandler(
 public class UpdateController(UpdateHandler handler) : SharedController
 {
     [HttpPut("Metadata/Update/{id:int}")]
-    [OpenApiOperation(
-        operationId: "Metadata.Update",
-        summary: "Update Metadata",
-        description: "Update Metadata name by id (Type is immutable)")]
-    [OpenApiTags("Metadata")]
     public async Task<MetadataModel> Update([FromRoute] int id, [FromBody] UpdateRequest request, CancellationToken cancellationToken = default)
         => await handler.Handle(new MetadataQuery { Id = id }, request, cancellationToken);
 }

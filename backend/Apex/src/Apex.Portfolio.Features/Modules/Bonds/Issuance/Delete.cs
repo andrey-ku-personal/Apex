@@ -3,7 +3,6 @@ using Apex.Shared.Core.Controllers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using NSwag.Annotations;
 using BondEntity = Apex.Portfolio.Domain.Entities.Bond.Bond;
 using BondOperationEntity = Apex.Portfolio.Domain.Entities.Bond.BondOperation;
 using ValidationException = Apex.Shared.Core.Exceptions.ValidationException;
@@ -39,11 +38,6 @@ public class DeleteHandler(IDbContextFactory<EntitiesDbContext> dbFactory)
 public class DeleteController(DeleteHandler handler) : SharedController
 {
     [HttpDelete("Bond/Delete/{ticker}")]
-    [OpenApiOperation(
-        operationId: "Bond.Delete",
-        summary: "Delete Bond",
-        description: "Delete own Bond by ticker together with its operations")]
-    [OpenApiTags("Bond")]
     public async Task Delete([FromRoute] string ticker, CancellationToken cancellationToken = default)
         => await handler.Handle(new BondQuery { Ticker = ticker, UserId = UserId }, cancellationToken);
 }

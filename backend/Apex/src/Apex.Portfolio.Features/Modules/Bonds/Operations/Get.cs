@@ -9,7 +9,6 @@ using Apex.Shared.Core.Pagination.Expressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using NSwag.Annotations;
 using BondOperationEntity = Apex.Portfolio.Domain.Entities.Bond.BondOperation;
 
 namespace Apex.Portfolio.Features.Modules.Bonds.Operations;
@@ -60,11 +59,6 @@ public class GetHandler(
 public class GetController(GetHandler handler) : SharedController
 {
     [HttpGet("BondOperation/Get/{id:int}")]
-    [OpenApiOperation(
-        operationId: "BondOperation.Get",
-        summary: "Get BondOperation",
-        description: "Get own BondOperation by id")]
-    [OpenApiTags("BondOperation")]
     public async Task<BondOperationModel> Get([FromRoute] int id, CancellationToken cancellationToken = default)
         => await handler.Handle(new BondOperationQuery { Id = id, UserId = User.FindFirstValue("sub")! }, cancellationToken);
 }

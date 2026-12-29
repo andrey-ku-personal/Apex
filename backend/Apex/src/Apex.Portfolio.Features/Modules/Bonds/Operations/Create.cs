@@ -8,7 +8,6 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using NSwag.Annotations;
 using Riok.Mapperly.Abstractions;
 using BondOperationEntity = Apex.Portfolio.Domain.Entities.Bond.BondOperation;
 using ValidationException = Apex.Shared.Core.Exceptions.ValidationException;
@@ -70,11 +69,6 @@ public class CreateHandler(
 public class CreateController(CreateHandler handler) : SharedController
 {
     [HttpPost("BondOperation/Create")]
-    [OpenApiOperation(
-        operationId: "BondOperation.Create",
-        summary: "Create BondOperation",
-        description: "Create buy or sell operation for the current user")]
-    [OpenApiTags("BondOperation")]
     public async Task<BondOperationModel> Create([FromBody] CreateRequest request, CancellationToken cancellationToken = default)
     {
         request.UserId = User.FindFirstValue("sub")!;
