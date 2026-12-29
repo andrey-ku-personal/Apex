@@ -53,6 +53,26 @@ public class DeleteTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
     }
 
     [Fact]
+    public async Task Should_Throw_When_Delete_Index_Currency_Used_By_Bond()
+    {
+        var indexCurrency = await _dataService.Create(MetadataType.Currency);
+        var currency = await _dataService.Create(MetadataType.Currency);
+
+        var user = SeedFixture.FakeUserId();
+        var issuer = await Fixture.CreateIssuer(user);
+        var frequency = await Fixture.CreateAttribute(MetadataType.PaymentFrequency);
+
+        var model = BondsFaker.FakeModel<BondsIssuance.CreateRequest>(currency.Id, frequency, issuer);
+        model.UserId = user;
+        model.IndexCurrencyId = indexCurrency.Id;
+        model.IndexCurrencyRate = 2.8508m;
+
+        await Fixture.UseServiceAsync<BondsIssuance.CreateHandler, BondsIssuance.BondModel>(svc =>svc.Handle(model, CancellationToken.None));
+
+        await Should.ThrowAsync<ConflictException>(() => Delete(indexCurrency.Id));
+    }
+
+    [Fact]
     public async Task Should_Throw_When_Delete_Sector_Used_By_Issuer()
     {
         var sectorId = await Fixture.CreateAttribute(MetadataType.Sector);
