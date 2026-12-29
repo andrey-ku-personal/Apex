@@ -106,6 +106,19 @@ public class ReorderTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         await Should.ThrowAsync<ValidationException>(() => Reorder(new ReorderRequest()));
     }
 
+    [Fact]
+    public async Task Should_Throw_Conflict_When_Partial_Reorder_Collides_With_Existing_Priority()
+    {
+        await _dataService.Create(MetadataType.Currency);
+        var second = await _dataService.Create(MetadataType.Currency);
+
+        await Should.ThrowAsync<ConflictException>(() =>
+            Reorder(new ReorderRequest
+            {
+                MetadataList = [new MetadataListModel { Id = second.Id, Type = MetadataType.Currency }]
+            }));
+    }
+
     private Task Reorder(ReorderRequest request) =>
         Fixture.ExecuteScopeAsync(async sp => await sp.GetRequiredService<ReorderHandler>()
             .Handle(request, CancellationToken.None));
