@@ -227,6 +227,24 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         result.Data.Select(d => d.Ticker).ShouldBeInOrder(SortDirection.Ascending);
     }
 
+    [Fact]
+    public async Task Should_Treat_FreeText_Wildcards_As_Literal_Characters()
+    {
+        var userId = SeedFixture.FakeUserId();
+        await CreateBond(userId, m => m.Ticker = "AAA_BBB");
+        await CreateBond(userId, m => m.Ticker = "AAAXBBB");
+        await CreateBond(userId, m => m.Ticker = "AAA%CCC");
+        await CreateBond(userId, m => m.Ticker = "AAAQCCC");
+
+        var underscore = await GetList(new GetListFilter { UserId = userId, FreeText = "AAA_BBB", PageSize = 10 });
+        underscore.TotalCount.ShouldBe(1);
+        underscore.Data.ShouldAllBe(d => d.Ticker == "AAA_BBB");
+
+        var percent = await GetList(new GetListFilter { UserId = userId, FreeText = "AAA%CCC", PageSize = 10 });
+        percent.TotalCount.ShouldBe(1);
+        percent.Data.ShouldAllBe(d => d.Ticker == "AAA%CCC");
+    }
+
     private Task<PageDataResponse<BondListViewModel>> GetList(GetListFilter filter) =>
         Fixture.UseServiceAsync<GetListHandler, PageDataResponse<BondListViewModel>>(svc => svc.Handle(filter, CancellationToken.None));
 }

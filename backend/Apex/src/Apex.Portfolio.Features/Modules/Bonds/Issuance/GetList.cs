@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using System.Text.Json.Serialization;
 using Apex.Portfolio.Factories;
 using Apex.Portfolio.Features.Modules.Metadata;
+using Apex.Portfolio.Features.Shared;
 using Apex.Portfolio.Persistence;
 using Apex.Shared.Core.Controllers;
 using Apex.Shared.Core.Pagination;
@@ -106,9 +107,12 @@ public class BondListQuery : BaseSortQuery<BondEntity>
             filter = filter.And(bond => bond.IsRefinancingLinked == Data.IsRefinancingLinked);
 
         if (!string.IsNullOrWhiteSpace(Data.FreeText))
+        {
+            var pattern = Data.FreeText.ToLikePattern();
             filter = filter.And(bond =>
-                EF.Functions.ILike(bond.Ticker, $"%{Data.FreeText}%") ||
-                EF.Functions.ILike(bond.Issuer!.Name, $"%{Data.FreeText}%"));
+                EF.Functions.ILike(bond.Ticker, pattern) ||
+                EF.Functions.ILike(bond.Issuer!.Name, pattern));
+        }
 
         return filter;
     }

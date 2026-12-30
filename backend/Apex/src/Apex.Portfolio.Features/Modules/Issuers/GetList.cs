@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using System.Text.Json.Serialization;
 using Apex.Portfolio.Factories;
 using Apex.Portfolio.Features.Modules.Metadata;
+using Apex.Portfolio.Features.Shared;
 using Apex.Portfolio.Persistence;
 using Apex.Shared.Core.Controllers;
 using Apex.Shared.Core.Pagination;
@@ -92,7 +93,10 @@ public class IssuerListQuery : BaseSortQuery<IssuerEntity>
             filter = filter.And(issuer => issuer.RiskRatingId == Data.RiskRatingId);
 
         if (!string.IsNullOrWhiteSpace(Data.FreeText))
-            filter = filter.And(issuer => EF.Functions.ILike(issuer.Name, $"%{Data.FreeText}%"));
+        {
+            var pattern = Data.FreeText.ToLikePattern();
+            filter = filter.And(issuer => EF.Functions.ILike(issuer.Name, pattern));
+        }
 
         return filter;
     }
