@@ -43,6 +43,8 @@ public class GetListFilterValidator : AbstractValidator<GetListFilter>
         RuleFor(x => x.PageNumber).GreaterThanOrEqualTo(0);
         RuleFor(x => x.PageSize).GreaterThanOrEqualTo(0);
         RuleFor(x => x.FreeText).MaximumLength(64);
+        RuleFor(x => x.SortBy).Must(SortableProperties.IsValid<BondListViewModel>)
+            .WithMessage($"SortBy must be one of: {string.Join(", ", SortableProperties.For<BondListViewModel>())}");
     }
 }
 
@@ -54,11 +56,18 @@ public class IssuerRefModel
 
 public class BondListViewModel
 {
+    [Sortable]
     public string Ticker { get; set; } = default!;
     public IssuerRefModel Issuer { get; set; } = null!;
     public MetadataModel? IndexCurrency { get; set; }
+
+    [Sortable]
     public decimal ParPrice { get; set; }
+
+    [Sortable]
     public decimal Rate { get; set; }
+
+    [Sortable]
     public DateOnly MaturityDate { get; set; }
 }
 

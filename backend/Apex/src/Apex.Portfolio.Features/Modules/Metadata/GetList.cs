@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using System.Text.Json.Serialization;
 using Apex.Portfolio.Domain.Enums;
 using Apex.Portfolio.Factories;
+using Apex.Portfolio.Features.Shared;
 using Apex.Portfolio.Persistence;
 using Apex.Shared.Core.Controllers;
 using Apex.Shared.Core.Pagination;
@@ -32,6 +33,8 @@ public class GetListFilterValidator : AbstractValidator<GetListFilter>
         RuleFor(x => x.PageNumber).GreaterThanOrEqualTo(0);
         RuleFor(x => x.PageSize).GreaterThanOrEqualTo(0);
         RuleFor(x => x.FreeText).MaximumLength(128);
+        RuleFor(x => x.SortBy).Must(SortableProperties.IsValid<MetadataListModel>)
+            .WithMessage($"SortBy must be one of: {string.Join(", ", SortableProperties.For<MetadataListModel>())}");
     }
 }
 
@@ -39,8 +42,11 @@ public class MetadataListModel
 {
     public int Id { get; set; }
     public MetadataType Type { get; set; }
+
+    [Sortable]
     public string Name { get; set; } = default!;
 
+    [Sortable]
     [JsonIgnore]
     public int Priority { get; set; }
 }

@@ -37,12 +37,17 @@ public class GetListFilterValidator : AbstractValidator<GetListFilter>
         RuleFor(x => x.PageNumber).GreaterThanOrEqualTo(0);
         RuleFor(x => x.PageSize).GreaterThanOrEqualTo(0);
         RuleFor(x => x.FreeText).MaximumLength(128);
+        RuleFor(x => x.SortBy).Must(SortableProperties.IsValid<IssuerListModel>)
+            .WithMessage($"SortBy must be one of: {string.Join(", ", SortableProperties.For<IssuerListModel>())}");
     }
 }
 
 public class IssuerListModel
 {
+    [Sortable]
     public int Id { get; set; }
+
+    [Sortable]
     public string Name { get; set; } = default!;
     public MetadataModel? Sector { get; set; }
     public MetadataModel? SubSector { get; set; }

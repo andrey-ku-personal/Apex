@@ -1,5 +1,6 @@
 using Apex.Portfolio.Domain.Enums;
 using Apex.Portfolio.Features.Modules.Bonds.Issuance;
+using Apex.Shared.Core.Exceptions;
 using Apex.Shared.Models.Pagination;
 using Shouldly;
 
@@ -243,6 +244,15 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
         var percent = await GetList(new GetListFilter { UserId = userId, FreeText = "AAA%CCC", PageSize = 10 });
         percent.TotalCount.ShouldBe(1);
         percent.Data.ShouldAllBe(d => d.Ticker == "AAA%CCC");
+    }
+
+    [Fact]
+    public async Task Should_Throw_When_SortBy_Not_Sortable_Property()
+    {
+        var userId = SeedFixture.FakeUserId();
+
+        await Should.ThrowAsync<ValidationException>(() =>
+            GetList(new GetListFilter { UserId = userId, SortBy = "Issuer", PageSize = 10 }));
     }
 
     private Task<PageDataResponse<BondListViewModel>> GetList(GetListFilter filter) =>

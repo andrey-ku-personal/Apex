@@ -10,6 +10,8 @@ using Apex.Shared.Core.Pagination.Expressions;
 using Apex.Shared.Core.Pagination.Models;
 using Apex.Shared.Core.Services;
 using Apex.Shared.Models.Pagination;
+using Apex.Portfolio.Features.Modules.Bonds.Operations;
+using Apex.Portfolio.Features.Shared;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -38,17 +40,32 @@ public class GetListFilterValidator : AbstractValidator<GetListFilter>
         RuleFor(x => x.DateTo).GreaterThanOrEqualTo(x => x.DateFrom!.Value).When(x => x.DateFrom.HasValue && x.DateTo.HasValue);
         RuleFor(x => x.PageNumber).GreaterThanOrEqualTo(0);
         RuleFor(x => x.PageSize).GreaterThanOrEqualTo(0);
+        RuleFor(x => x.SortBy).Must(SortableProperties.IsValid<BondOperationListModel>)
+            .WithMessage($"SortBy must be one of: {string.Join(", ", SortableProperties.For<BondOperationListModel>())}");
     }
 }
 
 public class BondOperationListModel
 {
+    [Sortable]
     public int Id { get; set; }
+
+    [Sortable]
     public string BondTicker { get; set; } = null!;
+
+    [Sortable]
     public OperationType Type { get; set; }
+
+    [Sortable]
     public System.DateTime Date { get; set; }
+
+    [Sortable]
     public int Count { get; set; }
+
+    [Sortable]
     public decimal Price { get; set; }
+
+    [Sortable]
     public decimal Commission { get; set; }
 }
 
