@@ -1,5 +1,6 @@
 using Apex.Portfolio.Domain.Enums;
 using Apex.Portfolio.Features.Modules.Bonds.Operations;
+using Apex.Shared.Core.Exceptions;
 using Apex.Shared.Models.Pagination;
 using Shouldly;
 
@@ -103,6 +104,15 @@ public class GetListTests(SeedFixture fixture) : BaseTests<SeedFixture>(fixture)
 
         page.TotalCount.ShouldBe(3);
         page.Data.Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task Should_Throw_When_PageSize_Negative()
+    {
+        var filter = Filter(SeedFixture.FakeUserId());
+        filter.PageSize = -1;
+
+        await Should.ThrowAsync<ValidationException>(() => List(filter));
     }
 
     private static GetListFilter Filter(string userId) => new()

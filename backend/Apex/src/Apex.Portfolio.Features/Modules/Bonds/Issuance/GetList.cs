@@ -40,6 +40,7 @@ public class GetListFilterValidator : AbstractValidator<GetListFilter>
         RuleFor(x => x.IssuerId).GreaterThan(0).When(x => x.IssuerId.HasValue);
         RuleFor(x => x.IndexCurrencyId).GreaterThan(0).When(x => x.IndexCurrencyId.HasValue);
         RuleFor(x => x.PageNumber).GreaterThanOrEqualTo(0);
+        RuleFor(x => x.PageSize).GreaterThanOrEqualTo(0);
         RuleFor(x => x.FreeText).MaximumLength(64);
     }
 }

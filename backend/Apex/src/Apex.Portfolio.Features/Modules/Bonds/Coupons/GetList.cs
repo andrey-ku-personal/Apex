@@ -30,7 +30,7 @@ public class GetListFilterValidator : AbstractValidator<GetListFilter>
         RuleFor(x => x.UserId).NotNull().NotEmpty().MaximumLength(64);
         RuleFor(x => x.BondTicker).NotNull().NotEmpty().MaximumLength(64);
         RuleFor(x => x.PageNumber).GreaterThanOrEqualTo(0);
-        RuleFor(x => x.PageSize);
+        RuleFor(x => x.PageSize).GreaterThanOrEqualTo(0);
     }
 }
 
